@@ -2,6 +2,8 @@
 
 Arcane runs one Compose project, `loconvert`, from `/mnt/appdata/apps/arcane/projects/loconvert`. Apache serves the prebuilt Vite `dist/` at `http://192.168.0.199:3052`. The Compose mounts use the Docker host’s absolute project path so Arcane can recreate the service from inside its own container. Set `LOCONVERT_PROJECT_DIR` when installing elsewhere.
 
+The direct LAN endpoint uses plain HTTP. Use the localhost SSH forward below or an HTTPS reverse proxy on an untrusted network. User files remain in the browser, while optional AI and OCR tools download public model assets from their allow-listed origins.
+
 ## Install the project files
 
 On the Arcane host, set `repo` to the absolute path of the repository checkout. Run these commands as an operator with write access to the project directory. The publish script uses Bash, GNU coreutils, and `flock`.

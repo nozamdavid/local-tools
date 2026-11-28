@@ -8,14 +8,27 @@ type ThumbnailSource = {
   listeners: Set<ThumbnailListener>;
   controller?: AbortController;
   frames?: readonly ThumbnailFrame[];
+  lastUsed: number;
 };
 
 const MAX_FRAMES = 8;
 const MAX_FRAME_EDGE = 96;
 const DECODE_TIMEOUT_MS = 8_000;
 const NO_FRAMES: readonly ThumbnailFrame[] = [];
+const MAX_INACTIVE_SOURCES = 16;
 const thumbnailSources = new Map<string, ThumbnailSource>();
 let decoding = false;
+let usageCounter = 0;
+
+function evictInactiveSources() {
+  const inactive = [...thumbnailSources.entries()]
+    .filter(([, source]) => !source.listeners.size && source.frames)
+    .sort(([, left], [, right]) => left.lastUsed - right.lastUsed);
+  const excess = inactive.length - MAX_INACTIVE_SOURCES;
+  for (let index = 0; index < excess; index += 1) {
+    thumbnailSources.delete(inactive[index][0]);
+  }
+}
 
 function waitForVideo(
   video: HTMLVideoElement,
@@ -127,12 +140,14 @@ function decodeNextSource() {
 function subscribeToThumbnails(sourceUrl: string, listener: ThumbnailListener) {
   let source = thumbnailSources.get(sourceUrl);
   if (!source) {
-    source = { listeners: new Set() };
+    source = { listeners: new Set(), lastUsed: usageCounter++ };
     thumbnailSources.set(sourceUrl, source);
   }
 
   const entry = source;
+  entry.lastUsed = usageCounter++;
   entry.listeners.add(listener);
+  evictInactiveSources();
   if (entry.frames) listener(entry.frames);
   else decodeNextSource();
 
@@ -141,8 +156,13 @@ function subscribeToThumbnails(sourceUrl: string, listener: ThumbnailListener) {
     // A split or reorder can replace subscribers within the same commit.
     queueMicrotask(() => {
       if (entry.listeners.size || thumbnailSources.get(sourceUrl) !== entry) return;
-      thumbnailSources.delete(sourceUrl);
-      entry.controller?.abort();
+      entry.lastUsed = usageCounter++;
+      if (!entry.frames) {
+        thumbnailSources.delete(sourceUrl);
+        entry.controller?.abort();
+      } else {
+        evictInactiveSources();
+      }
     });
   };
 }

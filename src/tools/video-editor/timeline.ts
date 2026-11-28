@@ -177,7 +177,9 @@ export function readAudioDuration(file: File, signal: AbortSignal): Promise<numb
       audio.removeAttribute('src');
       audio.load();
       URL.revokeObjectURL(url);
-      if (duration && Number.isFinite(duration)) resolve(duration);
+      if (signal.aborted) {
+        reject(signal.reason ?? new DOMException('The operation was aborted.', 'AbortError'));
+      } else if (duration && Number.isFinite(duration)) resolve(duration);
       else reject(new Error('Could not read the audio file.'));
     }
 

@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState, useId, useEffect } from 'react';
 import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -13,10 +13,20 @@ import { getTargetFormats, type TargetFormat } from './matrix';
 import { executeConversion } from './engines';
 import { OFFICE_FORMATS } from './office';
 import styles from './Tool.module.css';
+import { jxlClient } from '../../lib/jxl';
+import { avifClient } from '../../lib/avif';
 
 export default function FileConverterTool() {
   const { t } = useI18n();
   const meta = getToolMeta('file-converter');
+
+  useEffect(
+    () => () => {
+      jxlClient.dispose();
+      avifClient.dispose();
+    },
+    [],
+  );
 
   const [file, setFile] = useState<File | null>(null);
   const [detecting, setDetecting] = useState<boolean>(false);

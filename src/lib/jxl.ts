@@ -63,6 +63,7 @@ class JxlClient {
 
   // Queue to serialize worker requests and avoid memory spikes
   private queue: Promise<unknown> = Promise.resolve();
+  private generation = 0;
 
   private getWorker(): Worker {
     if (!this.worker) {
@@ -104,8 +105,15 @@ class JxlClient {
     this.pending.clear();
   }
 
+  public dispose(): void {
+    this.generation += 1;
+    this.terminate();
+  }
+
   private enqueue<T>(op: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(op, op);
+    const generation = this.generation;
+    const run = () => (generation === this.generation ? op() : Promise.reject(new Error('JXL client disposed.')));
+    const next = this.queue.then(run, run);
     this.queue = next.then(
       () => {},
       () => {},
@@ -209,8 +217,13 @@ export async function decodeJxlToBlob(buffer: ArrayBuffer | Uint8Array): Promise
   const canvas = await decodeJxlToCanvas(buffer);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Failed to convert decoded JPEG XL to PNG blob.'));
+      try {
+        if (blob) resolve(blob);
+        else reject(new Error('Failed to convert decoded JPEG XL to PNG blob.'));
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }, 'image/png');
   });
 }

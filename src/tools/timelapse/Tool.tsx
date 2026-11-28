@@ -103,19 +103,11 @@ async function makePhoto(file: File, signal: AbortSignal): Promise<Photo> {
   }
 }
 
-async function* demoPhotoBatches(signal: AbortSignal) {
-  const batchSize = 8;
-  for (let offset = 0; offset < DEMO_FRAME_COUNT; offset += batchSize) {
-    signal.throwIfAborted();
-    yield await Promise.all(
-      Array.from({ length: Math.min(batchSize, DEMO_FRAME_COUNT - offset) }, async (_, index) => {
-        const name = `frame-${String(offset + index + 1).padStart(3, '0')}.webp`;
-        const response = await fetch(`${import.meta.env.BASE_URL}samples/interval/${name}`, { signal });
-        if (!response.ok) throw new Error('The demo photos could not be loaded.');
-        return new File([await response.blob()], name, { type: 'image/webp' });
-      }),
-    );
-  }
+async function loadDemoPhoto(index: number, signal: AbortSignal) {
+  const name = `frame-${String(index + 1).padStart(3, '0')}.webp`;
+  const response = await fetch(`${import.meta.env.BASE_URL}samples/interval/${name}`, { signal });
+  if (!response.ok) throw new Error('The demo photos could not be loaded.');
+  return new File([await response.blob()], name, { type: 'image/webp' });
 }
 
 type FramePreviewProps = {
@@ -395,6 +387,7 @@ export default function Tool() {
           item = await makePhoto(file, signal);
         } catch {
           signal.throwIfAborted();
+          if (!files) throw new Error('The demo photos could not be loaded.');
         }
       }
       results[index] = item ?? file.name;
@@ -415,22 +408,8 @@ export default function Tool() {
     }
 
     async function loadPhotos() {
-      if (!files) {
-        for await (const batch of demoPhotoBatches(signal)) {
-          for (const file of batch) {
-            signal.throwIfAborted();
-            setActive(active + 1);
-            try {
-              await loadPhoto(file, results.length);
-            } finally {
-              setActive(active - 1);
-            }
-          }
-        }
-        return;
-      }
-
       const localFiles = files;
+      const count = localFiles?.length ?? DEMO_FRAME_COUNT;
       try {
         await new Promise<void>((resolve, reject) => {
           let nextIndex = 0;
@@ -442,13 +421,17 @@ export default function Tool() {
           }
 
           function fillSlots() {
-            while (!signal.aborted && !failure && nextIndex < localFiles.length && active < importConcurrency.current) {
+            while (!signal.aborted && !failure && nextIndex < count && active < importConcurrency.current) {
               const index = nextIndex++;
               setActive(active + 1);
-              void loadPhoto(localFiles[index], index).then(completePhoto, (reason: unknown) => {
-                failure ??= { reason };
-                completePhoto();
-              });
+              const file = localFiles?.[index];
+              const load = file ? Promise.resolve(file) : loadDemoPhoto(index, signal);
+              void load
+                .then((loadedFile) => loadPhoto(loadedFile, index))
+                .then(completePhoto, (reason: unknown) => {
+                  failure ??= { reason };
+                  completePhoto();
+                });
             }
 
             // Drain in-flight work before the caller revokes uncommitted preview URLs.
@@ -502,7 +485,7 @@ export default function Tool() {
     } catch {
       if (!signal.aborted) {
         controller.abort();
-        setImportError('demo');
+        setImportError(files ? { files: files.map((file) => file.name).join(', ') } : 'demo');
       }
     } finally {
       if (progressFrame !== null) cancelAnimationFrame(progressFrame);

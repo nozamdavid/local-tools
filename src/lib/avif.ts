@@ -53,6 +53,7 @@ class AvifClient {
 
   // Queue to serialize worker requests and avoid memory spikes
   private queue: Promise<unknown> = Promise.resolve();
+  private generation = 0;
 
   private getWorker(): Worker {
     if (!this.worker) {
@@ -93,8 +94,15 @@ class AvifClient {
     this.pending.clear();
   }
 
+  public dispose(): void {
+    this.generation += 1;
+    this.terminate();
+  }
+
   private enqueue<T>(op: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(op, op);
+    const generation = this.generation;
+    const run = () => (generation === this.generation ? op() : Promise.reject(new Error('AVIF client disposed.')));
+    const next = this.queue.then(run, run);
     this.queue = next.then(
       () => {},
       () => {},

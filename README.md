@@ -1,6 +1,6 @@
 # Browser file tools
 
-> **Private media and file tools that run in your browser.** Your files are processed locally on your device using WebAssembly, WebCodecs, and WebGPU. File data stays on your device. Static assets, WASM codecs, and model weights are downloaded as needed.
+> **Private media and file tools that run in your browser.** Your files remain on your device and are processed locally using WebAssembly, WebCodecs, and WebGPU. Optional AI and OCR features may download model assets from their documented origins, while processing stays local.
 
 ## Tools
 

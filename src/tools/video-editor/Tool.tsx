@@ -846,7 +846,11 @@ export default function VideoEditor() {
 
       <div className={styles.feedback} aria-live="polite">
         {notice && (
-          <p role={notice.error ? 'alert' : 'status'} className={notice.error ? styles.error : undefined}>
+          <p
+            role={notice.error ? 'alert' : 'status'}
+            aria-live={notice.error ? 'assertive' : 'polite'}
+            className={notice.error ? styles.error : undefined}
+          >
             {t(notice.text, notice.params)}
           </p>
         )}
@@ -1105,7 +1109,7 @@ export default function VideoEditor() {
                           data-dragged={clipDrag.feedback?.index === index}
                           style={{ width: percent(clip.length) }}
                           aria-pressed={index === selectedIndex}
-                          aria-label={showSourceNames ? `${label} (${clipNumber})` : clipNumber}
+                          aria-label={`${clipNumber}: ${clipSource.file.name}, ${range}`}
                           title={showSourceNames ? `${label}\n${range}` : range}
                           onPointerDown={(event) => clipDrag.start(event, index)}
                           onClick={(event) => {

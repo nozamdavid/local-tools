@@ -184,7 +184,7 @@ export function CropFrame({ video, width, height, crop, onChange }: CropFramePro
   return (
     <div className={styles.stage}>
       <div className={styles.frame} style={{ '--aspect': width / height } as CSSProperties} onPointerDown={beginDrag}>
-        <canvas ref={canvas} width={canvasWidth} height={canvasHeight} role="img" aria-label={t('Source preview')} />
+        <canvas ref={canvas} width={canvasWidth} height={canvasHeight} role="img" aria-label={t('Crop preview')} />
         <div className={styles.mask} aria-hidden="true">
           <div className={styles.aperture} style={selectionStyle} />
         </div>

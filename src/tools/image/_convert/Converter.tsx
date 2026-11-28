@@ -15,6 +15,8 @@ import type { ConverterPreset, OutputFormat, SvgScale } from './types';
 import styles from './Converter.module.css';
 import { createBoundedPngPreview } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
+import { avifClient } from '../../../lib/avif';
+import { jxlClient } from '../../../lib/jxl';
 
 const ALL_FORMAT_LABELS: Record<OutputFormat, string> = {
   jpg: 'JPG',
@@ -69,6 +71,14 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
   useEffect(() => {
     checkAvifSupport().then(setAvifSupported);
   }, []);
+
+  useEffect(
+    () => () => {
+      avifClient.dispose();
+      jxlClient.dispose();
+    },
+    [],
+  );
 
   const previewFile = files[0] || null;
   const rawPreviewUrl = useObjectUrl(previewFile && !isNonNativePreview(previewFile) ? previewFile : null);

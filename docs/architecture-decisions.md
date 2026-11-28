@@ -76,14 +76,13 @@ Code shared by a media group lives in `src/tools/<media>/_<group>/` (for example
 - `https://*.hf.co`
 - `https://cdn.jsdelivr.net`
 
-`'self'`, `blob:`, `data:`, `ws:` and `wss:` are also present for local assets, workers and the Vite development server. Adding a remote host, changing a directive, or introducing a new code or model source requires an update to this ADR, `index.html`, and the privacy verification.
+`'self'`, `blob:` and `data:` are also present for local assets and workers. The production policy does not allow WebSocket connections because the application has no runtime WebSocket dependency. Adding a remote host, changing a directive, or introducing a new code or model source requires an update to this ADR, `index.html`, and the privacy verification.
 
 **Consequences.**
 
 - A new model or library CDN can fail at runtime until it is explicitly allow-listed.
 - Self-hosting a WASM or model asset is preferred when it does not create a maintenance burden.
 - Allow-listing a host permits connections to it; it does not make uploading user data acceptable. The privacy rule still applies.
-- `ws:` and `wss:` are intentionally broad for Vite HMR in development. A production-only CSP split is an implementation detail to decide if the hosting model separates development and production origins.
 
 ## ADR-004: Own shared code by scope
 
