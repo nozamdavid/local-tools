@@ -165,12 +165,15 @@ function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 2);
     let blocked = false;
-    request.onupgradeneeded = ({ oldVersion }) => {
-      if (oldVersion === 0) {
-        request.result.createObjectStore(ENTRIES, { keyPath: 'id' });
-        request.result.createObjectStore(DRAFTS);
-      }
-      request.result.createObjectStore(VIDEO_ASSETS);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      // A partially-created database can exist when another tab or an interrupted
+      // initialization opens version 1 before the first transaction runs. Create
+      // every required store when it is missing so recovery does not depend on the
+      // database's version number alone.
+      if (!database.objectStoreNames.contains(ENTRIES)) database.createObjectStore(ENTRIES, { keyPath: 'id' });
+      if (!database.objectStoreNames.contains(DRAFTS)) database.createObjectStore(DRAFTS);
+      if (!database.objectStoreNames.contains(VIDEO_ASSETS)) database.createObjectStore(VIDEO_ASSETS);
     };
     request.onblocked = () => {
       blocked = true;
