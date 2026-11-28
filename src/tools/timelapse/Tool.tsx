@@ -305,7 +305,7 @@ export default function Tool() {
   const [aspect, setAspect] = useState('original');
   const [customCrop, setCustomCrop] = useState(FULL_CROP);
   const [editingCrop, setEditingCrop] = useState(false);
-  const [importProgress, setImportProgress] = useState<{ imported: number; total: number } | null>(null);
+  const [importProgress, setImportProgress] = useState<{ imported: number; total: number; active: number } | null>(null);
   const [importError, setImportError] = useState<{ files: string } | 'demo' | null>(null);
   const [canceling, setCanceling] = useState(false);
   const [canceled, setCanceled] = useState(false);
@@ -383,6 +383,7 @@ export default function Tool() {
     const results: (Photo | string)[] = [];
     const total = files?.length ?? DEMO_FRAME_COUNT;
     let imported = 0;
+    let active = 0;
     let progressFrame: number | null = null;
     let committed = false;
     let work: Promise<void> | undefined;
@@ -403,9 +404,14 @@ export default function Tool() {
       if (progressFrame === null) {
         progressFrame = requestAnimationFrame(() => {
           progressFrame = null;
-          if (importRequest.current === controller) setImportProgress({ imported, total });
+          if (importRequest.current === controller) setImportProgress((progress) => (progress ? { ...progress, imported } : progress));
         });
       }
+    }
+
+    function setActive(next: number) {
+      active = next;
+      if (importRequest.current === controller) setImportProgress((progress) => (progress ? { ...progress, active } : progress));
     }
 
     async function loadPhotos() {
@@ -413,7 +419,12 @@ export default function Tool() {
         for await (const batch of demoPhotoBatches(signal)) {
           for (const file of batch) {
             signal.throwIfAborted();
-            await loadPhoto(file, results.length);
+            setActive(active + 1);
+            try {
+              await loadPhoto(file, results.length);
+            } finally {
+              setActive(active - 1);
+            }
           }
         }
         return;
@@ -423,18 +434,17 @@ export default function Tool() {
       try {
         await new Promise<void>((resolve, reject) => {
           let nextIndex = 0;
-          let active = 0;
           let failure: { reason: unknown } | undefined;
 
           function completePhoto() {
-            active -= 1;
+            setActive(active - 1);
             fillSlots();
           }
 
           function fillSlots() {
             while (!signal.aborted && !failure && nextIndex < localFiles.length && active < importConcurrency.current) {
               const index = nextIndex++;
-              active += 1;
+              setActive(active + 1);
               void loadPhoto(localFiles[index], index).then(completePhoto, (reason: unknown) => {
                 failure ??= { reason };
                 completePhoto();
@@ -456,7 +466,7 @@ export default function Tool() {
       }
     }
 
-    setImportProgress({ imported: 0, total });
+    setImportProgress({ imported: 0, total, active: 0 });
     setImportError(null);
     setPlayStart(null);
     setEditingCrop(false);
@@ -706,7 +716,11 @@ export default function Tool() {
       {importProgress && (
         <ProgressBar
           value={Math.floor((importProgress.imported * 100) / importProgress.total) / 100}
-          label="Opening photos…"
+          label={
+            importProgress.active > 0
+              ? t('Opening {active} photos…', { active: formatNumber(importProgress.active) })
+              : t('Opening photos…')
+          }
           valueText={t('({imported}/{total} imported)', {
             imported: formatNumber(importProgress.imported),
             total: formatNumber(importProgress.total),

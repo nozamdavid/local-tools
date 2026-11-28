@@ -48,6 +48,13 @@ const rows: Record<string, [string, string, string, string, string]> = {
   ],
   'Try the demo': ['Probar la demostración', 'Prova la demo', 'Demo ausprobieren', 'Experimentar a demonstração', 'Essayer la démo'],
   'Opening photos…': ['Abriendo fotos…', 'Apertura delle foto…', 'Fotos werden geöffnet…', 'A abrir fotografias…', 'Ouverture des photos…'],
+  'Opening {active} photos…': [
+    'Abriendo {active} fotos…',
+    'Apertura di {active} foto…',
+    '{active} Fotos werden geöffnet…',
+    'A abrir {active} fotografias…',
+    'Ouverture de {active} photos…',
+  ],
   '({imported}/{total} imported)': [
     '({imported}/{total} importadas)',
     '({imported}/{total} importate)',
