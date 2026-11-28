@@ -55,7 +55,7 @@ Loconvert operates under a strict Content Security Policy defined in `index.html
 default-src 'self';
 script-src 'self' 'wasm-unsafe-eval' blob:;
 worker-src 'self' blob:;
-connect-src 'self' blob: data: ws: wss: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net;
+connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net;
 media-src 'self' blob: data:;
 img-src 'self' blob: data:;
 style-src 'self' 'unsafe-inline';
