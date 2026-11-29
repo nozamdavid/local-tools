@@ -1,9 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { getLocale, LOCALES, setLocale } from './i18n';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { getLocale, loadLocale, LOCALES, setLocale } from './i18n';
 import { searchTools } from './search';
 import { localizeToolMeta, TOOL_METAS } from '../tools/registry';
 
 const originalLocale = getLocale();
+
+beforeAll(async () => {
+  await Promise.all(LOCALES.map((locale) => loadLocale(locale)));
+});
 
 afterEach(() => {
   setLocale(originalLocale);

@@ -1,10 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { categories, TOOL_METAS } from '../tools/registry';
 import { MEDIA_LIST } from '../design/media';
 import { formatBytes, formatDuration } from './format';
-import { getLocale, LOCALES, messagesByLocale, resolveLocale, setLocale, translate, type Locale } from './i18n';
+import { getLocale, loadLocale, LOCALES, messagesByLocale, resolveLocale, setLocale, translate, type Locale } from './i18n';
 
 const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+
+beforeAll(async () => {
+  await Promise.all(LOCALES.map((locale) => loadLocale(locale)));
+});
 
 afterEach(() => {
   setLocale('en');

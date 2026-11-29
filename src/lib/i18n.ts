@@ -5,11 +5,11 @@ export type Locale = 'en' | 'es' | 'it' | 'de' | 'pt' | 'fr';
 export const LOCALES: readonly Locale[] = ['en', 'es', 'it', 'de', 'pt', 'fr'];
 
 type TranslationMap = Partial<Record<Locale, Record<string, string>>>;
+type CatalogModule = { messages: TranslationMap };
 
-// Include feature and dynamic-label catalogs in both production and test builds.
-const catalogs = import.meta.glob<{ messages: TranslationMap }>('../locales/*.ts', {
-  eager: true,
-});
+// Keep catalogs out of the initial production module. English uses the source
+// strings directly, and other locales load their catalogs before the app mounts.
+const catalogLoaders = import.meta.glob<CatalogModule>('../locales/*.ts');
 
 export const messagesByLocale: Record<Locale, Record<string, string>> = {
   en: {},
@@ -20,16 +20,16 @@ export const messagesByLocale: Record<Locale, Record<string, string>> = {
   fr: {},
 };
 
-// Feature catalogs load first; canonical catalog and shared shell wording win
+// Feature catalogs load first. Canonical catalog and shared shell wording win
 // when a common source phrase also appears in a feature catalog.
 const catalogPriority = (path: string) => (path.endsWith('/shell.ts') ? 2 : path.endsWith('/catalog.ts') ? 1 : 0);
-const orderedCatalogs = Object.entries(catalogs).sort(([a], [b]) => catalogPriority(a) - catalogPriority(b) || a.localeCompare(b));
-for (const [, catalog] of orderedCatalogs) {
-  for (const locale of LOCALES) {
+const mergeCatalogs = (catalogs: Array<[string, CatalogModule]>, locale: Locale) => {
+  const orderedCatalogs = catalogs.sort(([a], [b]) => catalogPriority(a) - catalogPriority(b) || a.localeCompare(b));
+  for (const [, catalog] of orderedCatalogs) {
     const localeMessages = catalog.messages[locale];
     if (localeMessages) Object.assign(messagesByLocale[locale], localeMessages);
   }
-}
+};
 
 const STORAGE_KEY = 'loconvert-locale';
 const listeners = new Set<() => void>();
@@ -71,6 +71,9 @@ function readSavedLocale(): string | null {
 }
 
 let currentLocale = resolveLocale(readSavedLocale(), browserPreferences());
+const loadedLocales = new Set<Locale>(['en']);
+const loadingLocales = new Map<Locale, Promise<void>>();
+let catalogModulesPromise: Promise<Array<[string, CatalogModule]>> | undefined;
 
 function updateDocumentLanguage(locale: Locale) {
   if (typeof document !== 'undefined') document.documentElement.lang = locale;
@@ -88,9 +91,48 @@ function publish(locale: Locale) {
   for (const listener of listeners) listener();
 }
 
+export function loadLocale(locale: Locale): Promise<void> {
+  if (loadedLocales.has(locale)) return Promise.resolve();
+  const existing = loadingLocales.get(locale);
+  if (existing) return existing;
+
+  catalogModulesPromise ??= Promise.all(
+    Object.entries(catalogLoaders).map(async ([path, load]) => [path, await load()] as [string, CatalogModule]),
+  ).catch((error: unknown) => {
+    catalogModulesPromise = undefined;
+    throw error;
+  });
+  const promise = catalogModulesPromise
+    .then((catalogs) => {
+      mergeCatalogs(catalogs, locale);
+      loadedLocales.add(locale);
+    })
+    .catch((error: unknown) => {
+      loadingLocales.delete(locale);
+      throw error;
+    });
+  loadingLocales.set(locale, promise);
+  return promise;
+}
+
+export function initI18n(): Promise<void> {
+  return loadLocale(currentLocale).catch(() => undefined);
+}
+
+function activateLocale(locale: Locale): Promise<void> {
+  publish(locale);
+  return loadLocale(locale)
+    .catch(() => undefined)
+    .then(() => {
+      if (currentLocale === locale) {
+        for (const listener of listeners) listener();
+      }
+    });
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key === STORAGE_KEY || event.key === null) publish(resolveLocale(readSavedLocale(), browserPreferences()));
+    if (event.key === STORAGE_KEY || event.key === null) void activateLocale(resolveLocale(readSavedLocale(), browserPreferences()));
   });
 }
 
@@ -98,14 +140,14 @@ export function getLocale(): Locale {
   return currentLocale;
 }
 
-export function setLocale(locale: Locale) {
-  if (!isLocale(locale)) return;
+export function setLocale(locale: Locale): Promise<void> {
+  if (!isLocale(locale)) return Promise.resolve();
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, locale);
   } catch {
     // Keep the in-memory choice when browser storage is unavailable.
   }
-  publish(locale);
+  return activateLocale(locale);
 }
 
 function subscribe(listener: () => void) {
