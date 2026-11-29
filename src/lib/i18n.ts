@@ -9,7 +9,13 @@ type CatalogModule = { messages: TranslationMap };
 
 // Keep catalogs out of the initial production module. English uses the source
 // strings directly, and other locales load their catalogs before the app mounts.
-const catalogLoaders = import.meta.glob<CatalogModule>('../locales/*.ts');
+const catalogLoadersByLocale = {
+  es: import.meta.glob<CatalogModule>('../locales/*.ts', { query: '?locale=es' }),
+  it: import.meta.glob<CatalogModule>('../locales/*.ts', { query: '?locale=it' }),
+  de: import.meta.glob<CatalogModule>('../locales/*.ts', { query: '?locale=de' }),
+  pt: import.meta.glob<CatalogModule>('../locales/*.ts', { query: '?locale=pt' }),
+  fr: import.meta.glob<CatalogModule>('../locales/*.ts', { query: '?locale=fr' }),
+} satisfies Record<Exclude<Locale, 'en'>, Record<string, () => Promise<CatalogModule>>>;
 
 export const messagesByLocale: Record<Locale, Record<string, string>> = {
   en: {},
@@ -73,8 +79,6 @@ function readSavedLocale(): string | null {
 let currentLocale = resolveLocale(readSavedLocale(), browserPreferences());
 const loadedLocales = new Set<Locale>(['en']);
 const loadingLocales = new Map<Locale, Promise<void>>();
-let catalogModulesPromise: Promise<Array<[string, CatalogModule]>> | undefined;
-
 function updateDocumentLanguage(locale: Locale) {
   if (typeof document !== 'undefined') document.documentElement.lang = locale;
 }
@@ -96,13 +100,8 @@ export function loadLocale(locale: Locale): Promise<void> {
   const existing = loadingLocales.get(locale);
   if (existing) return existing;
 
-  catalogModulesPromise ??= Promise.all(
-    Object.entries(catalogLoaders).map(async ([path, load]) => [path, await load()] as [string, CatalogModule]),
-  ).catch((error: unknown) => {
-    catalogModulesPromise = undefined;
-    throw error;
-  });
-  const promise = catalogModulesPromise
+  const loaders = locale === 'en' ? {} : catalogLoadersByLocale[locale];
+  const promise = Promise.all(Object.entries(loaders).map(async ([path, load]) => [path, await load()] as [string, CatalogModule]))
     .then((catalogs) => {
       mergeCatalogs(catalogs, locale);
       loadedLocales.add(locale);
