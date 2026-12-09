@@ -1,8 +1,11 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL } from '@ffmpeg/util';
-import coreURL from '@ffmpeg/core?url';
-import wasmURL from '@ffmpeg/core/wasm?url';
 import { withMediaJobLock } from './mediaQueue';
+
+export const FFMPEG_CORE_VERSION = '0.12.10';
+const FFMPEG_CORE_BASE = `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm`;
+const coreURL = `${FFMPEG_CORE_BASE}/ffmpeg-core.js`;
+const wasmURL = `${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`;
 
 export function mimeFromName(name: string): string {
   const dot = name.lastIndexOf('.');

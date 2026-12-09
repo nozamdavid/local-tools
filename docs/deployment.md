@@ -64,3 +64,14 @@ ssh -N -L 127.0.0.1:3052:192.168.0.199:3052 your-user@192.168.0.199
 ```
 
 Keep the SSH session open and visit `http://localhost:3052`. Browsers treat localhost as a secure context and can prompt for camera or image clipboard access there. On the direct LAN HTTP address, **Copy** opens the finished image so you can right-click or press and hold it and choose **Copy Image**.
+
+## Cloudflare Pages
+
+The same `dist/` deploys to Cloudflare Pages. `public/_headers` sets the cache headers from ADR-009, and Pages serves `index.html` for client-side routes. Disable Web Analytics, Rocket Loader and email obfuscation for the project, because the CSP blocks injected scripts and the app has no analytics.
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name local-tools --branch main
+```
+
+Unlike the Apache release layout, each Pages deployment serves only its own hashed assets, so a tab opened before a deploy may fail to load a tool it has not opened yet until it reloads.

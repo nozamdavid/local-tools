@@ -25,8 +25,20 @@ function singleLocaleCatalogs(): Plugin {
   };
 }
 
+function omitCdnLoadedWasm(): Plugin {
+  return {
+    name: 'omit-cdn-loaded-wasm',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const fileName of Object.keys(bundle)) {
+        if (/^assets\/ort-wasm-simd-threaded.*\.wasm$/.test(fileName)) delete bundle[fileName];
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [singleLocaleCatalogs(), react()],
+  plugins: [singleLocaleCatalogs(), react(), omitCdnLoadedWasm()],
   build: {
     rollupOptions: {
       output: {

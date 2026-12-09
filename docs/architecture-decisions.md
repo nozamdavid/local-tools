@@ -22,6 +22,7 @@ Status values:
 | [ADR-009](#adr-009-set-production-cache-headers) | Accepted | Cache hashed assets immutably and revalidate stable files and HTML |
 | [ADR-010](#adr-010-use-github-actions-for-the-private-origin) | Superseded | Use GitHub Actions for the private repository |
 | [ADR-011](#adr-011-validate-releases-locally) | Accepted | Run release checks locally |
+| [ADR-012](#adr-012-load-oversized-engines-from-jsdelivr) | Accepted | Load the FFmpeg core and ONNX Runtime WASM from jsDelivr so every built file fits Cloudflare Pages |
 
 ## ADR-001: Keep user files in the browser
 
@@ -208,6 +209,17 @@ A Tangled remote or mirror must receive the same commits as the GitHub origin; T
 - **Date:** 2026-11-26
 
 **Decision.** The repository removed its sole GitHub Actions workflow. Before publishing, run the local release checks for the commit being published. [Local validation commands](../README.md#development)
+
+## ADR-012: Load oversized engines from jsDelivr
+
+- **Status:** Accepted
+- **Date:** 2026-12-09
+
+**Context.** Cloudflare Pages rejects files larger than 25 MiB. The build emitted `ffmpeg-core.wasm` (30.7 MiB) and `ort-wasm-simd-threaded.asyncify.wasm` (25.6 MiB).
+
+**Decision.** [src/lib/ffmpeg.ts](../src/lib/ffmpeg.ts) fetches `@ffmpeg/core` from `cdn.jsdelivr.net`, pinned to the installed version, and loads it through blob URLs. Transformers.js already loads ONNX Runtime from jsDelivr at the matching `onnxruntime-web` version, so the build omits the unused bundled copy. `cdn.jsdelivr.net` was already in `connect-src`; the CSP is unchanged.
+
+**Consequences.** FFmpeg-backed and AI tools need network access to jsDelivr on first use, then rely on the browser cache. A unit test keeps the pinned FFmpeg core version equal to the installed package. When upgrading `@ffmpeg/core`, update `FFMPEG_CORE_VERSION`.
 
 ## When to record a decision
 

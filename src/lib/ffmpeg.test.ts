@@ -116,3 +116,12 @@ describe('FFmpeg cancellation', () => {
     expect(state.instances[0].terminated).toBe(false);
   });
 });
+
+it('loads the FFmpeg core version that is installed', async () => {
+  const { FFMPEG_CORE_VERSION } = await import('./ffmpeg');
+  const { readFileSync } = await import('node:fs');
+  const installed = JSON.parse(readFileSync(new URL('../../node_modules/@ffmpeg/core/package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  };
+  expect(FFMPEG_CORE_VERSION).toBe(installed.version);
+});
