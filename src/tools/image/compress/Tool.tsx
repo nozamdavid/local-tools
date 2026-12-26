@@ -204,10 +204,7 @@ export default function CompressTool() {
               onReset={handleReset}
             >
               {resultInfo.isLarger && (
-                <div
-                  className="error-banner"
-                  style={{ marginBottom: '1.25rem', backgroundColor: 'rgba(234, 179, 8, 0.15)', borderColor: '#eab308', color: 'inherit' }}
-                >
+                <div className="alert alert-warning" style={{ marginBottom: '1.25rem' }}>
                   <p style={{ margin: 0, fontWeight: 500 }}>
                     {t(
                       'Notice: The compressed file is larger than the original input. This can occur when an image is already heavily compressed.',

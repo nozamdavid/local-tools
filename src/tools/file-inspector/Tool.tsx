@@ -395,11 +395,13 @@ export default function FileInspectorTool() {
         {hashing && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.85rem' }}>
-              <span style={{ color: '#9ca3af' }}>{t('Calculating cryptographic digests (MD5, SHA-1, SHA-256, SHA-384, SHA-512)...')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>
+                {t('Calculating cryptographic digests (MD5, SHA-1, SHA-256, SHA-384, SHA-512)...')}
+              </span>
               <button
                 type="button"
                 onClick={handleCancelHash}
-                style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: '0.82rem' }}
+                style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.82rem' }}
               >
                 {t('Cancel')}
               </button>
@@ -415,7 +417,7 @@ export default function FileInspectorTool() {
               <div className={styles.headerRow}>
                 <div>
                   <h2 className={styles.fileNameTitle}>{inspection.name}</h2>
-                  <div style={{ fontSize: '0.85rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
                     {formatBytes(inspection.size)} &bull; {inspection.lastModified}
                   </div>
                 </div>
@@ -468,7 +470,7 @@ export default function FileInspectorTool() {
 
               {/* Compare input */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.8rem', color: '#9ca3af', fontWeight: 600 }}>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                   {t('Compare with expected checksum / digest:')}
                 </label>
                 <input

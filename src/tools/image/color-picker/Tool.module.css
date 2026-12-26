@@ -19,7 +19,7 @@
   overflow: hidden;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+  background: repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 16px 16px;
   cursor: crosshair;
   user-select: none;
 }
@@ -38,12 +38,12 @@
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  border: 3px solid #ffffff;
+  border: 3px solid var(--on-stage);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.4),
     0 8px 24px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  background: #000000;
+  background: var(--stage);
   transform: translate(-50%, -50%);
   z-index: 20;
 }
@@ -61,7 +61,7 @@
   width: 14px;
   height: 14px;
   transform: translate(-50%, -50%);
-  border: 1.5px solid #ffffff;
+  border: 1.5px solid var(--on-stage);
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
   pointer-events: none;
 }
@@ -71,8 +71,8 @@
   bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.75);
-  color: #ffffff;
+  background: var(--stage-scrim);
+  color: var(--on-stage);
   font-size: 10px;
   font-family: monospace;
   padding: 1px 6px;

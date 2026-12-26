@@ -72,7 +72,7 @@ export default function InvertTool() {
                   background: 'var(--surface)',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  border: options.invertR ? '1px solid #ef4444' : '1px solid transparent',
+                  border: options.invertR ? '1px solid var(--danger)' : '1px solid transparent',
                 }}
               >
                 <input
@@ -80,7 +80,7 @@ export default function InvertTool() {
                   checked={options.invertR}
                   onChange={(e) => setOptions((prev) => ({ ...prev, invertR: e.target.checked }))}
                 />
-                <span style={{ fontWeight: 500, color: '#ef4444' }}>{t('Invert red channel')}</span>
+                <span style={{ fontWeight: 500, color: 'var(--danger)' }}>{t('Invert red channel')}</span>
               </label>
 
               <label
@@ -92,7 +92,7 @@ export default function InvertTool() {
                   background: 'var(--surface)',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  border: options.invertG ? '1px solid #22c55e' : '1px solid transparent',
+                  border: options.invertG ? '1px solid var(--success)' : '1px solid transparent',
                 }}
               >
                 <input
@@ -100,7 +100,7 @@ export default function InvertTool() {
                   checked={options.invertG}
                   onChange={(e) => setOptions((prev) => ({ ...prev, invertG: e.target.checked }))}
                 />
-                <span style={{ fontWeight: 500, color: '#22c55e' }}>{t('Invert green channel')}</span>
+                <span style={{ fontWeight: 500, color: 'var(--success)' }}>{t('Invert green channel')}</span>
               </label>
 
               <label
@@ -112,7 +112,7 @@ export default function InvertTool() {
                   background: 'var(--surface)',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  border: options.invertB ? '1px solid #3b82f6' : '1px solid transparent',
+                  border: options.invertB ? '1px solid var(--info)' : '1px solid transparent',
                 }}
               >
                 <input
@@ -120,7 +120,7 @@ export default function InvertTool() {
                   checked={options.invertB}
                   onChange={(e) => setOptions((prev) => ({ ...prev, invertB: e.target.checked }))}
                 />
-                <span style={{ fontWeight: 500, color: '#3b82f6' }}>{t('Invert blue channel')}</span>
+                <span style={{ fontWeight: 500, color: 'var(--info)' }}>{t('Invert blue channel')}</span>
               </label>
             </div>
 

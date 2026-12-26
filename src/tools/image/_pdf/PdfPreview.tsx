@@ -50,7 +50,7 @@ export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }:
               style={{
                 maxHeight: '420px',
                 objectFit: 'contain',
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--paper)',
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-sm)',
                 display: 'block',

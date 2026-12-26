@@ -66,7 +66,7 @@
 
 .previewContainer {
   position: relative;
-  background: #2b2b2b;
+  background: var(--stage-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -83,7 +83,7 @@
   display: inline-block;
   line-height: 0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  background: #ffffff;
+  background: var(--paper);
   cursor: crosshair;
 }
 
@@ -120,14 +120,14 @@
   position: absolute;
   box-sizing: border-box;
   background: rgba(0, 0, 0, 0.7);
-  border: 1px solid #ff0000;
+  border: 1px solid var(--stage-danger);
   pointer-events: none;
   z-index: 20;
 }
 
 .deleteBoxBtn {
-  background: #dc3545;
-  color: #fff;
+  background: var(--danger-solid);
+  color: var(--on-stage);
   border: none;
   border-radius: 50%;
   width: 18px;

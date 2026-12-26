@@ -28,7 +28,7 @@
   position: relative;
   width: 100%;
   max-width: 640px;
-  background-color: #000000;
+  background-color: var(--stage);
   border-radius: var(--radius-sm);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
@@ -224,7 +224,7 @@
 .posBtnActive {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .dragHint {
@@ -249,7 +249,7 @@
   width: 48px;
   height: 48px;
   object-fit: contain;
-  background-color: #333333;
+  background-color: var(--stage-soft);
   border-radius: var(--radius-sm);
   padding: 2px;
 }

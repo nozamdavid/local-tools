@@ -170,8 +170,8 @@ export default function ImageToSvgTool() {
                 style={{
                   padding: '0.85rem 1rem',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.1)',
-                  border: '1px solid rgba(99, 102, 241, 0.25)',
+                  background: 'var(--info-soft)',
+                  border: '1px solid var(--info-border)',
                   fontSize: '0.88rem',
                   lineHeight: '1.45',
                 }}
@@ -208,7 +208,7 @@ export default function ImageToSvgTool() {
             </div>
 
             {error && (
-              <div style={{ color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem', borderRadius: '8px' }}>
+              <div className="error-banner" role="alert">
                 {t(error)}
               </div>
             )}
@@ -240,7 +240,7 @@ export default function ImageToSvgTool() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 16px 16px',
+                  background: 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 16px 16px',
                   borderRadius: '8px',
                   padding: '1rem',
                   overflow: 'auto',

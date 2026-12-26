@@ -155,7 +155,7 @@ function ExtractedItemRow({ item }: { item: ExtractedFrameItem }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 8px 8px',
+            background: 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 8px 8px',
             borderRadius: '6px',
             flexShrink: 0,
             overflow: 'hidden',
@@ -282,7 +282,7 @@ function ImageSourcePreview({ file, count, resolution }: { file: File; count: nu
                 justifyContent: 'center',
                 overflow: 'hidden',
                 borderRadius: '8px',
-                background: 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 12px 12px',
+                background: 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 12px 12px',
               }}
             >
               {url && !failedFile && (
@@ -303,7 +303,7 @@ function ImageSourcePreview({ file, count, resolution }: { file: File; count: nu
                 justifyContent: 'center',
                 overflow: 'hidden',
                 borderRadius: '8px',
-                background: 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 12px 12px',
+                background: 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 12px 12px',
               }}
             >
               {targetPreview?.file === file && targetPreview.size === targetSize && (
@@ -440,7 +440,7 @@ function IcoSourcePreview({ file, count }: { file: File; count: number }) {
             flexShrink: 0,
             overflow: 'hidden',
             borderRadius: '8px',
-            background: 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 12px 12px',
+            background: 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 12px 12px',
           }}
         >
           {currentPreview.status === 'ready' && (
@@ -706,7 +706,7 @@ export default function IconConverterTool() {
         )}
 
         {error && (
-          <div style={{ color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '0.85rem 1rem', borderRadius: '8px' }}>
+          <div className="error-banner" role="alert">
             {t(error)}
           </div>
         )}
@@ -858,7 +858,7 @@ export default function IconConverterTool() {
                     justifyContent: 'space-between',
                     gap: '0.75rem',
                     padding: '0.75rem 1rem',
-                    background: 'rgba(255, 255, 255, 0.03)',
+                    background: 'var(--surface-sunken)',
                     borderRadius: '8px',
                   }}
                 >

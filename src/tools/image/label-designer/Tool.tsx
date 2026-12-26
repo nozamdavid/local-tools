@@ -955,14 +955,14 @@ export default function LabelDesignerTool() {
                             style={{
                               width: '100%',
                               height: '100%',
-                              background: '#f1f5f9',
+                              background: 'var(--gray-100)',
                               color: 'var(--gray-900)',
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '10px',
-                              border: '1px solid #cbd5e1',
+                              border: '1px solid var(--paper-line)',
                             }}
                           >
                             <span>🔳 QR</span>
@@ -975,14 +975,14 @@ export default function LabelDesignerTool() {
                             style={{
                               width: '100%',
                               height: '100%',
-                              background: '#f1f5f9',
+                              background: 'var(--gray-100)',
                               color: 'var(--gray-900)',
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '10px',
-                              border: '1px solid #cbd5e1',
+                              border: '1px solid var(--paper-line)',
                             }}
                           >
                             <span>||| {el.value} |||</span>
@@ -999,7 +999,7 @@ export default function LabelDesignerTool() {
                               backgroundSize: 'contain',
                               backgroundRepeat: 'no-repeat',
                               backgroundPosition: 'center',
-                              border: el.dataUrl ? 'none' : '1px dashed #cbd5e1',
+                              border: el.dataUrl ? 'none' : '1px dashed var(--paper-line)',
                             }}
                           />
                         )}

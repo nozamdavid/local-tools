@@ -40,7 +40,7 @@
 
 .tabBtnActive {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -235,7 +235,7 @@
   width: min(100%, 640px);
   margin: 0 auto;
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
   box-shadow: var(--shadow-md);
@@ -277,7 +277,7 @@
   border-radius: var(--radius-full);
   background: var(--surface);
   box-shadow:
-    0 0 0 2px #fff,
+    0 0 0 2px var(--paper),
     var(--shadow-xs);
   cursor: grab;
   touch-action: none;
@@ -291,7 +291,7 @@
   outline: none;
   box-shadow:
     0 0 0 3px var(--focus-ring),
-    0 0 0 5px #fff;
+    0 0 0 5px var(--paper);
 }
 
 .positionHandleMark {

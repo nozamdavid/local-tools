@@ -1,9 +1,6 @@
 .home {
-  --intake-signal: var(--signal, #c9f65c);
-  --intake-ink: var(--signal-ink, #20251a);
-  --signal-text: light-dark(#4a6800, var(--intake-signal));
-  --panel: light-dark(#eeefe9, #20221f);
-  --panel-line: light-dark(#bdc2b5, #4b5146);
+  --intake-signal: var(--signal);
+  --intake-ink: var(--signal-ink);
   --focus-ring: var(--signal-text);
 }
 
@@ -64,7 +61,7 @@
 
 .intake :global(.file-drop) {
   --accent: var(--signal-text);
-  --accent-hover: #b7e642;
+  --accent-hover: var(--signal-hover);
   --accent-soft: color-mix(in srgb, var(--intake-signal) 12%, var(--surface));
   --on-accent: var(--intake-ink);
 

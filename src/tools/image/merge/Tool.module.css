@@ -35,7 +35,7 @@
   height: 60px;
   object-fit: cover;
   border-radius: 6px;
-  background: #000;
+  background: var(--stage);
   flex-shrink: 0;
 }
 
@@ -92,9 +92,9 @@
 }
 
 .actionBtnDanger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: #ef4444;
-  color: #ef4444;
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .previewContainer {

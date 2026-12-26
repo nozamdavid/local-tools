@@ -247,7 +247,7 @@ export default function SignatureCleanerTool() {
             </div>
 
             {error && (
-              <div style={{ color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem', borderRadius: '8px' }}>
+              <div className="error-banner" role="alert">
                 {t(error)}
               </div>
             )}
@@ -255,9 +255,9 @@ export default function SignatureCleanerTool() {
             {isEmpty && (
               <div
                 style={{
-                  color: '#eab308',
-                  background: 'rgba(234, 179, 8, 0.1)',
-                  border: '1px solid rgba(234, 179, 8, 0.25)',
+                  color: 'var(--warning)',
+                  background: 'var(--warning-soft)',
+                  border: '1px solid var(--warning-border)',
                   padding: '0.85rem 1rem',
                   borderRadius: '8px',
                   fontSize: '0.88rem',
@@ -297,7 +297,7 @@ export default function SignatureCleanerTool() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'rgba(0, 0, 0, 0.2)',
+                    background: 'var(--surface-sunken)',
                     borderRadius: '8px',
                     overflow: 'hidden',
                   }}
@@ -331,8 +331,8 @@ export default function SignatureCleanerTool() {
                     justifyContent: 'center',
                     background:
                       outputMode === 'transparent'
-                        ? 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 12px 12px'
-                        : '#ffffff',
+                        ? 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 12px 12px'
+                        : 'var(--paper)',
                     borderRadius: '8px',
                     overflow: 'hidden',
                   }}

@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: repeating-conic-gradient(#cbd5e1 0% 25%, #f1f5f9 0% 50%) 50% / 20px 20px;
+  background: repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 20px 20px;
   border: 1px solid var(--input-border);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
   cursor: grab;

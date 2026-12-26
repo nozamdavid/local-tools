@@ -52,7 +52,7 @@
   height: 480px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: var(--paper);
   overflow: hidden;
 }
 

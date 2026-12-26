@@ -45,7 +45,7 @@
 
 .tabBtnActive {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -61,7 +61,7 @@
 }
 
 .drawCanvas {
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
   touch-action: none;
@@ -129,8 +129,8 @@
   padding: 0.85rem;
   border: 2px solid var(--input-border);
   border-radius: var(--radius-sm);
-  background: #ffffff;
-  color: #111111;
+  background: var(--paper);
+  color: var(--paper-ink);
   cursor: pointer;
   text-align: center;
   font-size: 1.4rem;
@@ -181,7 +181,7 @@
 
 .previewInteractiveBox {
   position: relative;
-  background: #f0f0f0;
+  background: var(--surface-sunken);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -198,7 +198,7 @@
   max-height: 480px;
   height: auto;
   object-fit: contain;
-  background: #ffffff;
+  background: var(--paper);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
@@ -206,7 +206,7 @@
   position: absolute;
   cursor: grab;
   border: 1.5px dashed var(--accent);
-  background: rgba(37, 99, 235, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

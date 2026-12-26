@@ -95,7 +95,7 @@ export default function VideoHealthTool() {
 
         {loading && (
           <div>
-            <p style={{ fontSize: '0.9rem', color: '#9ca3af', marginBottom: '0.5rem' }}>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
               {t('Inspecting container structures and testing playability...')}
             </p>
             <ProgressBar value={0.5} />
@@ -142,9 +142,9 @@ export default function VideoHealthTool() {
                 <div className={styles.statLabel}>{t('Browser Playable')}</div>
                 <div className={styles.statVal}>
                   {report.playableInBrowser ? (
-                    <span style={{ color: '#34d399' }}>{t('Yes')}</span>
+                    <span style={{ color: 'var(--success)' }}>{t('Yes')}</span>
                   ) : (
-                    <span style={{ color: '#f87171' }}>{t('No')}</span>
+                    <span style={{ color: 'var(--danger)' }}>{t('No')}</span>
                   )}
                 </div>
               </div>
@@ -167,7 +167,7 @@ export default function VideoHealthTool() {
             {/* Issues Found */}
             {report.issues.length > 0 && (
               <div style={{ marginTop: '0.75rem' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f87171', margin: '0 0 0.5rem 0' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--danger)', margin: '0 0 0.5rem 0' }}>
                   {t('Critical Container Issues ({count})', { count: report.issues.length })}
                 </h3>
                 <div className={styles.issuesList}>
@@ -184,7 +184,7 @@ export default function VideoHealthTool() {
             {/* Warnings */}
             {report.warnings.length > 0 && (
               <div style={{ marginTop: '0.75rem' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#fbbf24', margin: '0 0 0.5rem 0' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--warning)', margin: '0 0 0.5rem 0' }}>
                   {t('Warnings ({count})', { count: report.warnings.length })}
                 </h3>
                 <div className={styles.issuesList}>
@@ -233,7 +233,7 @@ export default function VideoHealthTool() {
                   </table>
                 </div>
                 {report.atoms.length > 50 && (
-                  <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.35rem' }}>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
                     {t('Showing first 50 of {count} scanned container boxes. Full list included in diagnostic export.', {
                       count: report.atoms.length,
                     })}

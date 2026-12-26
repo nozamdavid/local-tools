@@ -82,7 +82,7 @@
 .layerTabActive {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -121,9 +121,9 @@
 
 .deleteLayerBtn {
   align-self: flex-start;
-  color: #ef4444;
+  color: var(--danger);
   background: transparent;
-  border: 1px solid #ef4444;
+  border: 1px solid var(--danger);
   padding: 6px 12px;
   border-radius: 6px;
   cursor: pointer;
@@ -132,5 +132,5 @@
 }
 
 .deleteLayerBtn:hover {
-  background: rgba(239, 68, 68, 0.15);
+  background: var(--danger-soft);
 }

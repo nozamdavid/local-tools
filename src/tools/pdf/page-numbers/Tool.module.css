@@ -93,7 +93,7 @@
   top: 0.4rem;
   right: 0.4rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.15rem 0.45rem;
@@ -137,7 +137,7 @@
   width: min(100%, 640px);
   margin: 0 auto;
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
   box-shadow: var(--shadow-md);

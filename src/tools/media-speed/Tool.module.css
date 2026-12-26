@@ -124,11 +124,11 @@
 }
 
 .speedTable tr:hover td {
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: var(--surface-hover);
 }
 
 .customRow td {
-  background-color: rgba(192, 38, 211, 0.06);
+  background-color: var(--accent-soft);
   font-weight: 600;
 }
 

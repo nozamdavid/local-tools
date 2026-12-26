@@ -348,8 +348,8 @@ export default function BatchRenameTool() {
                   {renamedItems.map((item, idx) => (
                     <tr key={item.id} className={item.hasCollision ? styles.collisionRow : ''}>
                       <td>{idx + 1}</td>
-                      <td style={{ color: '#9ca3af', fontFamily: 'monospace' }}>{item.originalName}</td>
-                      <td style={{ fontWeight: 600, color: '#60a5fa', fontFamily: 'monospace' }}>{item.newName}</td>
+                      <td style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>{item.originalName}</td>
+                      <td style={{ fontWeight: 600, color: 'var(--accent-text)', fontFamily: 'monospace' }}>{item.newName}</td>
                       <td>{formatBytes(item.size)}</td>
                       <td>
                         {item.hasCollision ? (

@@ -45,7 +45,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid #ffffff;
+  border: 2px solid var(--on-stage);
   cursor: ew-resize;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
   transition: transform 0.1s ease;
@@ -61,7 +61,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid #ffffff;
+  border: 2px solid var(--on-stage);
   cursor: ew-resize;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }

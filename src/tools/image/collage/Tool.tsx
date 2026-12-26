@@ -569,7 +569,7 @@ export default function CollageTool() {
             {/* Active Cell Pan/Zoom Controls */}
             {cellStates[activeCellIndex]?.photoId && (
               <div style={{ width: '100%', maxWidth: '650px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#60a5fa' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent-text)' }}>
                   {t('Cell {number} zoom:', { number: activeCellIndex + 1 })}
                 </span>
                 <div style={{ flex: 1 }}>
