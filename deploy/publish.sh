@@ -24,6 +24,8 @@ mkdir -p -- "$site/releases" "$site/shared/assets"
 chmod a+rx -- "$site" "$site/releases" "$site/shared" "$site/shared/assets"
 exec 9>"$site/.publish.lock"
 flock 9
+# Some mounts create copies that Apache cannot read. This also repairs the ones already published.
+chmod -R a+rX -- "$site/shared"
 
 temporary=
 trap 'if [[ -n "$temporary" ]]; then rm -rf -- "$temporary"; fi' EXIT
@@ -86,6 +88,7 @@ for file in "${hashed_assets[@]}"; do
   if [[ ! -e "$shared" ]]; then
     # A copy, so editing a release by mistake cannot change what older tabs load.
     cp -- "$file" "$temporary/.shared"
+    chmod a+r -- "$temporary/.shared"
     mv -T -- "$temporary/.shared" "$shared"
   fi
 done
