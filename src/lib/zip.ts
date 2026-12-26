@@ -1,12 +1,31 @@
 import type JSZip from 'jszip';
 
+const MAX_ZIP_BYTES = 1024 * 1024 * 1024;
+const COMPRESSED =
+  /\.(?:jpe?g|png|webp|gif|avif|heic|jxl|mp[34]|m4[av]|mov|webm|mkv|ogg|opus|flac|aac|pdf|docx|xlsx|pptx|epub|zip|3mf|glb)$/i;
+
+/** Keeps folders but drops absolute roots, parent steps and characters that Windows cannot extract. */
+function safeEntryName(name: string): string {
+  const parts = name
+    .replace(/\\/g, '/')
+    .split('/')
+    // eslint-disable-next-line no-control-regex
+    .map((part) => part.replace(/[\u0000-\u001f<>:"|?*]/g, '_').trim())
+    .filter((part) => part && part !== '.' && part !== '..');
+  return parts.join('/') || 'file';
+}
+
 /** Zips blobs in memory. Duplicate names get a " (2)", " (3)" suffix instead of overwriting each other. */
 export async function zipFiles(files: { name: string; blob: Blob }[]): Promise<Blob> {
+  if (files.reduce((total, { blob }) => total + blob.size, 0) > MAX_ZIP_BYTES) {
+    throw new Error('These files are too large to combine into one ZIP. Download them separately.');
+  }
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const used = new Set<string>();
 
-  for (const { name, blob } of files) {
+  for (const { name: requested, blob } of files) {
+    const name = safeEntryName(requested);
     const dot = name.lastIndexOf('.');
     const extensionStart = dot > name.lastIndexOf('/') + 1 ? dot : name.length;
     let finalName = name;
@@ -14,7 +33,8 @@ export async function zipFiles(files: { name: string; blob: Blob }[]): Promise<B
       finalName = `${name.slice(0, extensionStart)} (${n})${name.slice(extensionStart)}`;
     }
     used.add(finalName);
-    zip.file(finalName, blob);
+    // Deflating media again costs time and saves nothing.
+    zip.file(finalName, blob, COMPRESSED.test(finalName) ? { compression: 'STORE' } : undefined);
   }
 
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });

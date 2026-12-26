@@ -90,6 +90,10 @@ function publish(locale: Locale) {
   for (const listener of listeners) listener();
 }
 
+export function isLocaleLoaded(locale: Locale): boolean {
+  return loadedLocales.has(locale);
+}
+
 export function loadLocale(locale: Locale): Promise<void> {
   if (loadedLocales.has(locale)) return Promise.resolve();
   const existing = loadingLocales.get(locale);
@@ -184,7 +188,7 @@ function messageTemplates(locale: Locale): MessageTemplate[] {
     templates.push({ source, pattern, names, literalLength });
   }
   templates.sort((a, b) => b.literalLength - a.literalLength);
-  if (loadedLocales.has(locale)) templatesByLocale.set(locale, templates);
+  if (isLocaleLoaded(locale)) templatesByLocale.set(locale, templates);
   return templates;
 }
 

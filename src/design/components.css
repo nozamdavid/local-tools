@@ -638,7 +638,7 @@
   align-items: center;
   max-width: 560px;
   margin: 0;
-  background: color-mix(in srgb, var(--danger) 8%, var(--surface-raised));
+  background: var(--surface-raised);
   box-shadow: var(--shadow-lg);
   pointer-events: auto;
 }

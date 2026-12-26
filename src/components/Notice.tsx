@@ -8,17 +8,17 @@ import { Button } from './Controls';
 /** The last failed action. It stays until dismissed, replaced or left behind by navigation. */
 export function Notice() {
   const { t } = useI18n();
-  const message = useNotice();
+  const notice = useNotice();
   const { pathname } = useLocation();
 
   useEffect(() => dismissNotice, [pathname]);
 
   return (
     <div className="notice-region" role="alert">
-      {message && (
-        <div className="alert alert-danger notice">
+      {notice && (
+        <div className={`alert alert-${notice.tone} notice`}>
           <CircleAlert aria-hidden="true" />
-          <div>{message}</div>
+          <div>{notice.message}</div>
           <Button variant="ghost" size="sm" icon={<X />} aria-label={t('Dismiss')} onClick={dismissNotice} />
         </div>
       )}

@@ -1,4 +1,7 @@
+import { isAnimatedImage } from './animatedImage';
+import { translate } from './i18n';
 import { isJxlFile, decodeJxlToBlob } from './jxl';
+import { showNotice } from './notices';
 
 export const IMAGE_ACCEPT =
   'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,image/jxl,image/svg+xml,' +
@@ -57,6 +60,16 @@ async function withSvgSize(file: Blob): Promise<Blob> {
   return new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' });
 }
 
+const checkedForFrames = new WeakSet<File>();
+
+async function warnIfAnimated(file: File) {
+  if (checkedForFrames.has(file)) return;
+  checkedForFrames.add(file);
+  if (await isAnimatedImage(file).catch(() => false)) {
+    showNotice(translate('"{file}" is animated. Only its first frame is used.', { file: file.name }), 'warning');
+  }
+}
+
 /** Like loadImage, but also handles HEIC/HEIF and JPEG XL (converted locally to PNG) and SVG without intrinsic size. */
 export async function decodeImage(file: File): Promise<HTMLImageElement> {
   if (isHeicFile(file)) {
@@ -82,7 +95,9 @@ export async function decodeImage(file: File): Promise<HTMLImageElement> {
       throw new Error(`JPEG XL decode failure: could not decode "${file.name}". ${detail}`, { cause: err });
     }
   }
-  return loadImage(file);
+  const image = await loadImage(file);
+  void warnIfAnimated(file);
+  return image;
 }
 
 /** Draws a source onto a new canvas, optionally scaled to width x height (defaults to the source size). */

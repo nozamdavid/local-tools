@@ -951,6 +951,27 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'A entrada de metadados {name} do ZIP é demasiado grande para inspecionar.',
     'L’entrée de métadonnées {name} du ZIP est trop volumineuse pour être inspectée.',
   ],
+  'These files are too large to combine into one ZIP. Download them separately.': [
+    'Estos archivos son demasiado grandes para combinarlos en un solo ZIP. Descárgalos por separado.',
+    'Questi file sono troppo grandi per essere uniti in un unico ZIP. Scaricali separatamente.',
+    'Diese Dateien sind zu groß für ein gemeinsames ZIP. Lade sie einzeln herunter.',
+    'Estes ficheiros são demasiado grandes para combinar num único ZIP. Transfira-os separadamente.',
+    'Ces fichiers sont trop volumineux pour être réunis dans un seul ZIP. Téléchargez-les séparément.',
+  ],
+  '"{file}" is animated. Only its first frame is used.': [
+    '«{file}» es una imagen animada. Solo se usa el primer fotograma.',
+    '"{file}" è un’immagine animata. Viene usato solo il primo fotogramma.',
+    '„{file}“ ist animiert. Nur das erste Bild wird verwendet.',
+    '"{file}" é uma imagem animada. Só é usado o primeiro fotograma.',
+    '« {file} » est une image animée. Seule la première image est utilisée.',
+  ],
+  'The preview shows the first {size}. The download has the full text.': [
+    'La vista previa muestra los primeros {size}. La descarga contiene el texto completo.',
+    'L’anteprima mostra i primi {size}. Il download contiene il testo completo.',
+    'Die Vorschau zeigt die ersten {size}. Der Download enthält den vollständigen Text.',
+    'A pré-visualização mostra os primeiros {size}. A transferência contém o texto completo.',
+    'L’aperçu affiche les premiers {size}. Le téléchargement contient le texte complet.',
+  ],
 };
 
 const locales: Locale[] = ['es', 'it', 'de', 'pt', 'fr'];

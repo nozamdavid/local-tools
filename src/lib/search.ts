@@ -1,6 +1,6 @@
 import { categories, localizeCategory, localizeToolMeta, TOOL_METAS, toolsByMedia, type Media, type ToolMeta } from '../tools/registry';
 import { getMediaInfo, MEDIA_INFO } from '../design/media';
-import { getLocale, type Locale } from './i18n';
+import { getLocale, isLocaleLoaded, type Locale } from './i18n';
 
 const SYNONYMS: Record<string, string> = {
   jpeg: 'jpg',
@@ -128,7 +128,8 @@ function indexForLocale(locale: Locale): Indexed[] {
     return { tool, titleVariants, body };
   });
 
-  indexes.set(locale, index);
+  // An index built before the catalog arrives holds English text.
+  if (isLocaleLoaded(locale)) indexes.set(locale, index);
   return index;
 }
 

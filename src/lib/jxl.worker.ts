@@ -2,6 +2,7 @@ import jxlDecWasmUrl from '@jsquash/jxl/codec/dec/jxl_dec.wasm?url';
 import jxlEncWasmUrl from '@jsquash/jxl/codec/enc/jxl_enc.wasm?url';
 import decode, { init as initDecode } from '@jsquash/jxl/decode.js';
 import encode, { init as initEncode } from '@jsquash/jxl/encode.js';
+import { readJxlSize } from './jxlHeader';
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
 const MAX_DIMENSION = 16384;
@@ -114,6 +115,12 @@ function validateJxlSignature(bytes: Uint8Array): void {
   throw new Error('Invalid JPEG XL file: unrecognized file signature.');
 }
 
+function checkDecodedSize({ width, height }: { width: number; height: number }) {
+  if (width > MAX_DIMENSION || height > MAX_DIMENSION || width * height > MAX_PIXELS) {
+    throw new Error(`Decoded image dimensions (${width}x${height}) exceed the maximum supported size (40 megapixels).`);
+  }
+}
+
 self.onmessage = async (event: MessageEvent<JxlWorkerRequest>) => {
   const req = event.data;
   if (!req || typeof req.id !== 'number') return;
@@ -135,6 +142,9 @@ self.onmessage = async (event: MessageEvent<JxlWorkerRequest>) => {
 
       const bytes = new Uint8Array(req.buffer);
       validateJxlSignature(bytes);
+      // A small file can declare a huge canvas, so check before the decoder allocates it.
+      const declared = readJxlSize(bytes);
+      if (declared) checkDecodedSize(declared);
 
       await getDecoder();
 
@@ -149,9 +159,7 @@ self.onmessage = async (event: MessageEvent<JxlWorkerRequest>) => {
         throw new Error('Failed to decode JPEG XL image: output buffer is empty.');
       }
 
-      if (result.width > MAX_DIMENSION || result.height > MAX_DIMENSION || result.width * result.height > MAX_PIXELS) {
-        throw new Error(`Decoded image dimensions (${result.width}x${result.height}) exceed the maximum supported size (40 megapixels).`);
-      }
+      checkDecodedSize(result);
 
       const { data } = result;
       const pixelBuffer =

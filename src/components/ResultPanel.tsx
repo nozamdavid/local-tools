@@ -11,6 +11,8 @@ import { useFocusFallback } from './useFocusFallback';
 import { ContinueWith } from './ContinueWith';
 import { useI18n } from '../lib/i18n';
 
+const MAX_TEXT_PREVIEW_BYTES = 1024 * 1024;
+
 export interface ResultPanelProps {
   blob: Blob;
   filename: string;
@@ -41,12 +43,18 @@ export function ResultPanel({ blob, filename, kind, originalSize, beforePreview,
   }, []);
 
   useEffect(() => {
-    if (kind === 'text') {
-      blob
-        .text()
-        .then(setTextContent)
-        .catch(() => setTextContent(t('(Failed to read text)')));
-    }
+    if (kind !== 'text') return;
+    let cancelled = false;
+    blob
+      .slice(0, MAX_TEXT_PREVIEW_BYTES)
+      .text()
+      .catch(() => t('(Failed to read text)'))
+      .then((text) => {
+        if (!cancelled) setTextContent(text);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [blob, kind, t]);
 
   useEffect(() => {
@@ -89,7 +97,16 @@ export function ResultPanel({ blob, filename, kind, originalSize, beforePreview,
       case 'image':
         return <img src={jxlPreviewUrl || url} alt={filename} className="preview-media" />;
       case 'text':
-        return <pre className="preview-text">{textContent}</pre>;
+        return (
+          <>
+            <pre className="preview-text">{textContent}</pre>
+            {blob.size > MAX_TEXT_PREVIEW_BYTES && (
+              <p className="field-hint">
+                {t('The preview shows the first {size}. The download has the full text.', { size: formatBytes(MAX_TEXT_PREVIEW_BYTES) })}
+              </p>
+            )}
+          </>
+        );
     }
   };
 
