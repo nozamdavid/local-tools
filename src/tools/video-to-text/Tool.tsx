@@ -21,6 +21,7 @@ import {
 import styles from './Tool.module.css';
 import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
+import { describeError } from '../../lib/errors';
 
 export default function VideoToTextTool() {
   const { t } = useI18n();
@@ -128,7 +129,7 @@ export default function VideoToTextTool() {
       setShowTimestamps(false);
     } catch (err: unknown) {
       if (activeJobRef.current === job) {
-        setErrorMessage(err instanceof Error ? err.message : String(err));
+        setErrorMessage(describeError(err));
       }
     } finally {
       if (activeJobRef.current === job) {

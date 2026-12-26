@@ -14,6 +14,7 @@ import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { peekPendingFiles } from '../../../lib/handoff';
 import { classifyFile } from '../../../lib/toolInputs';
 import { parseIcoDirectory, frameToPngBlob } from '../_utility/ico';
+import { describeError } from '../../../lib/errors';
 
 type Mode = 'ico-to-png' | 'image-to-ico';
 
@@ -620,7 +621,7 @@ export default function IconConverterTool() {
         setGeneratedIcos(icoItems);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error processing icon conversion');
+      setError(describeError(err, 'Error processing icon conversion'));
     } finally {
       setProcessing(false);
     }
@@ -636,7 +637,7 @@ export default function IconConverterTool() {
         downloadBlob(zipBlob, 'favicons.zip');
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to generate ZIP');
+      setError(describeError(err, 'Failed to generate ZIP'));
     }
   };
 

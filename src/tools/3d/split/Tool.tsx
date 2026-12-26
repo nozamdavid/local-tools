@@ -3,7 +3,7 @@ import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { Button, Select, Alert, Badge } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
+import { useI18n, translateMessage } from '../../../lib/i18n';
 import { downloadBlob } from '../../../lib/download';
 import { zipFiles } from '../../../lib/zip';
 import {
@@ -14,13 +14,13 @@ import {
   ACCEPT_MESH_EXTENSIONS,
   ALL_MESH_FORMATS,
   stripMeshExtension,
-  translate3DMessage,
   type MeshFormat,
   type MeshModel,
 } from '../_ui';
 import { splitModel, exportModel } from '../_mesh/client';
 import { Split, Download, Archive, Eye, XCircle } from 'lucide-react';
 import styles from '../_ui/Workbench.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function SplitTool() {
   const { t } = useI18n();
@@ -71,7 +71,7 @@ export default function SplitTool() {
       }
     } catch (err: unknown) {
       if (currentJob === jobIdRef.current) {
-        setProcessError(err instanceof Error ? err.message : String(err));
+        setProcessError(describeError(err));
       }
     } finally {
       if (currentJob === jobIdRef.current) {
@@ -103,7 +103,7 @@ export default function SplitTool() {
       downloadBlob(blob, outName);
     } catch (err: unknown) {
       if (currentJob === jobIdRef.current) {
-        setProcessError(err instanceof Error ? err.message : String(err));
+        setProcessError(describeError(err));
       }
     } finally {
       if (currentJob === jobIdRef.current) {
@@ -140,7 +140,7 @@ export default function SplitTool() {
       downloadBlob(zipBlob, `${cleanBase}-components.zip`);
     } catch (err: unknown) {
       if (currentJob === jobIdRef.current) {
-        setProcessError(err instanceof Error ? err.message : String(err));
+        setProcessError(describeError(err));
       }
     } finally {
       if (currentJob === jobIdRef.current) {
@@ -174,7 +174,7 @@ export default function SplitTool() {
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
           </>
@@ -194,7 +194,7 @@ export default function SplitTool() {
 
             {processError && (
               <Alert tone="danger" title={t('Split Error')}>
-                {translate3DMessage(processError, t)}
+                {translateMessage(processError)}
               </Alert>
             )}
 

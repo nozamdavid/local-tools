@@ -13,6 +13,7 @@ import { translate, useI18n } from '../../lib/i18n';
 import { validateTrimRange, WAVEFORM_BIN_COUNT } from './audioTrim';
 import { loadAudioAnalysis, trimAudioRange, type AudioAnalysis } from './processing';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 type AnalysisStatus = 'idle' | 'loading' | 'ready' | 'error';
 type PreviewStatus = 'checking' | 'ready' | 'unsupported';
@@ -44,7 +45,7 @@ function audioMime(file: File): string {
 }
 
 function asErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not read this audio file.';
+  return describeError(error, 'Could not read this audio file.');
 }
 
 export default function AudioTrimTool() {

@@ -8,6 +8,7 @@ import { useI18n } from '../../../lib/i18n';
 import { IMAGE_ACCEPT, decodeImage, canvasToBlob, type EncodableMime } from '../../../lib/image';
 import { withSuffix } from '../../../lib/format';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface ImageItem {
   id: string;
@@ -68,7 +69,7 @@ export default function MergeTool() {
       }
       setItems((prev) => [...prev, ...newItems]);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Error decoding image');
+      setLoadError(describeError(err, 'Error decoding image'));
     }
   };
 
@@ -263,7 +264,7 @@ export default function MergeTool() {
       const filename = withSuffix(baseName, '-merged', format);
       setResult({ blob, filename });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Merge failed');
+      setLoadError(describeError(err, 'Merge failed'));
     } finally {
       setExporting(false);
     }

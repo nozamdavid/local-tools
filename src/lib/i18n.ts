@@ -38,6 +38,7 @@ const mergeCatalogs = (catalogs: Array<[string, CatalogModule]>, locale: Locale)
 };
 
 const STORAGE_KEY = 'loconvert-locale';
+const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
 const listeners = new Set<() => void>();
 
 function isLocale(value: string | null | undefined): value is Locale {
@@ -159,9 +160,53 @@ function subscribe(listener: () => void) {
 export function translate(sourceEnglish: string, params: Record<string, string | number> = {}, locale = getLocale()): string {
   const catalog = messagesByLocale[locale];
   const translated = Object.hasOwn(catalog, sourceEnglish) ? catalog[sourceEnglish] : sourceEnglish;
-  return translated.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (placeholder, key: string) =>
+  return translated.replace(PLACEHOLDER, (placeholder, key: string) =>
     Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : placeholder,
   );
+}
+
+interface MessageTemplate {
+  source: string;
+  pattern: RegExp;
+  names: string[];
+  literalLength: number;
+}
+const MIN_TEMPLATE_LITERALS = 8;
+const templatesByLocale = new Map<Locale, MessageTemplate[]>();
+
+/** Catalog sources with placeholders, as patterns. The most specific template comes first. */
+function messageTemplates(locale: Locale): MessageTemplate[] {
+  const cached = templatesByLocale.get(locale);
+  if (cached) return cached;
+  const templates: MessageTemplate[] = [];
+  for (const source of Object.keys(messagesByLocale[locale])) {
+    const names = [...source.matchAll(PLACEHOLDER)].map((match) => match[1]);
+    if (!names.length) continue;
+    const literals = source.split(/\{[A-Za-z][A-Za-z0-9_]*\}/);
+    const literalLength = literals.join('').replace(/[^\p{L}]/gu, '').length;
+    // Short templates such as "{count} files" would match unrelated text.
+    if (literalLength < MIN_TEMPLATE_LITERALS) continue;
+    const pattern = new RegExp(`^${literals.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)')}$`);
+    templates.push({ source, pattern, names, literalLength });
+  }
+  templates.sort((a, b) => b.literalLength - a.literalLength);
+  if (loadedLocales.has(locale)) templatesByLocale.set(locale, templates);
+  return templates;
+}
+
+/**
+ * Translates finished English text, including text whose values are already filled in.
+ * Workers and parsers have no catalogs, so their messages reach the interface in this form.
+ */
+export function translateMessage(message: string, locale = getLocale()): string {
+  if (locale === 'en' || Object.hasOwn(messagesByLocale[locale], message)) return translate(message, {}, locale);
+  for (const { source, pattern, names } of messageTemplates(locale)) {
+    const match = pattern.exec(message);
+    if (!match) continue;
+    const params = Object.fromEntries(names.map((name, index) => [name, translate(match[index + 1], {}, locale)]));
+    return translate(source, params, locale);
+  }
+  return message;
 }
 
 export function useI18n() {

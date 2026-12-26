@@ -9,6 +9,7 @@ import { zipFiles } from '../../../lib/zip';
 import { downloadBlob } from '../../../lib/download';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface AvatarPreset {
   id: string;
@@ -81,7 +82,7 @@ export default function ProfileResizerTool() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Could not decode image');
+        setLoadError(describeError(err, 'Could not decode image'));
       });
     return () => {
       active = false;
@@ -193,7 +194,7 @@ export default function ProfileResizerTool() {
 
       setBatchItems(items.map((it) => ({ name: it.name, blob: it.blob, originalSize: file?.size })));
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Export failed');
+      setLoadError(describeError(err, 'Export failed'));
     } finally {
       setExporting(false);
     }

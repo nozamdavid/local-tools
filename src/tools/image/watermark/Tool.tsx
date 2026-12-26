@@ -14,6 +14,7 @@ import { exportDocument } from '../_canvas/render';
 import { BatchResults, BatchResultItem } from '../../../components/BatchResults';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type WatermarkType = 'text' | 'image';
 type GridPos = 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
@@ -254,7 +255,7 @@ export default function Tool() {
       resetHistory(newDoc);
       setSelectedLayerId('wm-layer');
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      alert(describeError(err, 'Failed to decode image.'));
     }
   };
 
@@ -265,7 +266,7 @@ export default function Tool() {
       setLogoImg(img);
       setWmType('image');
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to load logo.'));
+      alert(describeError(err, 'Failed to load logo.'));
     }
   };
 
@@ -301,7 +302,7 @@ export default function Tool() {
 
       setBatchResults(results);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Batch processing failed.'));
+      alert(describeError(err, 'Batch processing failed.'));
     } finally {
       setIsProcessingBatch(false);
     }
@@ -321,7 +322,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Export failed.'));
+      alert(describeError(err, 'Export failed.'));
     }
   };
 

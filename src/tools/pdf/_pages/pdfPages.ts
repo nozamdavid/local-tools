@@ -13,6 +13,7 @@ import {
 } from 'pdf-lib';
 import { decryptPdf, QpdfError } from '../_qpdf/qpdf';
 import { translate } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 export const ENCRYPTED_MESSAGE = 'This PDF is password protected. Enter the password to open it.';
 
@@ -48,10 +49,9 @@ export async function openPdf(file: File | Blob, password?: string): Promise<Ope
   } catch (err) {
     const isEncrypted = err instanceof EncryptedPDFError || (err instanceof Error && /is encrypted/i.test(err.message));
     if (!isEncrypted) {
-      throw new Error(
-        translate('Could not read this PDF: {message}', { message: err instanceof Error ? err.message : 'the file may be damaged.' }),
-        { cause: err },
-      );
+      throw new Error(translate('Could not read this PDF: {message}', { message: describeError(err, 'the file may be damaged.') }), {
+        cause: err,
+      });
     }
 
     try {

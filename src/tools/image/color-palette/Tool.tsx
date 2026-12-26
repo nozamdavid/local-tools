@@ -10,6 +10,7 @@ import { downloadBlob } from '../../../lib/download';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { type PaletteColor, extractPalette, generatePaletteStripBlob } from '../_color/palette';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function ColorPaletteTool() {
   const { t } = useI18n();
@@ -57,7 +58,7 @@ export default function ColorPaletteTool() {
       setImgElement(img);
       runExtraction(img, colorCount);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to decode image'));
+      setError(describeError(err, 'Failed to decode image'));
     }
   };
 
@@ -113,7 +114,7 @@ export default function ColorPaletteTool() {
     try {
       downloadBlob(await getPngStrip(), pngFilename);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to generate PNG palette strip'));
+      setError(describeError(err, 'Failed to generate PNG palette strip'));
     }
   };
 

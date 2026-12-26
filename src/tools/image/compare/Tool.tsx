@@ -7,6 +7,7 @@ import { getToolMeta } from '../../registry';
 import { translate, useI18n } from '../../../lib/i18n';
 import { readComparisonFileDimensions } from './dimensions';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const COMPARE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/bmp,' + '.jpg,.jpeg,.png,.webp,.gif,.bmp';
 const MAX_INPUT_BYTES = 100 * 1024 * 1024;
@@ -38,7 +39,7 @@ function errorMessage(error: unknown): Message {
     const localized = error as LocalizedError;
     return { sourceEnglish: localized.sourceEnglish, params: localized.params };
   }
-  return { sourceEnglish: error instanceof Error ? error.message : 'Could not read this image. Choose a supported local image file.' };
+  return { sourceEnglish: describeError(error, 'Could not read this image. Choose a supported local image file.') };
 }
 
 async function makeComparedImage(file: File, registerUrl: (url: string) => void): Promise<ComparedImage> {

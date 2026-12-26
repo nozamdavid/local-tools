@@ -13,6 +13,7 @@ import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { loadPdfDocument, renderPdfThumbnail, renderPdfPageToBlob } from '../_pdf/pdfRenderer';
 import { PasswordDialog } from '../_pdf/PasswordDialog';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type ImageFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 
@@ -75,7 +76,7 @@ export default function PdfToImageTool({ toolId = 'img-pdf-to-image' }: { toolId
       }
     } catch (err) {
       if (!controller.signal.aborted) {
-        setLoadError(err instanceof Error ? err.message : 'Failed to load PDF document.');
+        setLoadError(describeError(err, 'Failed to load PDF document.'));
         setPasswordState(null);
       }
     } finally {

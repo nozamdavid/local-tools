@@ -13,6 +13,7 @@ import { resizeImage, getDefaultFormat } from '../_basic';
 import { createBoundedPngPreview, encodeBoundedPreview } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
 import styles from '../_basic/basic.module.css';
+import { describeError } from '../../../lib/errors';
 
 type BulkResizeMode = 'percent' | 'maxDim';
 type FormatChoice = 'keep' | 'image/jpeg' | 'image/png' | 'image/webp';
@@ -187,7 +188,7 @@ export default function BulkResizeTool() {
 
       setResults(outputItems);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while resizing images.');
+      setError(describeError(err, 'An error occurred while resizing images.'));
     } finally {
       setProcessing(false);
     }

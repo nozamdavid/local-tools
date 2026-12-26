@@ -44,6 +44,7 @@ import { useI18n } from '../../../lib/i18n';
 import { restorePhotoDraft, savePhotoDraft } from './photoDraft';
 import { flipPhoto, getBaseTransform, getPhotoRotationPreview, getPhotoRotationSurround, rotatePhoto } from './photoTransform';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const TOOLS = [
   { id: 'select', label: 'Layers', icon: Layers },
@@ -136,7 +137,7 @@ export default function Tool() {
         },
       });
     } catch (error) {
-      if (isCurrent()) setLoadError(error instanceof Error ? error.message : 'Failed to decode image.');
+      if (isCurrent()) setLoadError(describeError(error, 'Failed to decode image.'));
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -513,7 +514,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
       const blob = await getExportBlob();
       if (attached.current && !leaving.current) downloadBlob(blob, exportFilename);
     } catch (error) {
-      if (attached.current) setExportError(error instanceof Error ? error.message : 'Export failed.');
+      if (attached.current) setExportError(describeError(error, 'Export failed.'));
     } finally {
       if (attached.current) setIsExporting(false);
     }

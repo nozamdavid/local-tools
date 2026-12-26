@@ -1,11 +1,18 @@
+import { translateMessage } from './i18n';
+
+const UNKNOWN_ERROR = 'An unexpected error occurred.';
+
 /**
- * Maps raw error messages (from codecs, wasm, browser APIs, ffmpeg)
- * into actionable, user-friendly failure messages with suggestions.
+ * The one place a caught error becomes interface text. It maps raw messages from codecs, WASM,
+ * browser APIs and FFmpeg to actionable ones, and translates the result for the current locale.
+ * `fallback` is the catalogued source text for errors that carry no message.
  */
-export function describeError(err: unknown): string {
-  if (err === null || err === undefined) {
-    return 'An unexpected error occurred.';
-  }
+export function describeError(err: unknown, fallback = UNKNOWN_ERROR): string {
+  return translateMessage(explainError(err, fallback));
+}
+
+function explainError(err: unknown, fallback: string): string {
+  if (err === null || err === undefined) return fallback;
 
   const rawMessage =
     typeof err === 'string'
@@ -14,12 +21,10 @@ export function describeError(err: unknown): string {
         ? err.message
         : typeof (err as { message?: unknown }).message === 'string'
           ? (err as { message: string }).message
-          : String(err);
+          : '';
 
   const trimmed = rawMessage.trim();
-  if (!trimmed) {
-    return 'An unexpected error occurred.';
-  }
+  if (!trimmed) return fallback;
 
   // 1. AVIF encode unsupported
   // e.g. "This browser cannot encode AVIF images", "AVIF encode unsupported"
@@ -40,10 +45,11 @@ export function describeError(err: unknown): string {
   // 3. JPEG XL decode failure
   // e.g. "JPEG XL decode failure", "Failed to decode JPEG XL image", "Invalid JPEG XL file"
   if (
-    /jxl.*(?:decode|failure|error|corrupt)/i.test(trimmed) ||
-    /jpeg[ -]?xl.*(?:decode|failure|error|corrupt)/i.test(trimmed) ||
-    /failed to decode.*jpeg[ -]?xl/i.test(trimmed) ||
-    /invalid jpeg[ -]?xl/i.test(trimmed)
+    !/failed to (?:load|encode|convert)/i.test(trimmed) &&
+    (/jxl.*(?:decode|failure|error|corrupt)/i.test(trimmed) ||
+      /jpeg[ -]?xl.*(?:decode|failure|error|corrupt)/i.test(trimmed) ||
+      /failed to decode.*jpeg[ -]?xl/i.test(trimmed) ||
+      /invalid jpeg[ -]?xl/i.test(trimmed))
   ) {
     return 'JPEG XL decode failure: the JXL file could not be decoded. Try converting to PNG or WebP in an external image viewer, or view in a browser with JPEG XL enabled.';
   }
@@ -84,6 +90,12 @@ export function describeError(err: unknown): string {
     /failed to load image/i.test(trimmed)
   ) {
     return 'Unreadable or corrupt image: the image file could not be decoded. The file may be damaged or in an unsupported format. Try opening and saving it in an image editor first, or converting to PNG/JPEG.';
+  }
+
+  // 9. any other FFmpeg failure. Its log lines are for developers.
+  if (/^FFmpeg exited with code/.test(trimmed)) {
+    console.error(trimmed);
+    return 'FFmpeg could not process this file. Its format, or a stream inside it, may be unsupported or damaged.';
   }
 
   // Preserve original message when nothing matches

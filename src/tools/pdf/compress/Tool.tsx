@@ -14,6 +14,7 @@ import { QpdfError, runQpdf } from '../_qpdf/qpdf';
 import { rasterizePdf } from '../_qpdf/rasterize';
 import styles from './Tool.module.css';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 type Level = 'lossless' | 'strong';
 
@@ -71,10 +72,9 @@ export default function CompressPdfTool() {
         doc = await loadPdfDocument(source);
       } catch (err) {
         if (err instanceof Error && err.name === 'PasswordException') throw new Error(t(LOCKED_MESSAGE), { cause: err });
-        throw new Error(
-          t('Could not read this PDF: {message}', { message: err instanceof Error ? err.message : 'the file may be damaged.' }),
-          { cause: err },
-        );
+        throw new Error(t('Could not read this PDF: {message}', { message: describeError(err, 'the file may be damaged.') }), {
+          cause: err,
+        });
       }
 
       try {

@@ -11,6 +11,7 @@ import { CopyImageButton } from '../../../components/CopyImageButton';
 import { useI18n } from '../../../lib/i18n';
 import { copyText } from '../../../lib/clipboard';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface GeneratedFile {
   name: string;
@@ -196,7 +197,7 @@ export default function FaviconGeneratorTool() {
       setGeneratedFiles(files);
       setProgress(1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate favicons');
+      setError(describeError(err, 'Failed to generate favicons'));
     } finally {
       setGenerating(false);
     }

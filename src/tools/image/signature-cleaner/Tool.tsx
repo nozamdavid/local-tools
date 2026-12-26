@@ -9,6 +9,7 @@ import { CopyImageButton } from '../../../components/CopyImageButton';
 import { formatBytes } from '../../../lib/format';
 import { cleanSignaturePixels, cropImageData, type CleanerOptions } from '../_utility/cleaner';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 type PresetType = 'signature' | 'stamp';
 type OutputMode = 'transparent' | 'white';
@@ -78,7 +79,7 @@ export default function SignatureCleanerTool() {
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       setSourceData(imgData);
     } catch (err) {
-      if (sequence === loadSequence.current) setError(err instanceof Error ? err.message : 'Failed to load image');
+      if (sequence === loadSequence.current) setError(describeError(err, 'Failed to load image'));
     }
   }, []);
 
@@ -139,11 +140,11 @@ export default function SignatureCleanerTool() {
           if (active) setResultBlob(blob);
         },
         (err: unknown) => {
-          if (active) setError(err instanceof Error ? err.message : 'Error cleaning signature');
+          if (active) setError(describeError(err, 'Error cleaning signature'));
         },
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cleaning signature');
+      setError(describeError(err, 'Error cleaning signature'));
     }
     return () => {
       active = false;

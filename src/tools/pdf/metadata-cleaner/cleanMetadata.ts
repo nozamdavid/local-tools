@@ -1,5 +1,6 @@
 import { EncryptedPDFError, PDFDict, PDFDocument, PDFName, PDFStream } from 'pdf-lib';
 import { translate } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 const INFO_FIELDS = [
   { key: 'Title', label: 'Title' },
@@ -40,7 +41,7 @@ async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
     if (error instanceof EncryptedPDFError || (error instanceof Error && /is encrypted/i.test(error.message))) {
       throw new Error(translate('This PDF is password protected. Remove its password with the Unlock PDF tool first.'), { cause: error });
     }
-    const detail = error instanceof Error ? error.message : 'the file may be damaged.';
+    const detail = describeError(error, 'the file may be damaged.');
     throw new Error(translate('Could not read this PDF: {detail}', { detail }), { cause: error });
   }
 }

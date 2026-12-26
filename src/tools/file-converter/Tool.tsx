@@ -15,6 +15,7 @@ import { OFFICE_FORMATS } from './office';
 import styles from './Tool.module.css';
 import { jxlClient } from '../../lib/jxl';
 import { avifClient } from '../../lib/avif';
+import { describeError } from '../../lib/errors';
 
 export default function FileConverterTool() {
   const { t } = useI18n();
@@ -46,53 +47,6 @@ export default function FileConverterTool() {
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
-  const errorText = (message: string) => {
-    let match = message.match(/^Conversion from (.+) to (.+) is not supported\.$/);
-    if (match) return t('Conversion from {source} to {target} is not supported.', { source: match[1], target: match[2] });
-    match = message.match(/^Spreadsheet export exceeds the ([\d,]+)-row limit\.$/);
-    if (match) return t('Spreadsheet export exceeds the {count}-row limit.', { count: match[1] });
-    match = message.match(/^Spreadsheet export exceeds the ([\d,]+)-cell limit\.$/);
-    if (match) return t('Spreadsheet export exceeds the {count}-cell limit.', { count: match[1] });
-    match = message.match(/^(.+) exceeds the 32 MB XML limit\.$/);
-    if (match) return t('{label} exceeds the 32 MB XML limit.', { label: match[1] });
-    match = message.match(/^(.+) uses a DTD or entity declaration, which is not supported\.$/);
-    if (match) return t('{label} uses a DTD or entity declaration, which is not supported.', { label: match[1] });
-    match = message.match(/^Malformed XML in (.+): (.+)\.$/);
-    if (match) return t('Malformed XML in {label}: {message}.', { label: match[1], message: match[2] });
-    match = message.match(/^(.+) contains too many XML nodes\.$/);
-    if (match) return t('{label} contains too many XML nodes.', { label: match[1] });
-    match = message.match(/^(.+) must contain one XML document element\.$/);
-    if (match) return t('{label} must contain one XML document element.', { label: match[1] });
-    match = message.match(/^Spreadsheet repeat count must be between 1 and ([\d,]+)\.$/);
-    if (match) return t('Spreadsheet repeat count must be between 1 and {count}.', { count: match[1] });
-    match = message.match(/^Office package contains more than ([\d,]+) entries\.$/);
-    if (match) return t('Office package contains more than {count} entries.', { count: match[1] });
-    match = message.match(/^Office package entry (.+) exceeds the 32 MB uncompressed limit\.$/);
-    if (match) return t('Office package entry {path} exceeds the 32 MB uncompressed limit.', { path: match[1] });
-    match = message.match(/^Could not decompress office package entry (.+): (.+?)\.?$/);
-    if (match) return t('Could not decompress office package entry {path}: {message}.', { path: match[1], message: match[2] });
-    match = message.match(/^Could not read office package: (.+)\.$/);
-    if (match) return t('Could not read office package: {message}.', { message: match[1] });
-    match = message.match(/^Office package is missing (.+)\.$/);
-    if (match) return t('Office package is missing {path}.', { path: match[1] });
-    match = message.match(/^Corrupt office package entry (.+): checksum mismatch\.$/);
-    if (match) return t('Corrupt office package entry {path}: checksum mismatch.', { path: match[1] });
-    match = message.match(/^Office package entry (.+) is not valid UTF-8 XML\.$/);
-    if (match) return t('Office package entry {path} is not valid UTF-8 XML.', { path: match[1] });
-    match = message.match(/^Unsupported OpenDocument input format: (.+)\.$/);
-    if (match) return t('Unsupported OpenDocument input format: {format}.', { format: match[1] });
-    match = message.match(/^OpenDocument body does not contain (.+) content\.$/);
-    if (match) return t('OpenDocument body does not contain {family} content.', { family: match[1] });
-    match = message.match(/^OpenDocument (.+) cannot be exported to (.+)\.$/);
-    if (match) return t('OpenDocument {family} cannot be exported to {target}.', { family: match[1], target: match[2] });
-    match = message.match(/^EPUB cannot be exported to (.+)\.$/);
-    if (match) return t('EPUB cannot be exported to {target}.', { target: match[1] });
-    match = message.match(/^VSDX cannot be exported to (.+)\.$/);
-    if (match) return t('VSDX cannot be exported to {target}.', { target: match[1] });
-    match = message.match(/^Office conversion from (.+) to (.+) is not supported\.$/);
-    if (match) return t('Office conversion from {source} to {target} is not supported.', { source: match[1], target: match[2] });
-    return t(message);
-  };
   const [singleResult, setSingleResult] = useState<{ name: string; blob: Blob } | null>(null);
   const [batchResults, setBatchResults] = useState<BatchResultItem[] | null>(null);
 
@@ -136,7 +90,7 @@ export default function FileConverterTool() {
         setSelectedTarget(first);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to inspect file');
+      setError(describeError(err, 'Failed to inspect file'));
     } finally {
       setDetecting(false);
     }
@@ -180,7 +134,7 @@ export default function FileConverterTool() {
         setBatchResults(result.items);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Conversion failed');
+      setError(describeError(err, 'Conversion failed'));
     } finally {
       setConverting(false);
     }
@@ -204,7 +158,7 @@ export default function FileConverterTool() {
         />
       ) : (
         <div className={styles.container}>
-          {error && <div className="error-banner">{errorText(error)}</div>}
+          {error && <div className="error-banner">{error}</div>}
 
           {/* 1. Results View */}
           {singleResult ? (

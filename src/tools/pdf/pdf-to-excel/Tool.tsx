@@ -13,6 +13,7 @@ import { DownloadResult } from '../_layout/DownloadResult';
 import { parseNumber } from '../_layout/tables';
 import { analyzePdf, buildXlsx, toGrids, type PageBlocks, type SheetMode } from './buildXlsx';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const PREVIEW_GRIDS = 8;
 const PREVIEW_ROWS = 12;
@@ -48,7 +49,7 @@ export default function PdfToExcelTool() {
         if (!cancelled) setAnalysis(pages);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to read the PDF.');
+        if (!cancelled) setError(describeError(err, 'Failed to read the PDF.'));
       })
       .finally(() => {
         if (!cancelled) setAnalyzing(false);

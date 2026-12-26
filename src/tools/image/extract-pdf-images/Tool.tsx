@@ -11,6 +11,7 @@ import { formatBytes } from '../../../lib/format';
 import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { loadPdfDocument, extractEmbeddedImagesOrPages } from '../_pdf/pdfRenderer';
 import { PasswordDialog } from '../_pdf/PasswordDialog';
+import { describeError } from '../../../lib/errors';
 
 type ImageFormat = 'image/jpeg' | 'image/png';
 type ExtractMode = 'embedded' | 'pages';
@@ -72,7 +73,7 @@ export default function ExtractPdfImagesTool() {
       }
     } catch (err) {
       if (!controller.signal.aborted) {
-        setLoadError(err instanceof Error ? err.message : 'Failed to load PDF document.');
+        setLoadError(describeError(err, 'Failed to load PDF document.'));
         setPasswordState(null);
       }
     } finally {

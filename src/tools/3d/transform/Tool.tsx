@@ -3,19 +3,12 @@ import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { Button, Checkbox, Select, Input, Alert } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
-import {
-  MeshViewer,
-  use3DWorkbench,
-  WorkbenchHeader,
-  WorkbenchWarnings,
-  ExportCard,
-  ACCEPT_MESH_EXTENSIONS,
-  translate3DMessage,
-} from '../_ui';
+import { useI18n, translateMessage } from '../../../lib/i18n';
+import { MeshViewer, use3DWorkbench, WorkbenchHeader, WorkbenchWarnings, ExportCard, ACCEPT_MESH_EXTENSIONS } from '../_ui';
 import { processModel } from '../_mesh/client';
 import { Move3d, RotateCcw, Compass, XCircle } from 'lucide-react';
 import styles from '../_ui/Workbench.module.css';
+import { describeError } from '../../../lib/errors';
 
 const SCALE_PRESETS = [
   { value: 'custom', label: 'Custom Scale' },
@@ -119,7 +112,7 @@ export default function TransformTool() {
       setCurrentModel(transformed);
     } catch (err: unknown) {
       if (currentJob === jobIdRef.current) {
-        setProcessError(err instanceof Error ? err.message : String(err));
+        setProcessError(describeError(err));
       }
     } finally {
       if (currentJob === jobIdRef.current) {
@@ -169,7 +162,7 @@ export default function TransformTool() {
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
           </>
@@ -197,7 +190,7 @@ export default function TransformTool() {
 
             {processError && (
               <Alert tone="danger" title={t('Transform Error')}>
-                {translate3DMessage(processError, t)}
+                {translateMessage(processError)}
               </Alert>
             )}
 

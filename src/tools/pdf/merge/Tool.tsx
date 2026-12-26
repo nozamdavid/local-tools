@@ -12,6 +12,7 @@ import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { loadPdfDocument, renderPdfThumbnail } from '../../image/_pdf/pdfRenderer';
 import { copyPagesToPdf, expandRange, openPdf, pdfToBlob, PasswordRequiredError, IncorrectPasswordError } from '../_pages/pdfPages';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface Entry {
   id: number;
@@ -83,7 +84,7 @@ export default function MergePdfTool() {
         patch(entry.id, {
           passwordPrompt: undefined,
           passwordReason: undefined,
-          error: err instanceof Error ? t(err.message) : t('Failed to read the PDF.'),
+          error: describeError(err, 'Failed to read the PDF.'),
         });
       }
     } finally {

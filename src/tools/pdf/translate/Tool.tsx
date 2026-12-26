@@ -14,6 +14,7 @@ import { chunkTextForInference, TRANSLATION_PAIRS, AiJob } from '../_ai';
 import { usePdfText } from '../_ai/usePdfText';
 import { translateAiProgressLabel } from '../_ai/progress';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function TranslateTool() {
   const { t } = useI18n();
@@ -105,7 +106,7 @@ export default function TranslateTool() {
       if (err instanceof Error && err.message.includes('cancelled')) {
         // User cancelled intentionally
       } else {
-        setError(err instanceof Error ? err.message : 'Translation failed.');
+        setError(describeError(err, 'Translation failed.'));
       }
     } finally {
       activeJob.current = null;

@@ -5,14 +5,15 @@ import { Alert, Button, Field, Select } from '../../../components/Controls';
 import { FileDrop } from '../../../components/FileDrop';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
-import { useI18n } from '../../../lib/i18n';
+import { useI18n, translateMessage } from '../../../lib/i18n';
 import { classifyFile, extensionOf, isToolEligibleForBatch, mimeOf, VIEWER_ACCEPT } from '../../../lib/toolInputs';
 import { getToolMeta } from '../../registry';
 import { CAD_ACCEPT, getCadFormat } from '../_cad/client';
 import { DEFAULT_MESH_GEOMETRY_LIMITS } from '../_mesh/validation';
-import { ALL_MESH_FORMATS, MeshViewer, WorkbenchWarnings, translate3DMessage, use3DWorkbench, type MeshFormat } from '../_ui';
+import { ALL_MESH_FORMATS, MeshViewer, WorkbenchWarnings, use3DWorkbench, type MeshFormat } from '../_ui';
 import type { LocalSceneAsset } from './gltf';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type OpenScene = { file: File; format: 'glb' | 'gltf'; asset: LocalSceneAsset };
 type ViewerError = { message: string; params?: { path: string } };
@@ -133,7 +134,9 @@ export default function ViewerTool() {
     } catch (error) {
       if (!request.signal.aborted) {
         setViewerError(
-          error instanceof Error ? { message: error.message, params: (error as Error & ViewerError).params } : { message: String(error) },
+          error instanceof Error && 'params' in error
+            ? { message: error.message, params: (error as Error & ViewerError).params }
+            : { message: describeError(error) },
         );
       }
     } finally {
@@ -189,7 +192,7 @@ export default function ViewerTool() {
       currentModel.positions.length / 3 > DEFAULT_MESH_GEOMETRY_LIMITS.maxVertices);
   const assumedUnits = format === 'stl' || format === 'obj' || format === 'ply' || format === 'brep';
   const dimensions = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 });
-  const error = viewerError ? t(viewerError.message, viewerError.params) : importError && translate3DMessage(importError, t);
+  const error = viewerError ? t(viewerError.message, viewerError.params) : importError && translateMessage(importError);
 
   return (
     <ToolPage title={meta.title} description={meta.description} currentId="three-viewer">
@@ -322,7 +325,7 @@ export default function ViewerTool() {
             {error}
           </Alert>
         )}
-        {processError && <p role="status">{translate3DMessage(processError, t)}</p>}
+        {processError && <p role="status">{translateMessage(processError)}</p>}
       </div>
     </ToolPage>
   );

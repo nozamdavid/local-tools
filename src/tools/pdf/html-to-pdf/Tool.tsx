@@ -11,6 +11,7 @@ import { DEFAULT_PAGE_SETUP, type PageSetup } from '../_render/render';
 import { checkHtml, htmlToPdf, sanitizeHtml, withDoctype } from './convert';
 import styles from './Tool.module.css';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 interface Source {
   name: string;
@@ -49,7 +50,7 @@ export default function HtmlToPdfTool() {
       setError(undefined);
       setSource({ name: files[0].name.replace(/\.[^.]+$/, '') || 'document', html });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeError(err));
     }
   };
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { extractPdfText } from './textExtract';
 import type { ExtractionResult } from './types';
+import { describeError } from '../../../lib/errors';
 
 type PdfText = { doc: PDFDocumentProxy; result: ExtractionResult } | { doc: PDFDocumentProxy; error: string };
 
@@ -17,7 +18,7 @@ export function usePdfText(doc: PDFDocumentProxy | null) {
       },
       (error: unknown) => {
         if (!controller.signal.aborted) {
-          setText({ doc, error: error instanceof Error ? error.message : 'Failed to extract text from PDF.' });
+          setText({ doc, error: describeError(error, 'Failed to extract text from PDF.') });
         }
       },
     );

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PDFDocument } from 'pdf-lib';
 import { loadPdfDocument, renderPdfThumbnail } from '../../image/_pdf/pdfRenderer';
 import { openPdf, PasswordRequiredError, IncorrectPasswordError } from './pdfPages';
+import { describeError } from '../../../lib/errors';
 
 export interface PasswordRequest {
   reason: number;
@@ -96,7 +97,7 @@ export function usePdfPages(file: File | null, withThumbs: boolean): PdfPagesSta
           } else {
             setState({
               ...EMPTY,
-              error: err instanceof Error ? err.message : 'Failed to open the PDF.',
+              error: describeError(err, 'Failed to open the PDF.'),
             });
             return;
           }

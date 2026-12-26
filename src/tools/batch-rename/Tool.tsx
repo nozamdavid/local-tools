@@ -5,6 +5,7 @@ import { Button } from '../../components/Controls';
 import { ProgressBar } from '../../components/ProgressBar';
 import { getToolMeta } from '../registry';
 import { downloadBlob } from '../../lib/download';
+import { describeError } from '../../lib/errors';
 import { formatBytes } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { computeBatchRename, type RenameConfig } from '../_file-utility/rename';
@@ -112,7 +113,7 @@ export default function BatchRenameTool() {
 
       downloadBlob(zipBlob, 'renamed-files.zip');
     } catch (err: unknown) {
-      alert(t('Failed to create ZIP: {message}', { message: (err as Error).message || String(err) }));
+      alert(t('Failed to create ZIP: {message}', { message: describeError(err) }));
     } finally {
       setZipping(false);
       setZipProgress(0);

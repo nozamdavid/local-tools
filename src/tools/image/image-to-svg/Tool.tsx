@@ -10,6 +10,7 @@ import { downloadBlob } from '../../../lib/download';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { formatBytes } from '../../../lib/format';
 import { generateEmbeddedSvg, generatePixelSvg } from '../_utility/svg';
+import { describeError } from '../../../lib/errors';
 
 type SvgMode = 'embed' | 'pixel';
 
@@ -50,7 +51,7 @@ export default function ImageToSvgTool() {
         const img = await decodeImage(selected);
         setSourceImg(img);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to decode image');
+        setError(describeError(err, 'Failed to decode image'));
       }
     };
     reader.onerror = () => setError('Failed to read image file');
@@ -95,7 +96,7 @@ export default function ImageToSvgTool() {
       const blob = new Blob([resultSvg], { type: 'image/svg+xml' });
       setSvgBlob(blob);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error generating SVG');
+      setError(describeError(err, 'Error generating SVG'));
     }
   }, [sourceImg, dataUri, mode, pixelResolution]);
 

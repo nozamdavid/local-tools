@@ -13,6 +13,7 @@ import { PageToolNav } from './PageToolNav';
 import { usePdfPages } from './usePdfPages';
 import { baseName, copyPagesToPdf, expandRange, parseRanges, pdfToBlob } from './pdfPages';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 export interface PageSelectToolProps {
   toolId: 'pdf-remove-pages' | 'pdf-extract-pages';
@@ -46,7 +47,7 @@ export function PageSelectTool({ toolId, mode }: PageSelectToolProps) {
         for (const page of expandRange(range)) selected.add(page);
       }
     } catch (error) {
-      rangeError = error instanceof Error ? error.message : 'Invalid range.';
+      rangeError = describeError(error, 'Invalid range.');
     }
   }
 

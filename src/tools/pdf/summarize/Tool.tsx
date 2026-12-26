@@ -14,6 +14,7 @@ import { chunkTextForInference, SUMMARIZE_MODELS, AiJob } from '../_ai';
 import { usePdfText } from '../_ai/usePdfText';
 import { translateAiProgressLabel } from '../_ai/progress';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function SummarizeTool() {
   const { t } = useI18n();
@@ -117,7 +118,7 @@ export default function SummarizeTool() {
       if (err instanceof Error && err.message.includes('cancelled')) {
         // User cancelled intentionally
       } else {
-        setError(err instanceof Error ? err.message : 'Summarization failed.');
+        setError(describeError(err, 'Summarization failed.'));
       }
     } finally {
       activeJob.current = null;

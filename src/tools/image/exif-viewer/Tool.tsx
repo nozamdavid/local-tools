@@ -9,6 +9,7 @@ import { copyText } from '../../../lib/clipboard';
 import { downloadBlob } from '../../../lib/download';
 import { formatBytes } from '../../../lib/format';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface TagRow {
   key: string;
@@ -249,7 +250,7 @@ export default function ExifViewerTool() {
 
       setGrouped(groups);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to parse EXIF metadata'));
+      setError(describeError(err, 'Failed to parse EXIF metadata'));
     } finally {
       setLoading(false);
     }

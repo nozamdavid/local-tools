@@ -11,6 +11,7 @@ import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { baseName } from '../_pages/pdfPages';
 import { QpdfError, decryptPdf, isEncryptedPdf } from '../_qpdf/qpdf';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type Inspection = 'checking' | 'encrypted' | 'plain' | 'unreadable';
 
@@ -38,7 +39,7 @@ export default function UnlockPdfTool() {
       .catch((err: unknown) => {
         if (!active) return;
         setInspection('unreadable');
-        setInspectError(err instanceof Error ? t(err.message) : t('Failed to read the PDF.'));
+        setInspectError(describeError(err, 'Failed to read the PDF.'));
       });
 
     return () => {

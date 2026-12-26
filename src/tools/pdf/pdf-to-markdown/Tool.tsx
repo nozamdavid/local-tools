@@ -12,6 +12,7 @@ import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { usePdfSource } from '../_thumbs/usePdfSource';
 import { pdfToMarkdown } from '../_text/toMarkdown';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function PdfToMarkdownTool() {
   const { t } = useI18n();
@@ -53,7 +54,7 @@ export default function PdfToMarkdownTool() {
         setMarkdown(text);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to convert the PDF.');
+      setError(describeError(err, 'Failed to convert the PDF.'));
     } finally {
       setRunning(false);
     }

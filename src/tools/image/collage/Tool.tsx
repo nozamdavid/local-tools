@@ -7,6 +7,7 @@ import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { IMAGE_ACCEPT, decodeImage, canvasToBlob, type EncodableMime } from '../../../lib/image';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface TrayPhoto {
   id: string;
@@ -251,7 +252,7 @@ export default function CollageTool() {
         return updated;
       });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Error decoding photo');
+      setLoadError(describeError(err, 'Error decoding photo'));
     }
   };
 
@@ -437,7 +438,7 @@ export default function CollageTool() {
 
       setResult({ blob, filename: `collage-${fullW}x${fullH}.${exportFormat}` });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Export failed');
+      setLoadError(describeError(err, 'Export failed'));
     } finally {
       setExporting(false);
     }

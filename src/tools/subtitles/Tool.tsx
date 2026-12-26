@@ -34,6 +34,7 @@ import {
 import type { WhisperTranscriptionJob } from '../_whisper/whisperClient';
 import type { SubtitleStyleOptions } from './burnSubtitles';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 function CueTimeInput({
   value,
@@ -213,7 +214,7 @@ export default function SubtitlesTool() {
         setParsedSource(parsed);
         setCues(parsed.cues);
       } catch (err: unknown) {
-        if (session === activeSessionRef.current) setMetaError(err instanceof Error ? err.message : String(err));
+        if (session === activeSessionRef.current) setMetaError(describeError(err));
       } finally {
         if (session === activeSessionRef.current) setIsParsingSidecar(false);
       }
@@ -276,7 +277,7 @@ export default function SubtitlesTool() {
 
       if (session === activeSessionRef.current) setCues(result.cues);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = describeError(err);
       if (session === activeSessionRef.current && msg !== 'Transcription cancelled') {
         setTranscribeError(msg);
       }
@@ -344,7 +345,7 @@ export default function SubtitlesTool() {
       downloadBlob(blob, replaceExt(file.name, '.srt'));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
@@ -356,7 +357,7 @@ export default function SubtitlesTool() {
       downloadBlob(blob, replaceExt(file.name, '.vtt'));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
@@ -371,7 +372,7 @@ export default function SubtitlesTool() {
       setCues(shiftSubtitleCues(cues, shift));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
@@ -405,7 +406,7 @@ export default function SubtitlesTool() {
         });
       }
     } catch (err: unknown) {
-      if (session === activeSessionRef.current) setExportError(err instanceof Error ? err.message : String(err));
+      if (session === activeSessionRef.current) setExportError(describeError(err));
     } finally {
       if (session === activeSessionRef.current) setIsExporting(false);
     }
@@ -433,7 +434,7 @@ export default function SubtitlesTool() {
         });
       }
     } catch (err: unknown) {
-      if (session === activeSessionRef.current) setExportError(err instanceof Error ? err.message : String(err));
+      if (session === activeSessionRef.current) setExportError(describeError(err));
     } finally {
       if (session === activeSessionRef.current) setIsExporting(false);
     }

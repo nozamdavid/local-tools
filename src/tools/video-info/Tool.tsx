@@ -12,6 +12,7 @@ import { parseFFmpegLog, type ParsedVideoInfo } from './parse';
 import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 interface FullReport {
   file: {
@@ -171,7 +172,7 @@ export default function VideoInfoTool() {
 
       setReport(fullReport);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to inspect file');
+      setError(describeError(err, 'Failed to inspect file'));
     } finally {
       setLoading(false);
     }

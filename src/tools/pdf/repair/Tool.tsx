@@ -13,6 +13,7 @@ import { baseName } from '../_pages/pdfPages';
 import { QpdfError, runQpdf } from '../_qpdf/qpdf';
 import { rasterizePdf } from '../_qpdf/rasterize';
 import { rebuildXref } from '../_qpdf/rebuildXref';
+import { describeError } from '../../../lib/errors';
 
 type Method = 'qpdf' | 'rebuilt' | 'render';
 
@@ -85,12 +86,9 @@ export default function RepairPdfTool() {
       } catch (err) {
         if (err instanceof Error && err.name === 'PasswordException')
           throw new Error(t('This PDF is password protected. Remove the password with the Unlock PDF tool first.'), { cause: err });
-        throw new Error(
-          t('This PDF is too damaged to repair: {detail}', { detail: err instanceof Error ? err.message : t('no pages could be read.') }),
-          {
-            cause: err,
-          },
-        );
+        throw new Error(t('This PDF is too damaged to repair: {detail}', { detail: describeError(err, 'no pages could be read.') }), {
+          cause: err,
+        });
       }
 
       try {

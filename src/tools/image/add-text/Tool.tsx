@@ -14,6 +14,7 @@ import { CanvasStage } from '../_canvas/CanvasStage';
 import { exportDocument } from '../_canvas/render';
 import { SYSTEM_FONTS } from '../_canvas/fonts';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function Tool() {
   const { t } = useI18n();
@@ -81,7 +82,7 @@ export default function Tool() {
       resetHistory(newDoc);
       setSelectedLayerId(initialTextId);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      alert(describeError(err, 'Failed to decode image.'));
     }
   };
 
@@ -170,7 +171,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(err instanceof Error ? err.message : t('Export failed.'));
+      alert(describeError(err, 'Export failed.'));
     }
   };
 

@@ -13,6 +13,7 @@ import { CanvasStage, StageMode, DrawConfig, ShapeConfig } from '../_canvas/Canv
 import { exportDocument } from '../_canvas/render';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const COLOR_PRESETS = [
   { name: 'Red', hex: '#ef4444' },
@@ -77,7 +78,7 @@ export default function Tool() {
       setSelectedLayerId(null);
       setStepBadgeNumber(1);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      alert(describeError(err, 'Failed to decode image.'));
     }
   };
 
@@ -243,7 +244,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Export failed.'));
+      alert(describeError(err, 'Export failed.'));
     }
   };
 

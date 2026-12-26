@@ -10,6 +10,7 @@ import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import { gpxToGeoData, kmlToGeoData, geoDataToGpx, geoDataToKml, getGeoSummary } from './gpxKml';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 export default function GpxKmlTool() {
   const { t, locale } = useI18n();
@@ -88,7 +89,7 @@ export default function GpxKmlTool() {
         return { outputText: gpx, summary, error: null };
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = describeError(err);
       return { outputText: '', summary: null, error: msg };
     }
     // Conversion helpers return localized errors.

@@ -12,6 +12,7 @@ import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { compressImage, detectAlpha } from '../_basic';
 import { createBoundedPngPreview, encodeBoundedPreview, renderBoundedCanvas } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
+import { describeError } from '../../../lib/errors';
 
 type MaxDimensionOption = 'original' | '1920' | '1280' | '1080' | '800';
 type FormatOption = 'auto' | 'image/jpeg' | 'image/webp';
@@ -173,7 +174,7 @@ export default function BulkCompressTool() {
 
       setResults(outputItems);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while compressing images.');
+      setError(describeError(err, 'An error occurred while compressing images.'));
     } finally {
       setProcessing(false);
     }

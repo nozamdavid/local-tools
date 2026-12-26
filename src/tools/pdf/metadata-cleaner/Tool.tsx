@@ -10,6 +10,7 @@ import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { baseName } from '../_pages/pdfPages';
 import { clearPdfMetadata, inspectPdfMetadata, type PdfMetadataCleanup, type PdfMetadataInspection } from './cleanMetadata';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const meta = getToolMeta('pdf-metadata-cleaner');
 
@@ -31,7 +32,7 @@ export default function PdfMetadataCleanerTool() {
         if (active) setInspection(value);
       })
       .catch((error: unknown) => {
-        if (active) setInspectionError(error instanceof Error ? error.message : t('Could not read this PDF.'));
+        if (active) setInspectionError(describeError(error, 'Could not read this PDF.'));
       })
       .finally(() => {
         if (active) setInspecting(false);

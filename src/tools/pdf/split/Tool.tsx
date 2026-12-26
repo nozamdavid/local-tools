@@ -15,6 +15,7 @@ import { PageToolNav } from '../_pages/PageToolNav';
 import { usePdfPages } from '../_pages/usePdfPages';
 import { baseName, copyPagesToPdf, expandRange, parseRanges, pdfToBlob } from '../_pages/pdfPages';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type SplitMode = 'ranges' | 'every-n' | 'each';
 
@@ -64,7 +65,7 @@ export default function SplitPdfTool() {
     try {
       return { groups: parseRanges(rangeText, total), error: null };
     } catch (err) {
-      return { groups: [], error: err instanceof Error ? err.message : 'Invalid range.' };
+      return { groups: [], error: describeError(err, 'Invalid range.') };
     }
     // Range helpers return localized errors.
     // eslint-disable-next-line react-hooks/exhaustive-deps

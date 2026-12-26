@@ -13,6 +13,7 @@ import { CanvasStage } from '../_canvas/CanvasStage';
 import { exportDocument } from '../_canvas/render';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type AspectRatio = '1:1' | '4:5' | '16:9';
 
@@ -117,7 +118,7 @@ export default function Tool() {
       setHasSource(true);
       setSelectedLayerId('meme-top');
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      alert(describeError(err, 'Failed to decode image.'));
     }
   };
 
@@ -221,7 +222,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Export failed.'));
+      alert(describeError(err, 'Export failed.'));
     }
   };
 

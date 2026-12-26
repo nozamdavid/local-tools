@@ -13,6 +13,7 @@ import { useJob } from '../../lib/useJob';
 import { useObjectUrl } from '../../lib/useObjectUrl';
 import { useI18n } from '../../lib/i18n';
 import { SourcePreview } from '../../components/SourcePreview';
+import { describeError } from '../../lib/errors';
 
 async function detectAudio(file: File, meta?: VideoMeta): Promise<boolean> {
   if (meta?.hasAudio === true) {
@@ -175,7 +176,7 @@ export default function BoostVolumeTool() {
             }),
         );
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = describeError(err);
         if (msg.includes('matches no streams') || msg.includes('does not contain any stream')) {
           throw new Error(t('This video does not have an audio track to boost.'), { cause: err });
         }

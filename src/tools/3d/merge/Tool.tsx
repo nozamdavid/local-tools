@@ -2,11 +2,12 @@ import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { Button, Alert, Badge } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
-import { MeshViewer, use3DWorkbench, ExportCard, ACCEPT_MESH_EXTENSIONS, translate3DMessage } from '../_ui';
+import { useI18n, translateMessage } from '../../../lib/i18n';
+import { MeshViewer, use3DWorkbench, ExportCard, ACCEPT_MESH_EXTENSIONS } from '../_ui';
 import { mergeModels } from '../_mesh/client';
 import { Combine, Trash2, XCircle, ShieldAlert, Plus, RotateCcw } from 'lucide-react';
 import styles from '../_ui/Workbench.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function MergeTool() {
   const { t } = useI18n();
@@ -56,7 +57,7 @@ export default function MergeTool() {
       setCurrentModel(model);
     } catch (err: unknown) {
       if (currentJob === jobIdRef.current) {
-        setProcessError(err instanceof Error ? err.message : String(err));
+        setProcessError(describeError(err));
       }
     } finally {
       if (currentJob === jobIdRef.current) {
@@ -90,7 +91,7 @@ export default function MergeTool() {
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
           </>
@@ -115,12 +116,12 @@ export default function MergeTool() {
 
             {processError && (
               <Alert tone="danger" title={t('Merge Error')}>
-                {translate3DMessage(processError, t)}
+                {translateMessage(processError)}
               </Alert>
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
 

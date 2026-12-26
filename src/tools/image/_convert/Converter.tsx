@@ -17,6 +17,7 @@ import { createBoundedPngPreview } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
 import { avifClient } from '../../../lib/avif';
 import { jxlClient } from '../../../lib/jxl';
+import { describeError } from '../../../lib/errors';
 
 const ALL_FORMAT_LABELS: Record<OutputFormat, string> = {
   jpg: 'JPG',
@@ -254,7 +255,7 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
           originalSize: file.size,
         });
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Unknown error during conversion';
+        const errorMsg = describeError(err, 'Unknown error during conversion');
         failed.push({
           name: file.name,
           error: errorMsg,

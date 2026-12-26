@@ -11,6 +11,7 @@ import { formatBytes, withSuffix } from '../../../lib/format';
 import { useI18n } from '../../../lib/i18n';
 import { hasAlphaChannel, createPreviewCanvas } from './common';
 import styles from './FilterEditorShell.module.css';
+import { describeError } from '../../../lib/errors';
 
 type Translator = (sourceEnglish: string, params?: Record<string, string | number>) => string;
 
@@ -110,7 +111,7 @@ export function FilterEditorShell<T>({
       setOptions(defaultOptions);
       setFile(selected);
     } catch (err) {
-      if (request === sourceRequest.current) setLoadError((err instanceof Error && err.message) || 'Failed to decode image');
+      if (request === sourceRequest.current) setLoadError(describeError(err, 'Failed to decode image'));
     }
   };
 
@@ -194,7 +195,7 @@ export function FilterEditorShell<T>({
       setResultFilename(exportFilename);
     } catch (err) {
       if (request === sourceRequest.current) {
-        alert(t('Export failed: {error}', { error: (err instanceof Error && err.message) || String(err) }));
+        alert(t('Export failed: {error}', { error: describeError(err) }));
       }
     }
   };
