@@ -185,7 +185,7 @@ Still open:
 
 ## Loaded tools, December 26, 2026
 
-axe-core ran in Chrome at 1280×900 on 39 tool and index pages in both themes, with a file loaded where the tool needs one. The last runs found no violations. They covered the pages changed in this pass, not the whole catalog, and no screen reader was used.
+axe-core ran in Chrome at 1280×900 on 39 tool and index pages in both themes, with a file loaded where the tool needs one. The last runs found no violations. They covered these pages only, not the whole catalog, and no screen reader was used.
 
 - Fixed colours in tool styles now use theme tokens, and text on the accent colour is dark in the dark theme. `src/design/colors.test.ts` fails on new fixed colours.
 - Toggles report their state with `aria-pressed`, and controls next to plain-text headings have their own names.
