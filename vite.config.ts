@@ -70,7 +70,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: localeChunkName }],
+          groups: [{ name: localeChunkName, debugName: 'locales' }],
         },
       },
     },
