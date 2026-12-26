@@ -65,20 +65,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '-{percent}% de triângulos',
     '-{percent} % de triangles',
   ],
-  '3D Face Winding & Normals Inverter': [
-    'Invertir orientación de caras y normales 3D',
-    'Inverti orientamento facce e normali 3D',
-    '3D-Flächenorientierung und Normalen umkehren',
-    'Inverter orientação de faces e normais 3D',
-    'Inverser l’orientation et les normales des faces 3D',
-  ],
-  '3D Format Converter': [
-    'Conversor de formatos 3D',
-    'Convertitore di formati 3D',
-    '3D-Formatkonverter',
-    'Conversor de formatos 3D',
-    'Convertisseur de formats 3D',
-  ],
   '3D Mesh Component Splitter': [
     'Divisor de componentes de malla 3D',
     'Dividi componenti mesh 3D',
@@ -86,7 +72,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Divisor de componentes de malha 3D',
     'Séparateur de composants de maillage 3D',
   ],
-  '3D Mesh Merger': ['Fusionar mallas 3D', 'Unisci mesh 3D', '3D-Netze zusammenführen', 'Unir malhas 3D', 'Fusionner des maillages 3D'],
   '3D Mesh Simplifier & Decimator': [
     'Simplificar y reducir mallas 3D',
     'Semplifica e decima mesh 3D',
@@ -846,7 +831,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Peças desligadas ({count})',
     'Pièces disjointes ({count})',
   ],
-  Download: ['Descargar', 'Scarica', 'Herunterladen', 'Transferir', 'Télécharger'],
   'Download All ({count} parts) as ZIP': [
     'Descargar todas ({count} piezas) como ZIP',
     'Scarica tutte ({count} parti) come ZIP',
@@ -927,13 +911,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Abmessungen, Topologie, Fläche und Volumen prüfen. CAD-Dateien werden zuerst in Netze umgewandelt.',
     'Inspecione as dimensões, topologia, área e volume da malha. Os ficheiros CAD são convertidos primeiro.',
     'Inspectez les dimensions, la topologie, la surface et le volume du maillage. Les fichiers CAO sont d’abord convertis.',
-  ],
-  'Invert triangle face winding globally to fix inside-out geometry and slicing errors.': [
-    'Invierte la orientación de las caras triangulares para corregir geometrías del revés y errores de laminado.',
-    'Inverti l’orientamento delle facce triangolari per correggere geometrie interne ed errori di slicing.',
-    'Dreiecksflächen umkehren, um nach innen gerichtete Geometrie und Slicing-Fehler zu beheben.',
-    'Inverta a orientação das faces triangulares para corrigir geometrias invertidas e erros de corte.',
-    'Inversez l’orientation des faces triangulaires pour corriger les géométries retournées et les erreurs de tranchage.',
   ],
   'Limit how far the simplified surface can move from the original.': [
     'Limita cuánto puede alejarse la superficie simplificada de la original.',
@@ -1025,7 +1002,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Orientação original',
     'Orientation d’origine',
   ],
-  'Output file': ['Archivo de salida', 'File di output', 'Ausgabedatei', 'Ficheiro de saída', 'Fichier de sortie'],
   'Output format': ['Formato de salida', 'Formato di output', 'Ausgabeformat', 'Formato de saída', 'Format de sortie'],
   'Part {number}': ['Pieza {number}', 'Parte {number}', 'Teil {number}', 'Peça {number}', 'Pièce {number}'],
   Placement: ['Posición', 'Posizionamento', 'Platzierung', 'Posicionamento', 'Position'],
@@ -1126,12 +1102,10 @@ const translations: Record<string, [string, string, string, string, string]> = {
   ],
   'Simplify Mesh': ['Simplificar malla', 'Semplifica mesh', 'Netz vereinfachen', 'Simplificar malha', 'Simplifier le maillage'],
   'Simplifying...': ['Simplificando...', 'Semplificazione...', 'Wird vereinfacht …', 'A simplificar...', 'Simplification…'],
-  Size: ['Tamaño', 'Dimensione', 'Größe', 'Tamanho', 'Taille'],
   'Size (X × Y × Z)': ['Tamaño (X × Y × Z)', 'Dimensione (X × Y × Z)', 'Größe (X × Y × Z)', 'Tamanho (X × Y × Z)', 'Taille (X × Y × Z)'],
   'Split Components': ['Separar componentes', 'Dividi componenti', 'Komponenten trennen', 'Separar componentes', 'Séparer les composants'],
   'Split Error': ['Error al separar', 'Errore di divisione', 'Trennfehler', 'Erro ao separar', 'Erreur de séparation'],
   'Splitting...': ['Separando...', 'Divisione...', 'Wird getrennt …', 'A separar...', 'Séparation…'],
-  'Start over': ['Empezar de nuevo', 'Ricomincia', 'Neu beginnen', 'Recomeçar', 'Recommencer'],
   'Surface Area': ['Área de superficie', 'Area superficiale', 'Oberfläche', 'Área de superfície', 'Surface'],
   'Target Triangle Retention': [
     'Porcentaje de triángulos objetivo',

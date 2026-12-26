@@ -77,6 +77,15 @@ describe('translations', () => {
     }
   });
 
+  it('keeps each source phrase in one catalog', async () => {
+    const owners = new Map<string, string[]>();
+    const catalogs = import.meta.glob<{ messages: Record<string, Record<string, string>> }>('../locales/*.ts', { eager: true });
+    for (const [path, { messages }] of Object.entries(catalogs)) {
+      for (const source of Object.keys(messages.es ?? {})) owners.set(source, [...(owners.get(source) ?? []), path]);
+    }
+    expect([...owners].filter(([, paths]) => paths.length > 1)).toEqual([]);
+  });
+
   it('interpolates named values and leaves unknown placeholders intact', () => {
     setLocale('es');
     expect(translate('Continue with {tool}', { tool: 'PDF' })).toBe('Continuar con PDF');

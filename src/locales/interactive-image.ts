@@ -9,26 +9,12 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Redimensionar recorte pelo canto superior esquerdo',
     'Redimensionner le recadrage depuis le coin supérieur gauche',
   ],
-  'Resize crop from top': [
-    'Cambiar tamaño del recorte desde arriba',
-    'Ridimensiona il ritaglio dall’alto',
-    'Zuschneidebereich oben skalieren',
-    'Redimensionar recorte pela borda superior',
-    'Redimensionner le recadrage depuis le haut',
-  ],
   'Resize crop from top right': [
     'Cambiar tamaño del recorte desde arriba a la derecha',
     'Ridimensiona il ritaglio dall’alto a destra',
     'Zuschneidebereich oben rechts skalieren',
     'Redimensionar recorte pelo canto superior direito',
     'Redimensionner le recadrage depuis le coin supérieur droit',
-  ],
-  'Resize crop from right': [
-    'Cambiar tamaño del recorte desde la derecha',
-    'Ridimensiona il ritaglio da destra',
-    'Zuschneidebereich rechts skalieren',
-    'Redimensionar recorte pela borda direita',
-    'Redimensionner le recadrage depuis la droite',
   ],
   'Resize crop from bottom right': [
     'Cambiar tamaño del recorte desde abajo a la derecha',
@@ -37,26 +23,12 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Redimensionar recorte pelo canto inferior direito',
     'Redimensionner le recadrage depuis le coin inférieur droit',
   ],
-  'Resize crop from bottom': [
-    'Cambiar tamaño del recorte desde abajo',
-    'Ridimensiona il ritaglio dal basso',
-    'Zuschneidebereich unten skalieren',
-    'Redimensionar recorte pela borda inferior',
-    'Redimensionner le recadrage depuis le bas',
-  ],
   'Resize crop from bottom left': [
     'Cambiar tamaño del recorte desde abajo a la izquierda',
     'Ridimensiona il ritaglio dal basso a sinistra',
     'Zuschneidebereich unten links skalieren',
     'Redimensionar recorte pelo canto inferior esquerdo',
     'Redimensionner le recadrage depuis le coin inférieur gauche',
-  ],
-  'Resize crop from left': [
-    'Cambiar tamaño del recorte desde la izquierda',
-    'Ridimensiona il ritaglio da sinistra',
-    'Zuschneidebereich links skalieren',
-    'Redimensionar recorte pela borda esquerda',
-    'Redimensionner le recadrage depuis la gauche',
   ],
   'Crop selection. Use arrow keys to move it.': [
     'Selección de recorte. Usa las flechas para moverla.',
@@ -108,7 +80,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Faites glisser l’intérieur du recadrage pour le déplacer. Faites glisser à l’extérieur pour créer une sélection. Utilisez les flèches pour déplacer ou redimensionner.',
   ],
   'Loading image…': ['Cargando imagen…', 'Caricamento immagine…', 'Bild wird geladen…', 'A carregar imagem…', 'Chargement de l’image…'],
-  'Reset crop': ['Restablecer recorte', 'Reimposta ritaglio', 'Zuschnitt zurücksetzen', 'Repor recorte', 'Réinitialiser le recadrage'],
   'Original image preview': [
     'Vista previa de la imagen original',
     'Anteprima dell’immagine originale',

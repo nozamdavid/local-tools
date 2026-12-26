@@ -26,15 +26,9 @@ export const messagesByLocale: Record<Locale, Record<string, string>> = {
   fr: {},
 };
 
-// Feature catalogs load first. Canonical catalog and shared shell wording win
-// when a common source phrase also appears in a feature catalog.
-const catalogPriority = (path: string) => (path.endsWith('/shell.ts') ? 2 : path.endsWith('/catalog.ts') ? 1 : 0);
-const mergeCatalogs = (catalogs: Array<[string, CatalogModule]>, locale: Locale) => {
-  const orderedCatalogs = catalogs.sort(([a], [b]) => catalogPriority(a) - catalogPriority(b) || a.localeCompare(b));
-  for (const [, catalog] of orderedCatalogs) {
-    const localeMessages = catalog.messages[locale];
-    if (localeMessages) Object.assign(messagesByLocale[locale], localeMessages);
-  }
+// Each source phrase has one owning catalog, so the merge order does not matter.
+const mergeCatalogs = (catalogs: CatalogModule[], locale: Locale) => {
+  for (const catalog of catalogs) Object.assign(messagesByLocale[locale], catalog.messages[locale]);
 };
 
 const STORAGE_KEY = 'loconvert-locale';
@@ -102,7 +96,7 @@ export function loadLocale(locale: Locale): Promise<void> {
   if (existing) return existing;
 
   const loaders = locale === 'en' ? {} : catalogLoadersByLocale[locale];
-  const promise = Promise.all(Object.entries(loaders).map(async ([path, load]) => [path, await load()] as [string, CatalogModule]))
+  const promise = Promise.all(Object.values(loaders).map((load) => load()))
     .then((catalogs) => {
       mergeCatalogs(catalogs, locale);
       loadedLocales.add(locale);

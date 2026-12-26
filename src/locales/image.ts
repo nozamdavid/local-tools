@@ -26,13 +26,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '{percent}% de redução',
     '{percent} % de réduction',
   ],
-  'Download {filename}': [
-    'Descargar {filename}',
-    'Scarica {filename}',
-    '{filename} herunterladen',
-    'Descarregar {filename}',
-    'Télécharger {filename}',
-  ],
   'Could not decode the image. The file may be corrupt or unsupported.': [
     'No se pudo decodificar la imagen. El archivo puede estar dañado o no ser compatible.',
     "Impossibile decodificare l'immagine. Il file potrebbe essere danneggiato o non supportato.",
@@ -57,7 +50,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   ],
   'Comment (COM)': ['Comentario (COM)', 'Commento (COM)', 'Kommentar (COM)', 'Comentário (COM)', 'Commentaire (COM)'],
   'ICC Profile (APP2)': ['Perfil ICC (APP2)', 'Profilo ICC (APP2)', 'ICC-Profil (APP2)', 'Perfil ICC (APP2)', 'Profil ICC (APP2)'],
-  'EXIF metadata': ['Metadatos EXIF', 'Metadati EXIF', 'EXIF-Metadaten', 'Metadados EXIF', 'Métadonnées EXIF'],
   'XMP metadata': ['Metadatos XMP', 'Metadati XMP', 'XMP-Metadaten', 'Metadados XMP', 'Métadonnées XMP'],
   'Applied orientation rotation': [
     'Rotación de orientación aplicada',
@@ -91,7 +83,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   'iTXt chunk': ['Fragmento iTXt', 'Chunk iTXt', 'iTXt-Chunk', 'Fragmento iTXt', 'Bloc iTXt'],
   'zTXt chunk': ['Fragmento zTXt', 'Chunk zTXt', 'zTXt-Chunk', 'Fragmento zTXt', 'Bloc zTXt'],
   'eXIf chunk': ['Fragmento eXIf', 'Chunk eXIf', 'eXIf-Chunk', 'Fragmento eXIf', 'Bloc eXIf'],
-  'Plain Text': ['Texto sin formato', 'Testo semplice', 'Klartext', 'Texto simples', 'Texte brut'],
   'WiFi Network': ['Red Wi-Fi', 'Rete Wi-Fi', 'WLAN-Netzwerk', 'Rede Wi-Fi', 'Réseau Wi-Fi'],
   SMS: ['SMS', 'SMS', 'SMS', 'SMS', 'SMS'],
   'Contact Card (vCard)': [
@@ -108,12 +99,10 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Área do indicador de tempo (canto inferior direito)',
     'Zone du badge horaire (en bas à droite)',
   ],
-  Rectangle: ['Rectángulo', 'Rettangolo', 'Rechteck', 'Retângulo', 'Rectangle'],
   Line: ['Línea', 'Linea', 'Linie', 'Linha', 'Ligne'],
   'QR code': ['Código QR', 'Codice QR', 'QR-Code', 'Código QR', 'Code QR'],
   Barcode: ['Código de barras', 'Codice a barre', 'Barcode', 'Código de barras', 'Code-barres'],
   WEBP: ['WEBP', 'WEBP', 'WEBP', 'WEBP', 'WEBP'],
-  'A4 (210 × 297 mm)': ['A4 (210 × 297 mm)', 'A4 (210 × 297 mm)', 'A4 (210 × 297 mm)', 'A4 (210 × 297 mm)', 'A4 (210 × 297 mm)'],
   '256 px': ['256 px', '256 px', '256 px', '256 px', '256 px'],
   'Sans-Serif': ['Sans serif', 'Sans serif', 'Serifenlos', 'Sem serifa', 'Sans sérif'],
   Impact: ['Impact', 'Impact', 'Impact', 'Impact', 'Impact'],
@@ -189,13 +178,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Bitte wählen Sie mindestens ein Bild aus.',
     'Selecione pelo menos uma imagem.',
     'Veuillez sélectionner au moins une image.',
-  ],
-  'Canvas 2D context unavailable': [
-    'Contexto 2D de Canvas no disponible',
-    'Contesto 2D Canvas non disponibile',
-    'Canvas 2D-Kontext nicht verfügbar',
-    'Contexto 2D do Canvas indisponível',
-    'Contexte Canvas 2D indisponible',
   ],
   'Failed to encode image slice': [
     'No se pudo codificar el segmento de imagen',
@@ -539,7 +521,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Suporta JPG, PNG, WebP, HEIC e SVG. Exportação exata de 1080×1920.',
     'Prend en charge JPG, PNG, WebP, HEIC et SVG. Exportation exacte en 1080×1920.',
   ],
-  'Processing…': ['Procesando…', 'Elaborazione...', 'Verarbeitung…', 'Processando…', 'Traitement…'],
   'Exporting…': ['Exportando…', 'Esportazione…', 'Exportieren…', 'Exportando…', 'Exporter…'],
   '⬇ Download cleaned PNG': [
     '⬇ Descargar PNG limpio',
@@ -680,13 +661,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
       'Os banners de perfil do LinkedIn têm 1584×396 px (proporção 4:1). O canto inferior esquerdo é coberto pela foto redonda do seu perfil em navegadores de desktop.',
       'Les bannières de profil LinkedIn mesurent 1 584 × 396 px (rapport hauteur/largeur 4:1). Le coin inférieur gauche est couvert par votre photo de profil ronde sur les navigateurs de bureau.',
     ],
-  '1× (Original size)': [
-    '1× (tamaño original)',
-    '1× (dimensione originale)',
-    '1× (Originalgröße)',
-    '1× (tamanho original)',
-    '1× (taille originale)',
-  ],
   '2× (Double resolution)': [
     '2× (Doble resolución)',
     '2× (doppia risoluzione)',
@@ -912,7 +886,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
       'Os documentos são renderizados em seu dispositivo com resolução 2× para texto nítido. As fontes não instaladas no seu dispositivo voltarão às fontes padrão do sistema. Macros complexas do Word ou links externos são ignorados por questões de segurança e privacidade.',
       'Les documents sont rendus sur votre appareil à une résolution 2 × pour un texte net. Les polices non installées sur votre appareil reviendront aux polices système standard. Les macros Word complexes ou les liens externes sont ignorés pour des raisons de sécurité et de confidentialité.',
     ],
-  'Loading…': ['Cargando…', 'Caricamento…', 'Laden…', 'Carregando…', 'Chargement…'],
   'Supports JPG, PNG, WebP, HEIC and SVG. Exact 1280×720 16:9 standard export.': [
     'Admite JPG, PNG, WebP, HEIC y SVG. Exportación estándar exacta 1280×720 16:9.',
     'Supporta JPG, PNG, WebP, HEIC e SVG. Esportazione standard 1280×720 16:9 esatta.',
@@ -985,7 +958,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Sem perdas (pixels idênticos)',
     'Sans perte (pixels identiques)',
   ],
-  Selected: ['Seleccionado', 'Selezionato', 'Ausgewählt', 'Selecionado', 'Sélectionné'],
   '{count} files': ['Archivos {count}', 'File {count}', '{count}-Dateien', 'Arquivos {count}', 'Fichiers {count}'],
   'Total size': ['tamaño total', 'Dimensione totale', 'Gesamtgröße', 'Tamanho total', 'Taille totale'],
   'Stripping options': ['Opciones de pelado', 'Opzioni di spogliatura', 'Abisolieroptionen', 'Opções de remoção', 'Options de décapage'],
@@ -1024,13 +996,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Removendo metadados sem perdas...',
     'Supprimer les métadonnées sans perte…',
   ],
-  'Choose different files': [
-    'Elige diferentes archivos',
-    'Scegli file diversi',
-    'Wählen Sie verschiedene Dateien',
-    'Escolha arquivos diferentes',
-    'Choisissez différents fichiers',
-  ],
   'Strip metadata ({count} files)': [
     'Eliminar metadatos (archivos {count})',
     'Elimina metadati (file {count})',
@@ -1061,7 +1026,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Correction du chiffre de contrôle',
   ],
   'Bar width': ['Ancho de la barra', 'Larghezza della barra', 'Balkenbreite', 'Largura da barra', 'Largeur de barre'],
-  Height: ['altura', 'Altezza', 'Höhe', 'Altura', 'Hauteur'],
   Margin: ['Margen', 'Margine', 'Marge', 'Margem', 'Marge'],
   'Show text': ['Mostrar texto', 'Mostra testo', 'Text anzeigen', 'Mostrar texto', 'Afficher le texte'],
   'Display human-readable text': [
@@ -1071,9 +1035,7 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Exibir texto legível por humanos',
     "Afficher un texte lisible par l'homme",
   ],
-  'Font size': ['Tamaño de fuente', 'Dimensione del carattere', 'Schriftgröße', 'Tamanho da fonte', 'Taille de la police'],
   'Line colour': ['Color de línea', 'Colore della linea', 'Linienfarbe', 'Cor da linha', 'Couleur de ligne'],
-  'Background colour': ['Color de fondo', 'Colore di sfondo', 'Hintergrundfarbe', 'Cor de fundo', 'Couleur de fond'],
   Transparent: ['Transparente', 'Trasparente', 'Transparent', 'Transparente', 'Transparente'],
   'Barcode preview': [
     'Vista previa del código de barras',
@@ -1192,7 +1154,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Ou commencez avec un modèle de toile vierge :',
   ],
   'Aspect ratio': ['relación de aspecto', 'Proporzioni', 'Seitenverhältnis', 'Proporção de aspecto', 'Rapport hauteur/largeur'],
-  '1:1 Square': ['Cuadrado 1:1', 'Quadrato 1:1', '1:1 Quadrat', '1:1 Quadrado', 'Carré 1:1'],
   '4:5 Portrait': ['Retrato 4:5', 'Ritratto 4:5', '4:5 Porträt', '4:5 Retrato', 'Portrait 4:5'],
   '16:9 Landscape': ['16:9 Paisaje', '16:9 Paesaggio', '16:9 Landschaft', '16:9 Paisagem', '16:9 Paysage'],
   'Create blank meme': [
@@ -1227,7 +1188,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '+ Adicione texto extra',
     '+ Ajouter du texte supplémentaire',
   ],
-  'Start over': ['Empezar de nuevo', 'Ricominciare da capo', 'Fangen Sie von vorne an', 'Recomeçar', 'Recommencer'],
   'Top caption': ['Título superior', 'Didascalia in alto', 'Obere Bildunterschrift', 'Legenda principal', 'Légende du haut'],
   'ALL CAPS': ['TODO EN MAYÚSCULAS', 'TUTTO MAIUSCOLO', 'ALLES IN GROSSBUCHSTABEN', 'TODAS MAIÚSCULAS', 'TOUTES MAJUSCULES'],
   'Bottom caption': ['Título inferior', 'Didascalia in basso', 'Untere Bildunterschrift', 'Legenda inferior', 'Légende du bas'],
@@ -1247,10 +1207,8 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Couleur du contour du contour',
   ],
   'Outline width': ['Ancho del contorno', 'Larghezza del contorno', 'Umrissbreite', 'Largura do contorno', 'Largeur du contour'],
-  Format: ['Formato', 'Formato', 'Formatieren', 'Formato', 'Formater'],
   JPEG: ['JPEG', 'JPEG', 'JPEG', 'JPEG', 'JPEG'],
   WebP: ['WebP', 'WebP', 'WebP', 'WebP', 'WebP'],
-  Quality: ['Calidad', 'Qualità', 'Qualität', 'Qualidade', 'Qualité'],
   'Exportingâ¦': ['Exportando...', 'Esportazioneâ¦', 'Exportieren…', 'Exportando...', 'Exporter…'],
   'Download meme': ['descargar memes', 'Scarica meme', 'Meme herunterladen', 'Baixar meme', 'Télécharger le mème'],
   'Website URL': ['URL del sitio web', 'URL del sito web', 'Website-URL', 'URL do site', 'URL du site Web'],
@@ -1261,7 +1219,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Insira o endereço completo, por exemplo https://example.com',
     "Saisissez l'adresse complète, par exemple https://example.com",
   ],
-  'Text content': ['Contenido del texto', 'Contenuto del testo', 'Textinhalt', 'Conteúdo de texto', 'Contenu du texte'],
   'Any plain text up to several hundred characters.': [
     'Cualquier texto sin formato de hasta varios cientos de caracteres.',
     'Qualsiasi testo normale fino a diverse centinaia di caratteri.',
@@ -1290,7 +1247,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Nome da rede Wi-Fi',
     'Nom du réseau Wi-Fi',
   ],
-  Password: ['Contraseña', "Parola d'ordine", 'Passwort', 'Senha', 'Mot de passe'],
   'Network password (leave blank if open)': [
     'Contraseña de red (déjela en blanco si está abierta)',
     'Password di rete (lasciare vuoto se aperto)',
@@ -1316,7 +1272,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Envoyer à (e-mail)',
   ],
   'Subject line': ['Línea de asunto', "Riga dell'oggetto", 'Betreffzeile', 'Linha de assunto', "Ligne d'objet"],
-  Subject: ['Asunto', 'Oggetto', 'Betreff', 'Assunto', 'Sujet'],
   'Message body': ['Cuerpo del mensaje', 'Corpo del messaggio', 'Nachrichtentext', 'Corpo da mensagem', 'Corps du message'],
   'Pre-filled email messageâ¦': [
     'Mensaje de correo electrónico precargado...',
@@ -1380,7 +1335,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Margem (zona tranquila)',
     'Marge (zone calme)',
   ],
-  'Output size': ['Tamaño de salida', "Dimensioni dell'uscita", 'Ausgabegröße', 'Tamanho de saída', 'Taille de sortie'],
   'Foreground colour': [
     'color de primer plano',
     'Colore di primo piano',
@@ -1403,8 +1357,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Icône facultative au centre. Active automatiquement une correction d’erreur élevée.',
   ],
   'Logo preview': ['Vista previa del logotipo', 'Anteprima del logo', 'Logo-Vorschau', 'Visualização do logotipo', 'Aperçu du logo'],
-  Change: ['Cambiar', 'Cambiare', 'Veränderung', 'Mudança', 'Changement'],
-  Remove: ['Quitar', 'Rimuovi', 'Entfernen', 'Remover', 'Supprimer'],
   'Upload logo image': [
     'Subir imagen de logotipo',
     "Carica l'immagine del logo",
@@ -1419,20 +1371,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Visualização do código QR',
     'Aperçu du code QR',
   ],
-  'Canvas 2D unavailable': [
-    'Lienzo 2D no disponible',
-    'Tela 2D non disponibile',
-    'Canvas 2D nicht verfügbar',
-    'Tela 2D indisponível',
-    'Toile 2D indisponible',
-  ],
-  'Choose an image or drag it here': [
-    'Elige una imagen o arrástrala aquí',
-    "Scegli un'immagine o trascinala qui",
-    'Wählen Sie ein Bild aus oder ziehen Sie es hierher',
-    'Escolha uma imagem ou arraste-a aqui',
-    'Choisissez une image ou faites-la glisser ici',
-  ],
   'Supports JPG, PNG, WEBP, GIF, BMP, SVG, HEIC and AVIF.': [
     'Admite JPG, PNG, WEBP, GIF, BMP, SVG, HEIC y AVIF.',
     'Supporta JPG, PNG, WEBP, GIF, BMP, SVG, HEIC e AVIF.',
@@ -1441,7 +1379,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Prend en charge JPG, PNG, WEBP, GIF, BMP, SVG, HEIC et AVIF.',
   ],
   Name: ['Nombre', 'Nome', 'Name', 'Nome', 'Nom'],
-  Size: ['Tamaño', 'Dimensioni', 'Größe', 'Tamanho', 'Taille'],
   'Flipping image...': [
     'Voltear imagen...',
     'Capovolgimento immagine...',
@@ -1449,7 +1386,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Invertendo a imagem...',
     "Retourner l'image...",
   ],
-  Preview: ['Vista previa', 'Anteprima', 'Vorschau', 'Visualização', 'Aperçu'],
   'Flip orientation': [
     'Voltear orientación',
     "Inverti l'orientamento",
@@ -1472,7 +1408,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Retourner verticalement',
   ],
   'Flip both': ['Voltear ambos', 'Capovolgili entrambi', 'Beides umdrehen', 'Vire ambos', 'Retournez les deux'],
-  Reset: ['Reiniciar', 'Ripristina', 'Zurücksetzen', 'Redefinir', 'Réinitialiser'],
   'Choose different image': [
     'Elige una imagen diferente',
     "Scegli un'immagine diversa",
@@ -1516,7 +1451,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Escolha uma imagem ou captura de tela para anotar',
     "Choisissez une image ou une capture d'écran à annoter",
   ],
-  'Change image': ['Cambiar imagen', 'Cambia immagine', 'Bild ändern', 'Alterar imagem', "Changer l'image"],
   'â Select': ['â Seleccionar', 'â Selezionare', 'â Auswählen', 'â Selecione', 'â Sélectionnez'],
   'â Arrow': ['â Flecha', 'â Freccia', 'â Pfeil', 'â Seta', 'â Flèche'],
   'â­ Rectangle': ['â Rectángulo', 'â Rettangolo', 'â Rechteck', 'Retângulo', 'â Rectangulaire'],
@@ -1573,7 +1507,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Baixe tudo (.zip)',
     'Téléchargez tout (.zip)',
   ],
-  Download: ['Descargar', 'Scarica', 'Herunterladen', 'Baixar', 'Télécharger'],
   'HTML <head> code': ['código HTML <cabeza>', 'Codice HTML <head>', 'HTML-<head>-Code', 'Código HTML <head>', 'Code HTML <en-tête>'],
   'HTML copied!': ['HTML copiado!', 'HTML copiato!', 'HTML kopiert!', 'HTML copiado!', 'HTML copié!'],
   'Copy HTML': ['Copiar HTML', 'Copia HTML', 'HTML kopieren', 'Copiar HTML', 'Copier le HTML'],
@@ -1594,13 +1527,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Recommandé : 512Ã512 PNG, SVG ou JPG haute résolution.',
   ],
   'Selected file': ['Archivo seleccionado', 'File selezionato', 'Ausgewählte Datei', 'Arquivo selecionado', 'Fichier sélectionné'],
-  'Choose a different file': [
-    'Elija un archivo diferente',
-    'Scegli un file diverso',
-    'Wählen Sie eine andere Datei',
-    'Escolha um arquivo diferente',
-    'Choisissez un autre fichier',
-  ],
   'Generate favicon package': [
     'Generar paquete de favicon',
     'Genera pacchetto favicon',
@@ -1623,7 +1549,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Aperçu (128Ã128)',
   ],
   'Letter or emoji': ['Letra o emoji', 'Lettera o emoji', 'Buchstabe oder Emoji', 'Carta ou emoji', 'Lettre ou emoji'],
-  'Font family': ['Familia de fuentes', 'Famiglia di caratteri', 'Schriftfamilie', 'Família de fontes', 'Famille de polices'],
   'Sans-serif': ['Sans-serif', 'Sans-serif', 'Ohne Serifen', 'Sem serifa', 'Sans empattement'],
   Serif: ['Serifa', 'Serif', 'Serife', 'Serif', 'Serif'],
   Monospace: ['monoespacio', 'Monospazio', 'Monospace', 'Monoespaçado', 'Monospace'],
@@ -1667,7 +1592,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Réexportation à 80% de qualité',
   ],
   Target: ['Objetivo', 'Obiettivo', 'Ziel', 'Alvo', 'Cible'],
-  Original: ['Originales', 'Originale', 'Original', 'Originais', 'Originale'],
   'Image position. Arrow keys move the image (Shift for larger steps), plus and minus zoom.': [
     'Posición de la imagen. Las teclas de flecha mueven la imagen (Mayúsculas para pasos más grandes), más y menos zoom.',
     "Posizione dell'immagine. I tasti freccia spostano l'immagine (Shift per incrementi maggiori), più e meno zoom.",
@@ -1689,7 +1613,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Visualização da imagem emoldurada',
     "Aperçu de l'image encadrée",
   ],
-  'Fit mode': ['Modo de ajuste', 'Modalità adatta', 'Fit-Modus', 'Modo de ajuste', "Mode d'ajustement"],
   'Cover fills entire canvas; contain shows entire image.': [
     'La cubierta llena todo el lienzo; contiene muestra la imagen completa.',
     "La copertina riempie l'intera tela; contenere mostra l'intera immagine.",
@@ -1737,14 +1660,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Exportar como PNG circular (fundo externo transparente)',
     'Exporter au format PNG circulaire (fond extérieur transparent)',
   ],
-  'Export options': [
-    'Opciones de exportación',
-    'Opzioni di esportazione',
-    'Exportoptionen',
-    'Opções de exportação',
-    "Options d'exportation",
-  ],
-  'Export format': ['Formato de exportación', 'Formato di esportazione', 'Exportformat', 'Formato de exportação', "Format d'exportation"],
   'Circular exports use PNG.': [
     'Las exportaciones circulares utilizan PNG.',
     'Le esportazioni circolari utilizzano PNG.',
@@ -1891,7 +1806,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
       'Nenhum traço de tinta foi detectado com essas configurações. O papel foi completamente apagado. Tente diminuir o controle deslizante Limite do papel ou ajustar os detalhes do traço para recuperar a tinta fraca da caneta.',
       "Aucun trait d'encre n'a été détecté avec ces paramètres. Le papier était complètement effacé. Essayez d'abaisser le curseur Seuil de papier ou d'ajuster les détails du trait pour ramener une encre de stylo pâle.",
     ],
-  'Original image': ['imagen original', 'Immagine originale', 'Originalbild', 'Imagem original', 'Image originale'],
   'Cleaned result': ['Resultado limpio', 'Risultato pulito', 'Bereinigtes Ergebnis', 'Resultado limpo', 'Résultat nettoyé'],
   'Cleaned signature preview': [
     'Vista previa de firma limpia',
@@ -1907,13 +1821,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'â¬ Baixar PNG limpo',
     'â¬ Télécharger le PNG nettoyé',
   ],
-  'Could not read image. The file may be corrupt or unsupported.': [
-    'No se pudo leer la imagen. El archivo puede estar dañado o no ser compatible.',
-    "Impossibile leggere l'immagine. Il file potrebbe essere danneggiato o non supportato.",
-    'Bild konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt oder wird nicht unterstützt.',
-    'Não foi possível ler a imagem. O arquivo pode estar corrompido ou não ser compatível.',
-    "Impossible de lire l'image. Le fichier est peut-être corrompu ou non pris en charge.",
-  ],
   'Notice: The compressed file is larger than the original input. This can occur when an image is already heavily compressed.': [
     'Aviso: el archivo comprimido es más grande que la entrada original. Esto puede ocurrir cuando una imagen ya está muy comprimida.',
     "Avviso: il file compresso è più grande dell'input originale. Ciò può verificarsi quando un'immagine è già fortemente compressa.",
@@ -1928,7 +1835,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Mantenha e baixe o original ({size})',
     "Conserver et télécharger l'original ({size})",
   ],
-  Dimensions: ['Dimensiones', 'Dimensioni', 'Abmessungen', 'Dimensões', 'Dimensions'],
   Transparency: ['Transparencia', 'Trasparenza', 'Transparenz', 'Transparência', 'Transparence'],
   Detected: ['Detectado', 'Rilevato', 'Erkannt', 'Detectado', 'Détecté'],
   'Compressing image...': [
@@ -1983,7 +1889,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Borda máxima personalizada (px)',
     'Bord maximum personnalisé (px)',
   ],
-  'Output format': ['Formato de salida', 'Formato di uscita', 'Ausgabeformat', 'Formato de saída', 'Format de sortie'],
   'WebP preserves transparency.': [
     'WebP preserva la transparencia.',
     'WebP preserva la trasparenza.',
@@ -2048,13 +1953,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'A transparência alfa é preservada intacta.',
     'La transparence alpha est préservée intacte.',
   ],
-  'Could not decode image. The file may be corrupt or unsupported.': [
-    'No se pudo decodificar la imagen. El archivo puede estar dañado o no ser compatible.',
-    "Impossibile decodificare l'immagine. Il file potrebbe essere danneggiato o non supportato.",
-    'Bild konnte nicht dekodiert werden. Die Datei ist möglicherweise beschädigt oder wird nicht unterstützt.',
-    'Não foi possível decodificar a imagem. O arquivo pode estar corrompido ou não ser compatível.',
-    "Impossible de décoder l'image. Le fichier est peut-être corrompu ou non pris en charge.",
-  ],
   'Cropped dimensions': [
     'Dimensiones recortadas',
     'Dimensioni ritagliate',
@@ -2085,8 +1983,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   ],
   'X (px)': ['X (píxeles)', 'X (px)', 'X (px)', 'X (px)', 'X (px)'],
   'Y (px)': ['Y (píxeles)', 'Y (px)', 'Y (px)', 'Y (px)', 'Y (px)'],
-  'Width (px)': ['Ancho (px)', 'Larghezza (px)', 'Breite (px)', 'Largura (px)', 'Largeur (px)'],
-  'Height (px)': ['Altura (píxeles)', 'Altezza (px)', 'Höhe (px)', 'Altura (px)', 'Hauteur (px)'],
   'Crop image': ['Recortar imagen', "Ritaglia l'immagine", 'Bild zuschneiden', 'Cortar imagem', "Recadrer l'image"],
   'Blur mode': ['Modo de desenfoque', 'Modalità sfocatura', 'Unschärfemodus', 'Modo de desfoque', 'Mode flou'],
   'Whole image blur': [
@@ -2187,8 +2083,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Calor (temperatura)',
     'Chaleur (température)',
   ],
-  'Move earlier': ['Mover antes', 'Muoviti prima', 'Bewegen Sie sich früher', 'Mova-se mais cedo', 'Déplacez-vous plus tôt'],
-  'Move later': ['Mover más tarde', 'Muoviti più tardi', 'Später verschieben', 'Mover mais tarde', 'Déménager plus tard'],
   'Remove screenshot': [
     'Quitar captura de pantalla',
     'Rimuovi schermata',
@@ -2218,7 +2112,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Adicione mais capturas de tela',
     "Ajouter plus de captures d'écran",
   ],
-  'Clear all': ['Borrar todo', 'Cancella tutto', 'Alles löschen', 'Limpar tudo', 'Tout effacer'],
   'Converting screenshots into PDF...': [
     'Convirtiendo capturas de pantalla a PDF...',
     'Conversione degli screenshot in PDF...',
@@ -2254,7 +2147,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Divida capturas de tela altas em páginas A4 padrão',
     "Répartissez les grandes captures d'écran sur des pages A4 standard",
   ],
-  'Page size': ['Tamaño de página', 'Dimensioni della pagina', 'Seitengröße', 'Tamanho da página', 'Taille des pages'],
   'Fit to image sizes each page to the screenshot without borders.': [
     'Ajustar al tamaño de la imagen cada página a la captura de pantalla sin bordes.',
     "Adatta alle dimensioni dell'immagine ogni pagina allo screenshot senza bordi.",
@@ -2393,7 +2285,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Escolha outro SVG',
     'Choisissez un autre SVG',
   ],
-  'Optimize SVG': ['Optimizar SVG', 'Ottimizza SVG', 'SVG optimieren', 'Otimizar SVG', 'Optimiser SVG'],
   'Failed to read image as Base64.': [
     'No se pudo leer la imagen como Base64.',
     "Impossibile leggere l'immagine come Base64.",
@@ -2429,7 +2320,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Não foi possível decodificar a string Base64. Verifique o formato.',
     'Impossible de décoder la chaîne Base64. Veuillez vérifier le format.',
   ],
-  'Image to Base64': ['Imagen a Base64', 'Immagine su Base64', 'Bild zu Base64', 'Imagem para Base64', 'Image vers Base64'],
   'Base64 to image (decode)': [
     'Base64 a imagen (decodificar)',
     'Base64 in immagine (decodifica)',
@@ -2473,16 +2363,7 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Sobrecarga de tamanho de dados',
     'Surcharge de taille des données',
   ],
-  '+{percent}% larger': [
-    '+{percent}% más grande',
-    '+{percent}% più grande',
-    '+{percent} % größer',
-    '+{percent}% maior',
-    '+{percent}% plus grand',
-  ],
   'Data URI': ['URI de datos', 'URI dei dati', 'Daten-URI', 'URI de dados', 'URI des données'],
-  'Download .txt': ['Descargar .txt', 'Scarica .txt', 'Laden Sie .txt herunter', 'Baixar .txt', 'Télécharger le .txt'],
-  'Copied!': ['¡Copiado!', 'Copiato!', 'Kopiert!', 'Copiado!', 'Copié!'],
   'Copy Data URI': ['Copiar URI de datos', "Copia l'URI dei dati", 'Daten-URI kopieren', 'Copiar URI de dados', "Copier l'URI des données"],
   'Raw Base64 string': [
     'Cadena cruda Base64',
@@ -2523,7 +2404,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Decodificar para imagem',
     'Décoder en image',
   ],
-  Clear: ['Borrar', 'Cancella', 'Leeren', 'Limpar', 'Effacer'],
   'Decoded preview': [
     'Vista previa decodificada',
     'Anteprima decodificata',
@@ -2776,16 +2656,8 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Filtrar predefinições',
     'Filtrer les préréglages',
   ],
-  'Aspect ratio preset': [
-    'Preajuste de relación de aspecto',
-    'Proporzioni preimpostate',
-    'Voreingestelltes Seitenverhältnis',
-    'Predefinição de proporção de aspecto',
-    'Préréglage du rapport hauteur/largeur',
-  ],
   Free: ['Gratis', 'Gratuito', 'Kostenlos', 'Grátis', 'Gratuit'],
   'Apply crop': ['Aplicar cultivo', 'Applicare il ritaglio', 'Zuschneiden anwenden', 'Aplicar corte', 'Appliquer la culture'],
-  Cancel: ['Cancelar', 'Annulla', 'Abbrechen', 'Cancelar', 'Annuler'],
   'Rotate and flip': ['Girar y voltear', 'Ruota e capovolgi', 'Drehen und umdrehen', 'Girar e virar', 'Faire pivoter et retourner'],
   'Rotate 90Â° clockwise': [
     'Girar 90° en el sentido de las agujas del reloj',
@@ -2904,10 +2776,8 @@ const translations: Record<string, [string, string, string, string, string]> = {
   'Grid size': ['Tamaño de cuadrícula', 'Dimensione della griglia', 'Rastergröße', 'Tamanho da grade', 'Taille de la grille'],
   'Edit {type}': ['Editar {type}', 'Modifica {type}', 'Bearbeiten Sie {type}', 'Editar {type}', 'Modifier {type}'],
   'Duplicate element': ['Elemento duplicado', 'Elemento duplicato', 'Doppeltes Element', 'Elemento duplicado', 'Élément en double'],
-  Copy: ['Copiar', 'Copia', 'Kopieren', 'Copiar', 'Copier'],
   'Delete element': ['Eliminar elemento', 'Elimina elemento', 'Element löschen', 'Excluir elemento', "Supprimer l'élément"],
   Delete: ['Eliminar', 'Elimina', 'Löschen', 'Excluir', 'Supprimer'],
-  Text: ['Texto', 'Testo', 'Text', 'Texto', 'Texte'],
   'Code 128': ['Código 128', 'Codice 128', 'Code 128', 'Código 128', 'Code 128'],
   'EAN-13': ['EAN-13', 'EAN-13', 'EAN-13', 'EAN-13', 'EAN-13'],
   'UPC-A': ['UPC-A', 'UPC-A', 'UPC-A', 'UPC-A', 'UPC-A'],
@@ -2941,8 +2811,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   Columns: ['columnas', 'Colonne', 'Spalten', 'Colunas', 'Colonnes'],
   Rows: ['Filas', 'Righe', 'Reihen', 'Linhas', 'Lignes'],
   'Margins (mm)': ['Márgenes (mm)', 'Margini (mm)', 'Ränder (mm)', 'Margens (mm)', 'Marges (mm)'],
-  Top: ['Arriba', 'In alto', 'Top', 'Superior', 'Haut'],
-  Left: ['Izquierda', 'A sinistra', 'Links', 'Esquerda', 'Gauche'],
   'Spacing / gaps (mm)': [
     'Espaciado/espacios (mm)',
     'Spaziatura/spazi (mm)',
@@ -3017,13 +2885,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
       'O Instagram exibe fotos de perfil como círculos (320x320 no desktop), mas as armazena em 1080x1080. Você pode exportar um quadrado nítido de 1080x1080 ou um PNG circular transparente.',
       'Instagram affiche les photos de profil sous forme de cercles (320 × 320 sur le bureau), mais les stocke à 1080 × 1080. Vous pouvez exporter un carré net de 1080 × 1080 ou un PNG circulaire transparent.',
     ],
-  'Choose a PDF file or drag it here': [
-    'Elija un archivo PDF o arrástrelo aquí',
-    'Scegli un file PDF o trascinalo qui',
-    'Wählen Sie eine PDF-Datei aus oder ziehen Sie sie hierher',
-    'Escolha um arquivo PDF ou arraste-o aqui',
-    'Choisissez un fichier PDF ou faites-le glisser ici',
-  ],
   'Supports multi-page and password-protected PDFs.': [
     'Admite archivos PDF de varias páginas y protegidos con contraseña.',
     'Supporta PDF multipagina e protetti da password.',
@@ -3031,8 +2892,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Suporta PDFs de várias páginas e protegidos por senha.',
     'Prend en charge les PDF multipages et protégés par mot de passe.',
   ],
-  File: ['Archivo', 'Archivio', 'Datei', 'Arquivo', 'Fichier'],
-  Pages: ['paginas', 'Pagine', 'Seiten', 'Páginas', 'Pages'],
   '{selected} of {total}': [
     '{selected} de {total}',
     '{selected} di {total}',
@@ -3040,17 +2899,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '{selected} de {total}',
     '{selected} ou {total}',
   ],
-  'Select all': ['Seleccionar todo', 'Seleziona tutto', 'Alles auswählen', 'Selecionar tudo', 'Tout sélectionner'],
-  'Deselect all': ['Deseleccionar todo', 'Deseleziona tutto', 'Alle abwählen', 'Desmarcar tudo', 'Tout désélectionner'],
-  'Change PDF': ['Cambiar PDF', 'Cambia PDF', 'PDF ändern', 'Alterar PDF', 'Changer le PDF'],
-  'Opening PDF document...': [
-    'Abriendo documento PDF...',
-    'Apertura del documento PDF...',
-    'PDF-Dokument öffnen...',
-    'Abrindo documento PDF...',
-    'Ouverture du document PDF...',
-  ],
-  'Page {number}': ['Página {number}', 'Pagina {number}', 'Seite {number}', 'Página {number}', 'Page {number}'],
   'Loadingâ¦': ['Cargando...', 'Caricamento in corsoâ¦', 'Wird geladen...', 'Carregando...', 'Chargement…'],
   'Converting PDF pages to images...': [
     'Convirtiendo páginas PDF a imágenes...',
@@ -3122,13 +2970,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '300 DPI (Hohe Auflösung/Druckqualität)',
     '300 DPI (alta resolução/qualidade de impressão)',
     "300 DPI (Haute résolution / Qualité d'impression)",
-  ],
-  'Choose different file': [
-    'Elige un archivo diferente',
-    'Scegli un file diverso',
-    'Wählen Sie eine andere Datei',
-    'Escolha um arquivo diferente',
-    'Choisir un autre fichier',
   ],
   'Convert one page': [
     'Convertir una página',
@@ -3214,13 +3055,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Steuert die Schärfe der gerenderten Seiten.',
     'Controla a nitidez das páginas renderizadas.',
     'Contrôle la netteté des pages rendues.',
-  ],
-  '72 DPI (Standard screen)': [
-    '72 DPI (pantalla estándar)',
-    '72 DPI (schermo standard)',
-    '72 DPI (Standardbildschirm)',
-    '72 DPI (tela padrão)',
-    '72 DPI (écran standard)',
   ],
   '150 DPI (Balanced / Medium - recommended)': [
     '150 DPI (equilibrado/medio - recomendado)',
@@ -3359,7 +3193,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Suporta JPG, PNG, WebP, GIF, BMP, SVG, HEIC e AVIF.',
     'Prend en charge JPG, PNG, WebP, GIF, BMP, SVG, HEIC et AVIF.',
   ],
-  Rotation: ['Rotación', 'Rotazione', 'Rotation', 'Rotação', 'Rotation'],
   'New dimensions': ['Nuevas dimensiones', 'Nuove dimensioni', 'Neue Dimensionen', 'Novas dimensões', 'De nouvelles dimensions'],
   'Applying rotationâ¦': [
     'Aplicando rotación...',
@@ -3435,8 +3268,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Transparente (saída PNG)',
     'Transparent (sortie PNG)',
   ],
-  White: ['blanco', 'Bianco', 'Weiß', 'Branco', 'Blanc'],
-  Black: ['negro', 'Nero', 'Schwarz', 'Preto', 'Noir'],
   'Custom color': [
     'Color personalizado',
     'Colore personalizzato',
@@ -3516,8 +3347,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Automático (corresponder à orientação da imagem)',
     "Auto (correspondre à l'orientation de l'image)",
   ],
-  Portrait: ['retrato', 'Ritratto', 'Porträt', 'Retrato', 'Portrait'],
-  Landscape: ['paisaje', 'Paesaggio', 'Landschaft', 'Paisagem', 'Paysage'],
   'White margin around images on the page.': [
     'Margen blanco alrededor de las imágenes de la página.',
     'Margine bianco attorno alle immagini sulla pagina.',
@@ -3561,7 +3390,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     "Échec de l'analyse des métadonnées EXIF",
   ],
   'Copy as JSON': ['Copiar como JSON', 'Copia come JSON', 'Als JSON kopieren', 'Copiar como JSON', 'Copier en JSON'],
-  'Download JSON': ['Descargar JSON', 'Scarica JSON', 'Laden Sie JSON herunter', 'Baixar JSON', 'Télécharger JSON'],
   'Reading metadataâ¦': [
     'Leyendo metadatos...',
     'Lettura dei metadatiâ¦',
@@ -3703,7 +3531,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Insira a largura e a altura desejadas em pixels',
     'Entrez la largeur et la hauteur cibles en pixels',
   ],
-  Width: ['Ancho', 'Larghezza', 'Breite', 'Largura', 'Largeur'],
   'Aspect ratio locked': [
     'Relación de aspecto bloqueada',
     'Proporzioni bloccate',
@@ -3724,13 +3551,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Seitenverhältnis freischalten',
     'Desbloquear proporção',
     'Déverrouiller le rapport hauteur/largeur',
-  ],
-  'Lock aspect ratio': [
-    'Bloquear relación de aspecto',
-    'Blocca le proporzioni',
-    'Seitenverhältnis sperren',
-    'Bloquear proporção de aspecto',
-    'Verrouiller le rapport hauteur/largeur',
   ],
   Source: ['Fuente', 'Fonte', 'Quelle', 'Fonte', 'Source'],
   Output: ['Salida', 'Uscita', 'Ausgabe', 'Saída', 'Sortie'],
@@ -3870,13 +3690,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Chaque image intégrée extraite avec une transparence préservée',
   ],
   'Convert more': ['Convertir más', 'Converti di più', 'Konvertieren Sie mehr', 'Converta mais', 'Convertissez davantage'],
-  'Download all as ZIP': [
-    'Descargar todo como ZIP',
-    'Scarica tutto come ZIP',
-    'Laden Sie alles als ZIP herunter',
-    'Baixe tudo como ZIP',
-    'Téléchargez tout au format ZIP',
-  ],
   'Generated favicons / ICO files': [
     'Favicons generados/archivos ICO',
     'Favicon/file ICO generati',
@@ -4050,13 +3863,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '{count}-Dateien konnten nicht konvertiert werden:',
     'Falha na conversão dos arquivos {count}:',
     'La conversion des fichiers {count} a échoué :',
-  ],
-  'Try another file': [
-    'Prueba con otro archivo',
-    'Prova un altro file',
-    'Versuchen Sie es mit einer anderen Datei',
-    'Tente outro arquivo',
-    'Essayez un autre fichier',
   ],
   'Please enter a barcode value.': [
     'Introduzca un valor de código de barras.',
@@ -4237,21 +4043,11 @@ const translations: Record<string, [string, string, string, string, string]> = {
   'Layer {number}': ['Capa {number}', 'Strato {number}', 'Schicht {number}', 'Camada {number}', 'Couche {number}'],
   'Bring forward': ['adelantar', 'Porta avanti', 'Vorwärts bringen', 'Antecipar', 'Faire avancer'],
   'Send backward': ['Enviar hacia atrás', 'Invia indietro', 'Rückwärts senden', 'Enviar para trás', 'Envoyer en arrière'],
-  'Text color': ['Color del texto', 'Colore del testo', 'Textfarbe', 'Cor do texto', 'Couleur du texte'],
   'Text style': ['Estilo de texto', 'Stile del testo', 'Textstil', 'Estilo de texto', 'Style de texte'],
-  Opacity: ['Opacidad', 'Opacità', 'Opazität', 'Opacidade', 'Opacité'],
   'Style & weight': ['Estilo y peso', 'Stile e peso', 'Stil und Gewicht', 'Estilo e peso', 'Style et poids'],
-  Bold: ['Negrita', 'Grassetto', 'Fett', 'Ousado', 'Audacieux'],
   Italic: ['cursiva', 'Corsivo', 'Kursiv', 'Itálico', 'Italique'],
   Alignment: ['Alineación', 'Allineamento', 'Ausrichtung', 'Alinhamento', 'Alignement'],
   'Line height': ['altura de la línea', 'Altezza della linea', 'Zeilenhöhe', 'Altura da linha', 'Hauteur de ligne'],
-  'Letter spacing': [
-    'Espaciado entre letras',
-    'Spaziatura delle lettere',
-    'Buchstabenabstand',
-    'Espaçamento entre letras',
-    'Espacement des lettres',
-  ],
   'Stroke / outline': ['Trazo / contorno', 'Tratto/contorno', 'Strich / Umriss', 'Traço / contorno', 'Trait/contour'],
   'Stroke color': ['Color de trazo', 'Colore del tratto', 'Strichfarbe', 'Cor do traço', 'Couleur du trait'],
   'Drop shadow': ['Sombra paralela', "Lascia cadere l'ombra", 'Schlagschatten', 'Sombra projetada', 'Ombre portée'],
@@ -4259,12 +4055,7 @@ const translations: Record<string, [string, string, string, string, string]> = {
   'Shadow blur': ['Desenfoque de sombra', "Sfocatura dell'ombra", 'Schattenunschärfe', 'Desfoque de sombra', "Flou d'ombre"],
   'Offset X': ['Desplazamiento X', 'Scostamento X', 'Versatz X', 'Deslocamento X', 'Décalage X'],
   'Offset Y': ['Compensación Y', 'Scostamento Y', 'Y-Versatz', 'Deslocamento Y', 'Décalage Y'],
-  'Background box': ['cuadro de fondo', 'Casella di sfondo', 'Hintergrundbox', 'Caixa de fundo', 'Boîte de fond'],
-  'Box color': ['Color de la caja', 'Colore della scatola', 'Kastenfarbe', 'Cor da caixa', 'Couleur de la boîte'],
-  'Box opacity': ['Opacidad del cuadro', 'Opacità della casella', 'Deckkraft der Box', 'Opacidade da caixa', 'Opacité de la boîte'],
-  'Box padding': ['Relleno de caja', 'Imbottitura della scatola', 'Boxpolsterung', 'Preenchimento de caixa', 'Rembourrage de la boîte'],
   'Border radius': ['Radio del borde', 'Raggio del confine', 'Grenzradius', 'Raio da borda', 'Rayon de la frontière'],
-  Position: ['Posición', 'Posizione', 'Position', 'Posição', 'Poste'],
   'X position (px)': ['Posición X (px)', 'Posizione X (px)', 'X-Position (px)', 'Posição X (px)', 'Position X (px)'],
   'Y position (px)': ['Posición Y (px)', 'Posizione Y (px)', 'Y-Position (px)', 'Posição Y (px)', 'Position Y (px)'],
   'Choose an image for your Facebook Cover Photo': [
@@ -4311,7 +4102,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     "Ce PDF nécessite un mot de passe pour s'ouvrir. Entrez le mot de passe ci-dessous.",
   ],
   'Enter password': ['Introduce la contraseña', 'Inserisci la password', 'Passwort eingeben', 'Digite a senha', 'Entrez le mot de passe'],
-  'Unlock PDF': ['Desbloquear PDF', 'Sblocca PDF', 'PDF entsperren', 'Desbloquear PDF', 'Déverrouiller le PDF'],
   'Choose a Word (.docx) document or drag it here': [
     'Elija un documento de Word (.docx) o arrástrelo aquí',
     'Scegli un documento Word (.docx) o trascinalo qui',
@@ -4587,7 +4377,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Cliquez pour ouvrir le sélecteur de couleurs',
   ],
   'HEX colour': ['color hexagonal', 'Colore ESAGONALE', 'HEX-Farbe', 'Cor hexadecimal', 'Couleur HEXAGONALE'],
-  Copied: ['Copiado', 'Copiato', 'Kopiert', 'Copiado', 'Copié'],
   'RGB colour': ['colores RGB', 'Colore RGB', 'RGB-Farbe', 'Cor RGB', 'Couleur RVB'],
   'HSL colour': ['color HSL', 'Colore HSL', 'HSL-Farbe', 'Cor HSL', 'Couleur TSL'],
   'HSV colour': ['color VHS', 'Colore HSV', 'HSV-Farbe', 'Cor HSV', 'Couleur HSV'],
@@ -4681,10 +4470,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     "Rayon d'angle ({radius}px)",
   ],
   'Active corners': ['Esquinas activas', 'Angoli attivi', 'Aktive Ecken', 'Cantos ativos', 'Coins actifs'],
-  'Top left': ['Arriba a la izquierda', 'In alto a sinistra', 'Oben links', 'Canto superior esquerdo', 'En haut à gauche'],
-  'Top right': ['Arriba a la derecha', 'In alto a destra', 'Oben rechts', 'Canto superior direito', 'En haut à droite'],
-  'Bottom right': ['Abajo a la derecha', 'In basso a destra', 'Unten rechts', 'Canto inferior direito', 'En bas à droite'],
-  'Bottom left': ['Abajo a la izquierda', 'In basso a sinistra', 'Unten links', 'Canto inferior esquerdo', 'En bas à gauche'],
   'Top left radius ({radius}px)': [
     'Radio superior izquierdo ({radius}px)',
     'Raggio in alto a sinistra ({radius}px)',
@@ -4765,7 +4550,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Preenchimento uniforme (todos os lados iguais)',
     'Rembourrage uniforme (tous les côtés égaux)',
   ],
-  Unit: ['Unidad', 'Unità', 'Einheit', 'Unidade', 'Unité'],
   'Pixels (px)': ['Píxeles (px)', 'Pixel (px)', 'Pixel (px)', 'Pixels (px)', 'Pixels (px)'],
   'Percentage (%)': ['Porcentaje (%)', 'Percentuale (%)', 'Prozentsatz (%)', 'Porcentagem (%)', 'Pourcentage (%)'],
   'Padding ({value}{unit})': [
@@ -4864,13 +4648,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Clique em qualquer lugar da imagem de visualização para escolher uma cor',
     "Cliquez n'importe où sur l'image d'aperçu pour choisir une couleur",
   ],
-  'Auto-detect': [
-    'Detección automática',
-    'Rilevamento automatico',
-    'Automatische Erkennung',
-    'Detecção automática',
-    'Détection automatique',
-  ],
   Tolerance: ['Tolerancia', 'Tolleranza', 'Toleranz', 'Tolerância', 'Tolérance'],
   'Edge softness': ['Suavidad de los bordes', 'Morbidezza dei bordi', 'Kantenweichheit', 'Suavidade nas bordas', 'Douceur des bords'],
   'Flood fill from edges': [
@@ -4925,7 +4702,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Fundo original desfocado',
     'Arrière-plan original flou',
   ],
-  Result: ['Resultado', 'Risultato', 'Ergebnis', 'Resultado', 'Résultat'],
   'Compare split': ['Comparar división', 'Confronta la divisione', 'Split vergleichen', 'Comparar divisão', 'Comparer la répartition'],
   'Result with the background removed. Use the colour field in the controls to choose a solid background.': [
     'Resultado con el fondo eliminado. Utilice el campo de color en los controles para elegir un fondo sólido.',
@@ -5029,20 +4805,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   Colours: ['Colores', 'Colori', 'Farben', 'Cores', 'Couleurs'],
   'Export palette': ['Exportar paleta', 'Esporta tavolozza', 'Palette exportieren', 'Paleta de exportação', "Palette d'exportation"],
   'CSS variables': ['variables CSS', 'Variabili CSS', 'CSS-Variablen', 'Variáveis CSS', 'Variables CSS'],
-  'Copied to clipboard!': [
-    '¡Copiado al portapapeles!',
-    'Copiato negli appunti!',
-    'In die Zwischenablage kopiert!',
-    'Copiado para a área de transferência!',
-    'Copié dans le presse-papier !',
-  ],
-  'Copy to clipboard': [
-    'Copiar al portapapeles',
-    'Copia negli appunti',
-    'In die Zwischenablage kopieren',
-    'Copiar para a área de transferência',
-    'Copier dans le presse-papier',
-  ],
   'Download PNG strip': [
     'Descargar tira PNG',
     'Scarica la striscia PNG',
@@ -5163,9 +4925,7 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Appliquer à tous (images {count})',
   ],
   'Change images': ['Cambiar imágenes', 'Cambia immagini', 'Bilder ändern', 'Alterar imagens', 'Changer les images'],
-  'Text watermark': ['Marca de agua de texto', 'Filigrana di testo', 'Textwasserzeichen', "Marca d'água de texto", 'Filigrane de texte'],
   'Logo image': ['Imagen del logotipo', 'Immagine del logo', 'Logobild', 'Imagem do logotipo', 'Image du logo'],
-  'Watermark text': ['Texto de marca de agua', 'Testo della filigrana', 'Wasserzeichentext', "Texto de marca d'água", 'Texte en filigrane'],
   'Upload logo': ['Subir logotipo', 'Carica il logo', 'Logo hochladen', 'Carregar logotipo', 'Télécharger le logo'],
   'PNG with transparency recommended': [
     'PNG con transparencia recomendada',
@@ -5189,7 +4949,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Posição (grade 9)',
     'Position (grille 9)',
   ],
-  'Margin from edge': ['Margen desde el borde', 'Margine dal bordo', 'Rand vom Rand', 'Margem da borda', 'Marge à partir du bord'],
   'Tile watermark diagonally across the image': [
     'Marca de agua en mosaico diagonalmente a través de la imagen',
     "Affianca la filigrana diagonalmente sull'immagine",
@@ -5204,7 +4963,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Espaçamento entre ladrilhos',
     'Espacement des carreaux',
   ],
-  Shape: ['Forma', 'Forma', 'Form', 'Forma', 'Forme'],
   Ellipse: ['elipse', 'Ellisse', 'Ellipse', 'Elipse', 'Ellipses'],
   'Crop shape': ['Forma de cultivo', 'Forma del raccolto', 'Ernteform', 'Forma de corte', 'Forme de la culture'],
   'Draggable preview': [
@@ -5230,7 +4988,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     "Activer l'anneau de bordure",
   ],
   'Width: {width}px': ['Ancho: {width}px', 'Larghezza: {width}px', 'Breite: {width}px', 'Largura: {width}px', 'Largeur : {width}px'],
-  Color: ['Color', 'Colore', 'Farbe', 'Cor', 'Couleur'],
   'Choose resolution for transparent PNG export': [
     'Elija la resolución para exportar PNG transparente',
     "Scegli la risoluzione per l'esportazione PNG trasparente",
@@ -5288,9 +5045,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     '+ Adicione mais imagens',
     "+ Ajouter plus d'images",
   ],
-  'Move up': ['Subir', 'Vai su', 'Bewegen Sie sich nach oben', 'Subir', 'Monter'],
-  'Move down': ['Bajar', 'Spostati giù', 'Bewegen Sie sich nach unten', 'Mover para baixo', 'Descendre'],
-  'Live preview': ['Vista previa en vivo', 'Anteprima dal vivo', 'Live-Vorschau', 'Visualização ao vivo', 'Aperçu en direct'],
   'Preview of the merged image': [
     'Vista previa de la imagen fusionada',
     "Anteprima dell'immagine unita",
@@ -5347,8 +5101,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Centro (recomendado)',
     'Centre (recommandé)',
   ],
-  Right: ['Derecha', 'Giusto', 'Richtig', 'Certo', 'À droite'],
-  Bottom: ['Abajo', 'In basso', 'Unten', 'Inferior', 'En bas'],
   'Spacing / gap (px)': [
     'Espaciado/espacio (px)',
     'Spaziatura/spazio (px)',
@@ -5666,18 +5418,9 @@ const translations: Record<string, [string, string, string, string, string]> = {
   '3×3 Grid': ['Cuadrícula 3×3', 'Griglia 3×3', '3×3-Raster', 'Grade 3×3', 'Grille 3×3'],
   'Mosaic 4': ['mosaico 4', 'Mosaico 4', 'Mosaik 4', 'Mosaico 4', 'Mosaïque 4'],
   'Mosaic 5': ['mosaico 5', 'Mosaico 5', 'Mosaik 5', 'Mosaico 5', 'Mosaïque 5'],
-  'Top Left': ['Arriba a la izquierda', 'In alto a sinistra', 'Oben links', 'Canto superior esquerdo', 'En haut à gauche'],
-  'Top Center': ['Centro superior', 'Centro in alto', 'Oben in der Mitte', 'Centro superior', 'En haut au centre'],
-  'Top Right': ['Arriba a la derecha', 'In alto a destra', 'Oben rechts', 'Canto superior direito', 'En haut à droite'],
   'Middle Left': ['Centro izquierda', 'Centro sinistra', 'Mitte links', 'Meio Esquerda', 'Milieu gauche'],
-  Center: ['Centro', 'Centro', 'Mitte', 'Centro', 'Centre'],
   'Middle Right': ['Centro Derecha', 'Centro destra', 'Mitte rechts', 'Meio-Direita', 'Milieu droit'],
-  'Bottom Left': ['Abajo a la izquierda', 'In basso a sinistra', 'Unten links', 'Inferior Esquerdo', 'En bas à gauche'],
-  'Bottom Center': ['Centro inferior', 'In basso al centro', 'Unten in der Mitte', 'Centro Inferior', 'En bas au centre'],
-  'Bottom Right': ['Abajo a la derecha', 'In basso a destra', 'Unten rechts', 'Canto inferior direito', 'En bas à droite'],
   Red: ['rojo', 'Rosso', 'Rot', 'Vermelho', 'Rouge'],
-  Yellow: ['amarillo', 'Giallo', 'Gelb', 'Amarelo', 'Jaune'],
-  Green: ['Verde', 'Verde', 'Grün', 'Verde', 'Vert'],
   Blue: ['azul', 'Blu', 'Blau', 'Azul', 'Bleu'],
   Orange: ['naranja', 'Arancione', 'Orange', 'Laranja', 'Orange'],
   '1:1': ['1:1', '1:1', '1:1', '1:1', '1:1'],
@@ -5688,9 +5431,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   '4:5': ['4:5', '4:5', '4:5', '4:5', '4:5'],
   Adjust: ['Ajustar', 'Regolare', 'Anpassen', 'Ajustar', 'Ajuster'],
   Filters: ['Filtros', 'Filtri', 'Filter', 'Filtros', 'Filtres'],
-  Crop: ['Cultivo', 'Ritaglia', 'Zuschneiden', 'Cortar', 'Recadrer'],
-  Rotate: ['rotar', 'Ruota', 'Drehen', 'Girar', 'Rotation'],
-  Draw: ['Dibujar', 'Disegna', 'Zeichnen', 'Desenhar', 'Dessiner'],
   Shapes: ['formas', 'Forme', 'Formen', 'Formas', 'Formes'],
   Vivid: ['vívido', 'Vivido', 'Lebendig', 'Vívido', 'Vif'],
   Mono: ['monocromático', 'Mono', 'Mono', 'Mono', 'Mono'],
@@ -5920,7 +5660,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Renderizando visualização do PDF…',
     "Rendu de l'aperçu PDF…",
   ],
-  'Output file': ['Archivo de salida', 'File di output', 'Ausgabedatei', 'Arquivo de saída', 'Fichier de sortie'],
   Difference: ['diferencia', 'Differenza', 'Unterschied', 'Diferença', 'Différence'],
   'An image is still loading. Please add the next image when it finishes.': [
     'Todavía se está cargando una imagen. Agregue la siguiente imagen cuando termine.',
