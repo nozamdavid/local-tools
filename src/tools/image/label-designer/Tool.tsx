@@ -16,6 +16,7 @@ import {
   renderLabelToCanvas,
 } from '../_generate/label';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 import { notifyError } from '../../../lib/notices';
 
 const DEFAULT_ELEMENTS: LabelElement[] = [
@@ -83,6 +84,7 @@ export default function LabelDesignerTool() {
 
   // Preview data URLs for sheet view
   const [singleLabelDataUrl, setSingleLabelDataUrl] = useState<string>('');
+  const [previewError, setPreviewError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const presetSelectId = useId();
@@ -139,10 +141,14 @@ export default function LabelDesignerTool() {
   // Update single label preview for sheet tab
   const updateSingleLabelPreview = useCallback(async () => {
     try {
-      const canvas = await renderLabelToCanvas(elements, labelWidth, labelHeight, 150);
+      let failure = '';
+      const canvas = await renderLabelToCanvas(elements, labelWidth, labelHeight, 150, (error) => {
+        failure = describeError(error);
+      });
       setSingleLabelDataUrl(canvas.toDataURL('image/png'));
+      setPreviewError(failure);
     } catch (e) {
-      console.warn('Failed to render single label preview:', e);
+      setPreviewError(describeError(e));
     }
   }, [elements, labelWidth, labelHeight]);
 
@@ -494,6 +500,12 @@ export default function LabelDesignerTool() {
             </Button>
           </div>
         </div>
+
+        {previewError && (
+          <p role="alert" className="field-error">
+            {previewError}
+          </p>
+        )}
 
         {/* Main Workspace Layout */}
         <div className={styles.layout}>

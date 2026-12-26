@@ -116,6 +116,13 @@
   cursor: not-allowed;
 }
 
+@media (pointer: coarse) {
+  .iconBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .removeBtn {
   color: var(--danger);
 }

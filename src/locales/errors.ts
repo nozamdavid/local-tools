@@ -811,6 +811,13 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Pré-visualização indisponível',
     'Aperçu indisponible',
   ],
+  'Could not draw this QR code. Shorten its text.': [
+    'No se pudo dibujar este código QR. Acorta el texto.',
+    'Impossibile disegnare questo codice QR. Accorcia il testo.',
+    'Dieser QR-Code konnte nicht gezeichnet werden. Kürze den Text.',
+    'Não foi possível desenhar este código QR. Encurte o texto.',
+    'Impossible de dessiner ce code QR. Raccourcissez le texte.',
+  ],
   'Could not draw this barcode.': [
     'No se pudo dibujar este código de barras.',
     'Impossibile disegnare questo codice a barre.',

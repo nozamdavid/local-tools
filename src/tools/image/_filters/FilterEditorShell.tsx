@@ -12,7 +12,7 @@ import { useI18n } from '../../../lib/i18n';
 import { hasAlphaChannel, createPreviewCanvas } from './common';
 import styles from './FilterEditorShell.module.css';
 import { describeError } from '../../../lib/errors';
-import { showNotice } from '../../../lib/notices';
+import { notifyError, showNotice } from '../../../lib/notices';
 
 type Translator = (sourceEnglish: string, params?: Record<string, string | number>) => string;
 
@@ -163,7 +163,7 @@ export function FilterEditorShell<T>({
         }
       })
       .catch((err) => {
-        if (active) console.error('Preview render failed:', err);
+        if (active) notifyError(err);
       });
     return () => {
       active = false;

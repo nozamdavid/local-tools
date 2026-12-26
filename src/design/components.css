@@ -114,6 +114,17 @@
   width: var(--btn-h);
 }
 
+@media (pointer: coarse) {
+  .btn-sm {
+    --btn-h: 44px;
+  }
+
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .btn-block {
   width: 100%;
 }

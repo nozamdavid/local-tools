@@ -160,7 +160,6 @@ export default function RemoveBackgroundTool() {
       setStatus('done');
     } catch (err) {
       if (abortController.signal.aborted) return;
-      console.error('Remove background error:', err);
       setError(describeError(err, 'Failed to remove background from video.'));
       setStatus('error');
     } finally {
