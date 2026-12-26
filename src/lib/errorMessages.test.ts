@@ -78,7 +78,7 @@ function collectMessages(): Found[] {
         resultLiterals(node.arguments[0], add(true));
       } else if (ts.isCallExpression(node)) {
         const name = node.expression.getText();
-        if (name === 'describeError' && node.arguments[1]) resultLiterals(node.arguments[1], add(true));
+        if (/^(?:describeError|notifyError)$/.test(name) && node.arguments[1]) resultLiterals(node.arguments[1], add(true));
         else if (TRANSLATORS.test(name) && node.arguments[0]) resultLiterals(node.arguments[0], add(false));
         else if (/^set\w*Error(?:Message)?$/.test(name) && node.arguments[0]) resultLiterals(node.arguments[0], add(true));
       }

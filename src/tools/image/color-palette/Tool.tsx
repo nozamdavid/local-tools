@@ -11,6 +11,7 @@ import { CopyImageButton } from '../../../components/CopyImageButton';
 import { type PaletteColor, extractPalette, generatePaletteStripBlob } from '../_color/palette';
 import styles from './Tool.module.css';
 import { describeError } from '../../../lib/errors';
+import { showNotice } from '../../../lib/notices';
 
 export default function ColorPaletteTool() {
   const { t } = useI18n();
@@ -83,7 +84,7 @@ export default function ColorPaletteTool() {
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -214,6 +215,7 @@ export default function ColorPaletteTool() {
                         variant={exportMode === 'css' ? 'primary' : 'secondary'}
                         onClick={() => setExportMode('css')}
                         style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}
+                        aria-pressed={exportMode === 'css'}
                       >
                         {t('CSS variables')}
                       </Button>
@@ -221,13 +223,19 @@ export default function ColorPaletteTool() {
                         variant={exportMode === 'json' ? 'primary' : 'secondary'}
                         onClick={() => setExportMode('json')}
                         style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}
+                        aria-pressed={exportMode === 'json'}
                       >
                         JSON
                       </Button>
                     </div>
                   </div>
 
-                  <textarea readOnly className={styles.exportTextarea} value={exportMode === 'css' ? getCssVariables() : getJsonExport()} />
+                  <textarea
+                    readOnly
+                    aria-label={exportMode === 'css' ? 'CSS' : 'JSON'}
+                    className={styles.exportTextarea}
+                    value={exportMode === 'css' ? getCssVariables() : getJsonExport()}
+                  />
 
                   <div className={styles.exportActions}>
                     <Button

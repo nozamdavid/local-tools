@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { Button } from '../../components/Controls';
@@ -19,6 +19,7 @@ export default function VideoHealthTool() {
     meta.description ||
     t('Inspect MP4/MOV, MKV/WebM, and AVI video containers for truncation, missing headers, and corruption without uploading.');
 
+  const requestRef = useRef(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [report, setReport] = useState<VideoHealthReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,17 +27,18 @@ export default function VideoHealthTool() {
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const file = files[0];
+    const request = ++requestRef.current;
     setLoading(true);
     setError(null);
     setReport(null);
 
     try {
       const result = await diagnoseVideoFile(file);
-      setReport(result);
+      if (request === requestRef.current) setReport(result);
     } catch (err: unknown) {
-      setError(describeError(err, 'Failed to inspect video file'));
+      if (request === requestRef.current) setError(describeError(err, 'Failed to inspect video file'));
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   };
 

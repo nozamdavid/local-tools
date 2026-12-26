@@ -22,6 +22,7 @@ import styles from './Tool.module.css';
 import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import { describeError } from '../../lib/errors';
+import { showNotice } from '../../lib/notices';
 
 export default function VideoToTextTool() {
   const { t } = useI18n();
@@ -157,7 +158,7 @@ export default function VideoToTextTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 

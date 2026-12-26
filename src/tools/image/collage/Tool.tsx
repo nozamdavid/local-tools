@@ -477,9 +477,9 @@ export default function CollageTool() {
           {/* Photo Tray */}
           <div className={styles.traySection}>
             <div className={styles.trayHeader}>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 600 }}>
+              <h2 style={{ fontSize: '0.9rem', fontWeight: 600 }}>
                 {t('Photo tray ({count}) — Drag photos onto cells below:', { count: photos.length })}
-              </h3>
+              </h2>
               <input
                 ref={addFilesInputRef}
                 type="file"
@@ -612,7 +612,7 @@ export default function CollageTool() {
 
           {/* Templates Selection (12 templates) */}
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Choose a template (12 options)')}</h3>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Choose a template (12 options)')}</h2>
             <div className={styles.templateGrid}>
               {TEMPLATES.map((tpl) => (
                 <button
@@ -620,6 +620,7 @@ export default function CollageTool() {
                   type="button"
                   className={`${styles.templateBtn} ${selectedTemplateId === tpl.id ? styles.templateBtnActive : ''}`}
                   onClick={() => setSelectedTemplateId(tpl.id)}
+                  aria-pressed={selectedTemplateId === tpl.id}
                 >
                   <div className={styles.templateMiniIcon}>
                     {tpl.cells.map((c, i) => (
@@ -670,6 +671,7 @@ export default function CollageTool() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <input
                   type="color"
+                  aria-label={t('Background colour')}
                   value={bgColor}
                   onChange={(e) => setBgColor(e.target.value)}
                   style={{ width: '38px', height: '38px', borderRadius: '6px', cursor: 'pointer', background: 'transparent' }}

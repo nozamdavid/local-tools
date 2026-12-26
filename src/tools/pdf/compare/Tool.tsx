@@ -15,6 +15,7 @@ import { createSyntheticComparePdfs } from '../_ai/synthetic';
 import styles from './Tool.module.css';
 import { useI18n } from '../../../lib/i18n';
 import { copyText } from '../../../lib/clipboard';
+import { notifyError, showNotice } from '../../../lib/notices';
 
 type CompareTab = 'visual' | 'text' | 'export';
 
@@ -69,9 +70,13 @@ export default function CompareTool() {
 
   const handleLoadSample = async () => {
     handleReset();
-    const { fileA, fileB } = await createSyntheticComparePdfs();
-    await sourceA.open(fileA);
-    await sourceB.open(fileB);
+    try {
+      const { fileA, fileB } = await createSyntheticComparePdfs();
+      await sourceA.open(fileA);
+      await sourceB.open(fileB);
+    } catch (error) {
+      notifyError(error, 'Failed to open the PDF.');
+    }
   };
 
   const bothLoaded = Boolean(sourceA.file && sourceB.file && sourceA.doc && sourceB.doc);
@@ -154,7 +159,7 @@ export default function CompareTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -287,15 +292,21 @@ export default function CompareTool() {
             <button
               className={`${styles.tabBtn} ${activeTab === 'visual' ? styles.tabBtnActive : ''}`}
               onClick={() => setActiveTab('visual')}
+              aria-pressed={activeTab === 'visual'}
             >
               {t('Visual Page Comparison')}
             </button>
-            <button className={`${styles.tabBtn} ${activeTab === 'text' ? styles.tabBtnActive : ''}`} onClick={() => setActiveTab('text')}>
+            <button
+              className={`${styles.tabBtn} ${activeTab === 'text' ? styles.tabBtnActive : ''}`}
+              onClick={() => setActiveTab('text')}
+              aria-pressed={activeTab === 'text'}
+            >
               {t('Text Differences')}
             </button>
             <button
               className={`${styles.tabBtn} ${activeTab === 'export' ? styles.tabBtnActive : ''}`}
               onClick={() => setActiveTab('export')}
+              aria-pressed={activeTab === 'export'}
             >
               {t('Export Comparison (.txt)')}
             </button>

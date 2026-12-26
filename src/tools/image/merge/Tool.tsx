@@ -302,7 +302,7 @@ export default function MergeTool() {
           {/* Image List */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>{t('Images ({count})', { count: items.length })}</h3>
+              <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>{t('Images ({count})', { count: items.length })}</h2>
               <input
                 ref={addFilesInputRef}
                 type="file"
@@ -368,7 +368,7 @@ export default function MergeTool() {
 
           {/* Merge Preview */}
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Live preview')}</h3>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Live preview')}</h2>
             <div className={styles.previewContainer}>
               <canvas ref={canvasRef} className={styles.previewCanvas} role="img" aria-label={t('Preview of the merged image')} />
             </div>
@@ -440,6 +440,7 @@ export default function MergeTool() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <input
                   type="color"
+                  aria-label={t('Background and gap colour')}
                   value={bgColor}
                   disabled={isTransparent && format !== 'jpg'}
                   onChange={(e) => setBgColor(e.target.value)}

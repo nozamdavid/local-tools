@@ -26,6 +26,7 @@ import {
   CSS_NAMED_COLORS,
 } from '../_color/convert';
 import styles from './Tool.module.css';
+import { showNotice } from '../../../lib/notices';
 
 const PRESETS = [
   { name: 'Red', hex: '#ef4444' },
@@ -198,7 +199,7 @@ export default function HexRgbConverterTool() {
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 

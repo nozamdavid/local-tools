@@ -11,7 +11,7 @@ import { canvasToBlob } from '../../lib/image';
 import { useI18n } from '../../lib/i18n';
 import { SegmentClient } from '../_segment/segmentClient';
 import { drawTextLayers, calculateTargetSize } from '../_segment/composite';
-import { getSegmentErrorMessage } from '../_segment/errors';
+import { describeError } from '../../lib/errors';
 import type { TextLayer } from '../_segment/types';
 import styles from './Tool.module.css';
 
@@ -198,7 +198,7 @@ export default function TextBehindImageTool() {
       setSegmentProgress(1);
     } catch (err) {
       if (imageRequest.current !== request) return;
-      setError(getSegmentErrorMessage(err) || 'Failed to segment image.');
+      setError(describeError(err, 'Failed to segment image.'));
       setSegmenting(false);
     } finally {
       client?.terminate();
@@ -450,6 +450,7 @@ export default function TextBehindImageTool() {
                           key={l.id}
                           className={`${styles.layerTab} ${l.id === selectedLayer.id ? styles.layerTabActive : ''}`}
                           onClick={() => setSelectedLayerId(l.id)}
+                          aria-pressed={l.id === selectedLayer.id}
                         >
                           {t('Layer {number}: {text}', { number: index + 1, text: l.text || t('(empty)') })}
                         </button>

@@ -311,6 +311,7 @@ export default function SplitTool() {
                                 size="sm"
                                 icon={<Eye size={13} />}
                                 onClick={() => handleSelectComponent(idx)}
+                                aria-pressed={isSelected}
                               >
                                 {isSelected ? t('Viewing') : t('View')}
                               </Button>

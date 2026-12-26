@@ -667,7 +667,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
             size="sm"
             className={styles.formatButton}
             title={t('Export settings')}
-            aria-label={`${t('Export settings')} (${exportLabel})`}
+            aria-label={`${exportLabel}, ${t('Export settings')}`}
             aria-pressed={activeTab === 'export'}
             aria-controls="photo-inspector"
             onClick={() => selectTool('export')}
@@ -834,7 +834,12 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
                 <Field label={t('Aspect ratio preset')}>
                   <div className={styles.btnGroup}>
                     {['free', '1:1', '4:3', '16:9', '3:2', '9:16'].map((asp) => (
-                      <Button key={asp} variant={cropAspect === asp ? 'primary' : 'secondary'} onClick={() => handleAspectChange(asp)}>
+                      <Button
+                        key={asp}
+                        variant={cropAspect === asp ? 'primary' : 'secondary'}
+                        onClick={() => handleAspectChange(asp)}
+                        aria-pressed={cropAspect === asp}
+                      >
                         {asp === 'free' ? t('Free') : asp.toUpperCase()}
                       </Button>
                     ))}

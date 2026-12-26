@@ -1,0 +1,27 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { CircleAlert, X } from 'lucide-react';
+import { dismissNotice, useNotice } from '../lib/notices';
+import { useI18n } from '../lib/i18n';
+import { Button } from './Controls';
+
+/** The last failed action. It stays until dismissed, replaced or left behind by navigation. */
+export function Notice() {
+  const { t } = useI18n();
+  const message = useNotice();
+  const { pathname } = useLocation();
+
+  useEffect(() => dismissNotice, [pathname]);
+
+  return (
+    <div className="notice-region" role="alert">
+      {message && (
+        <div className="alert alert-danger notice">
+          <CircleAlert aria-hidden="true" />
+          <div>{message}</div>
+          <Button variant="ghost" size="sm" icon={<X />} aria-label={t('Dismiss')} onClick={dismissNotice} />
+        </div>
+      )}
+    </div>
+  );
+}

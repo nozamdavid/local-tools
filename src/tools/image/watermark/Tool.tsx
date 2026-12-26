@@ -1,4 +1,4 @@
-import { useState, useEffect, useEffectEvent } from 'react';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { getToolMeta } from '../../registry';
 import { FileDrop } from '../../../components/FileDrop';
@@ -14,7 +14,7 @@ import { exportDocument } from '../_canvas/render';
 import { BatchResults, BatchResultItem } from '../../../components/BatchResults';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
-import { describeError } from '../../../lib/errors';
+import { notifyError } from '../../../lib/notices';
 
 type WatermarkType = 'text' | 'image';
 type GridPos = 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
@@ -237,14 +237,15 @@ export default function Tool() {
     applyWatermarkSettings();
   }, [wmType, wmText, wmColor, wmOpacity, wmSizePercent, wmRotation, activeGridPos, marginPercent, isTiled, tileSpacing, logoImg]);
 
+  const dropRequest = useRef(0);
   const handleFileDrop = async (dropped: File[]) => {
     if (dropped.length === 0) return;
-    setFiles(dropped);
-    setBatchResults(null);
+    const request = ++dropRequest.current;
 
     // Load first image into interactive editor
     try {
       const firstImg = await decodeImage(dropped[0]);
+      if (request !== dropRequest.current) return;
       const initialLayers = buildLayers(firstImg.width, firstImg.height);
       const newDoc: CanvasDocument = {
         width: firstImg.width,
@@ -254,8 +255,11 @@ export default function Tool() {
       };
       resetHistory(newDoc);
       setSelectedLayerId('wm-layer');
+      setFiles(dropped);
+      setBatchResults(null);
     } catch (err) {
-      alert(describeError(err, 'Failed to decode image.'));
+      if (request !== dropRequest.current) return;
+      notifyError(err, 'Failed to decode image.');
     }
   };
 
@@ -266,7 +270,7 @@ export default function Tool() {
       setLogoImg(img);
       setWmType('image');
     } catch (err) {
-      alert(describeError(err, 'Failed to load logo.'));
+      notifyError(err, 'Failed to load logo.');
     }
   };
 
@@ -302,7 +306,7 @@ export default function Tool() {
 
       setBatchResults(results);
     } catch (err) {
-      alert(describeError(err, 'Batch processing failed.'));
+      notifyError(err, 'Batch processing failed.');
     } finally {
       setIsProcessingBatch(false);
     }
@@ -322,7 +326,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(describeError(err, 'Export failed.'));
+      notifyError(err, 'Export failed.');
     }
   };
 
@@ -389,10 +393,18 @@ export default function Tool() {
           {/* Settings Panel */}
           <div className={styles.settingsPanel}>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <Button variant={wmType === 'text' ? 'primary' : 'secondary'} onClick={() => setWmType('text')}>
+              <Button
+                variant={wmType === 'text' ? 'primary' : 'secondary'}
+                onClick={() => setWmType('text')}
+                aria-pressed={wmType === 'text'}
+              >
                 {t('Text watermark')}
               </Button>
-              <Button variant={wmType === 'image' ? 'primary' : 'secondary'} onClick={() => setWmType('image')}>
+              <Button
+                variant={wmType === 'image' ? 'primary' : 'secondary'}
+                onClick={() => setWmType('image')}
+                aria-pressed={wmType === 'image'}
+              >
                 {t('Logo image')}
               </Button>
             </div>
@@ -406,7 +418,13 @@ export default function Tool() {
 
                   <Field label={t('Text colour')}>
                     <div className={styles.colorRow}>
-                      <input type="color" className={styles.colorInput} value={wmColor} onChange={(e) => setWmColor(e.target.value)} />
+                      <input
+                        type="color"
+                        aria-label={t('Text colour')}
+                        className={styles.colorInput}
+                        value={wmColor}
+                        onChange={(e) => setWmColor(e.target.value)}
+                      />
                       <span>{wmColor}</span>
                     </div>
                   </Field>
@@ -458,6 +476,7 @@ export default function Tool() {
                       className={`${styles.grid9Btn} ${activeGridPos === gp.id && !isTiled ? styles.grid9BtnActive : ''}`}
                       disabled={isTiled}
                       onClick={() => setActiveGridPos(gp.id)}
+                      aria-pressed={activeGridPos === gp.id && !isTiled}
                     >
                       {gp.symbol}
                     </button>

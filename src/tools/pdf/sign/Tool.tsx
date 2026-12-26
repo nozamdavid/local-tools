@@ -446,14 +446,17 @@ export default function SignTool() {
                       <Field label={t('Choose Signature Style')}>
                         <div className={styles.fontPicker}>
                           {TYPED_FONTS.map((font) => (
-                            <div
+                            <button
+                              type="button"
+                              aria-pressed={selectedFont === font.family}
+                              aria-label={t(font.name)}
                               key={font.name}
                               className={`${styles.fontCard} ${selectedFont === font.family ? styles.fontCardActive : ''}`}
                               style={{ fontFamily: font.family }}
                               onClick={() => setSelectedFont(font.family)}
                             >
                               {typedName || t('Signature')}
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </Field>

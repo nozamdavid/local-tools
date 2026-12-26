@@ -12,7 +12,7 @@ import { useI18n } from '../../lib/i18n';
 import { SegmentClient } from '../_segment/segmentClient';
 import { processVideo, waitForVideoEvent } from '../_segment/videoProcessor';
 import { drawTextLayers, drawSubjectOnTop, calculateTargetSize } from '../_segment/composite';
-import { getSegmentErrorMessage } from '../_segment/errors';
+import { describeError } from '../../lib/errors';
 import type { TextLayer, VideoMaxResolution, FrameProcessingProgress } from '../_segment/types';
 import styles from './Tool.module.css';
 
@@ -207,7 +207,7 @@ export default function TextBehindVideoTool() {
       setLoadingProgress(1);
     } catch (err) {
       if (signal.aborted) return;
-      setError(getSegmentErrorMessage(err) || t('Failed to prepare video preview.'));
+      setError(describeError(err, 'Failed to prepare video preview.'));
       setLoadingPreview(false);
     } finally {
       client?.terminate();
@@ -338,7 +338,7 @@ export default function TextBehindVideoTool() {
       setStatus('done');
     } catch (err) {
       if (abortController.signal.aborted) return;
-      setError(getSegmentErrorMessage(err) || t('Failed to render text behind video.'));
+      setError(describeError(err, 'Failed to render text behind video.'));
       setStatus('error');
     } finally {
       segmentClient.terminate();

@@ -272,6 +272,7 @@ export default function RotateTool() {
                         type="button"
                         className={`${styles.presetChip} ${flipH ? styles.presetChipActive : ''}`}
                         onClick={() => setFlipH(!flipH)}
+                        aria-pressed={flipH}
                       >
                         {t('↔ Flip Horizontal')}
                       </button>
@@ -279,6 +280,7 @@ export default function RotateTool() {
                         type="button"
                         className={`${styles.presetChip} ${flipV ? styles.presetChipActive : ''}`}
                         onClick={() => setFlipV(!flipV)}
+                        aria-pressed={flipV}
                       >
                         {t('↕ Flip Vertical')}
                       </button>

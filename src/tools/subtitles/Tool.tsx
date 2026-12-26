@@ -324,7 +324,7 @@ export default function SubtitlesTool() {
       id: `cue-${Date.now()}-${Math.random()}`,
       start,
       end,
-      text: 'New subtitle text',
+      text: t('New subtitle text'),
     };
     setCues((prev) => (prev ? [...prev, newCue] : [newCue]));
   };

@@ -14,7 +14,7 @@ import { CanvasStage } from '../_canvas/CanvasStage';
 import { exportDocument } from '../_canvas/render';
 import { SYSTEM_FONTS } from '../_canvas/fonts';
 import styles from './Tool.module.css';
-import { describeError } from '../../../lib/errors';
+import { notifyError } from '../../../lib/notices';
 
 export default function Tool() {
   const { t } = useI18n();
@@ -54,7 +54,7 @@ export default function Tool() {
       const initialLayer: TextLayer = {
         id: initialTextId,
         type: 'text',
-        text: 'Your Text Here',
+        text: t('Your Text Here'),
         x: Math.max(10, Math.round(img.width / 2 - 120)),
         y: Math.max(10, Math.round(img.height / 2 - 30)),
         width: 240,
@@ -82,7 +82,7 @@ export default function Tool() {
       resetHistory(newDoc);
       setSelectedLayerId(initialTextId);
     } catch (err) {
-      alert(describeError(err, 'Failed to decode image.'));
+      notifyError(err, 'Failed to decode image.');
     }
   };
 
@@ -93,7 +93,7 @@ export default function Tool() {
     const newLayer: TextLayer = {
       id: newId,
       type: 'text',
-      text: 'New Text',
+      text: t('New Text'),
       x: Math.max(10, Math.round(doc.width / 2 - w / 2)),
       y: Math.max(10, Math.round(doc.height / 2 - h / 2)),
       width: w,
@@ -171,7 +171,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(describeError(err, 'Export failed.'));
+      notifyError(err, 'Export failed.');
     }
   };
 
@@ -254,6 +254,7 @@ export default function Tool() {
                   type="button"
                   className={`${styles.layerChip} ${selectedLayerId === l.id ? styles.layerChipActive : ''}`}
                   onClick={() => setSelectedLayerId(l.id)}
+                  aria-pressed={selectedLayerId === l.id}
                 >
                   {l.type === 'text' ? (l as TextLayer).text.slice(0, 15) || t('Text') : t('Layer {number}', { number: index + 1 })}
                 </button>
@@ -349,6 +350,7 @@ export default function Tool() {
                               fontWeight: l.fontWeight === 'bold' ? 'normal' : 'bold',
                             }))
                           }
+                          aria-pressed={selectedLayer.fontWeight === 'bold'}
                         >
                           {t('Bold')}
                         </Button>
@@ -360,6 +362,7 @@ export default function Tool() {
                               fontStyle: l.fontStyle === 'italic' ? 'normal' : 'italic',
                             }))
                           }
+                          aria-pressed={selectedLayer.fontStyle === 'italic'}
                         >
                           {t('Italic')}
                         </Button>
@@ -373,6 +376,7 @@ export default function Tool() {
                             key={a}
                             variant={selectedLayer.textAlign === a ? 'primary' : 'secondary'}
                             onClick={() => updateSelected((l) => ({ ...l, textAlign: a }))}
+                            aria-pressed={selectedLayer.textAlign === a}
                           >
                             {t(a === 'left' ? 'Left' : a === 'center' ? 'Center' : 'Right')}
                           </Button>

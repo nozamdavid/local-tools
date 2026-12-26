@@ -149,6 +149,7 @@ export default function FlipTool() {
                         onClick={() => {
                           setFlipH(!flipH);
                         }}
+                        aria-pressed={flipH && !flipV}
                       >
                         ↔ {t('Flip horizontal')}
                       </button>
@@ -158,6 +159,7 @@ export default function FlipTool() {
                         onClick={() => {
                           setFlipV(!flipV);
                         }}
+                        aria-pressed={!flipH && flipV}
                       >
                         ↕ {t('Flip vertical')}
                       </button>
@@ -168,6 +170,7 @@ export default function FlipTool() {
                           setFlipH(true);
                           setFlipV(true);
                         }}
+                        aria-pressed={flipH && flipV}
                       >
                         🔄 {t('Flip both')}
                       </button>

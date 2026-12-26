@@ -27,7 +27,7 @@ export default function EditTool() {
   const [pageScope, setPageScope] = useState<'current' | 'all'>('current');
 
   // Text state
-  const [textContent, setTextContent] = useState('Sample Text');
+  const [textContent, setTextContent] = useState(() => t('Sample Text'));
   const [textSize, setTextSize] = useState(16);
   const [textColor, setTextColor] = useState('#000000');
   const [hasBgColor, setHasBgColor] = useState(false);
@@ -736,7 +736,7 @@ export default function EditTool() {
                               <span>
                                 <strong>#{idx + 1}</strong> [{t('Page {number}', { number: ann.pageNum })}]{' '}
                                 {ann.type === 'text'
-                                  ? `Text "${ann.text.substring(0, 16)}"`
+                                  ? t('Text "{text}"', { text: ann.text.substring(0, 16) })
                                   : ann.type === 'rect'
                                     ? t('Rectangle')
                                     : ann.type === 'image'

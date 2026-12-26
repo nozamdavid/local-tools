@@ -14,6 +14,7 @@ import { drawWithImageFilters } from '../_filters/canvasFilters';
 import { SegmentClient } from '../../_segment/segmentClient';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { notifyError } from '../../../lib/notices';
 
 type Mode = 'solid' | 'ai';
 type BgReplacement = 'transparent' | 'color' | 'blur';
@@ -86,7 +87,7 @@ export default function RemoveBgTool() {
       canvas.width = img.naturalWidth || img.width;
       canvas.height = img.naturalHeight || img.height;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) throw new Error('Canvas 2D is not available in this browser.');
 
       ctx.drawImage(img, 0, 0);
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -98,7 +99,7 @@ export default function RemoveBgTool() {
       setSourceData(imgData);
       setBgColorHex(detected.hex);
     } catch (err) {
-      if (request === sourceRequest.current) console.error('Failed to load image:', err);
+      if (request === sourceRequest.current) notifyError(err, 'Failed to decode image.');
     }
   };
 
@@ -278,7 +279,7 @@ export default function RemoveBgTool() {
       const blob = await getExportBlob();
       if (request === sourceRequest.current) downloadBlob(blob, exportFilename);
     } catch (err) {
-      console.error('Failed to download image:', err);
+      if (request === sourceRequest.current) notifyError(err, 'Export failed.');
     }
   };
 
@@ -318,6 +319,7 @@ export default function RemoveBgTool() {
                   type="button"
                   className={`${styles.modeTab} ${mode === 'solid' ? styles.modeTabActive : ''}`}
                   onClick={() => setMode('solid')}
+                  aria-pressed={mode === 'solid'}
                 >
                   {t('Solid colour')}
                 </button>
@@ -325,6 +327,7 @@ export default function RemoveBgTool() {
                   type="button"
                   className={`${styles.modeTab} ${mode === 'ai' ? styles.modeTabActive : ''}`}
                   onClick={() => setMode('ai')}
+                  aria-pressed={mode === 'ai'}
                 >
                   {t('AI subject detection')}
                 </button>
@@ -337,6 +340,7 @@ export default function RemoveBgTool() {
                     <div className={styles.colorPickerRow}>
                       <input
                         type="color"
+                        aria-label={t('Background colour')}
                         className={styles.colorInput}
                         value={bgColorHex}
                         onChange={(e) => setBgColorHex(e.target.value)}
@@ -427,6 +431,7 @@ export default function RemoveBgTool() {
                   <div className={styles.colorPickerRow}>
                     <input
                       type="color"
+                      aria-label={t('Fill colour')}
                       className={styles.colorInput}
                       value={customBgColor}
                       onChange={(e) => setCustomBgColor(e.target.value)}
@@ -453,6 +458,7 @@ export default function RemoveBgTool() {
                     type="button"
                     className={`${styles.viewBtn} ${viewMode === 'result' ? styles.viewBtnActive : ''}`}
                     onClick={() => setViewMode('result')}
+                    aria-pressed={viewMode === 'result'}
                   >
                     {t('Result')}
                   </button>
@@ -460,6 +466,7 @@ export default function RemoveBgTool() {
                     type="button"
                     className={`${styles.viewBtn} ${viewMode === 'compare' ? styles.viewBtnActive : ''}`}
                     onClick={() => setViewMode('compare')}
+                    aria-pressed={viewMode === 'compare'}
                   >
                     {t('Compare split')}
                   </button>
@@ -467,6 +474,7 @@ export default function RemoveBgTool() {
                     type="button"
                     className={`${styles.viewBtn} ${viewMode === 'original' ? styles.viewBtnActive : ''}`}
                     onClick={() => setViewMode('original')}
+                    aria-pressed={viewMode === 'original'}
                   >
                     {t('Original')}
                   </button>

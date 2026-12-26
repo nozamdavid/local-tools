@@ -7,7 +7,7 @@ import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
 import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
-import { downloadBlob } from '../../../lib/download';
+import { DownloadResult } from '../_layout/DownloadResult';
 import { baseName } from '../_pages/pdfPages';
 import { QpdfError, runQpdf } from '../_qpdf/qpdf';
 import styles from './Tool.module.css';
@@ -85,7 +85,7 @@ export default function ProtectPdfTool() {
               {t('Encryption:')} <strong>AES-256</strong>
             </span>
           </div>
-          <PdfPreviewLocked blob={job.result} filename={`${baseName(file.name)}-protected.pdf`} onReset={reset} />
+          <DownloadResult blob={job.result} filename={`${baseName(file.name)}-protected.pdf`} onReset={reset} />
         </div>
       ) : (
         <form
@@ -177,34 +177,5 @@ export default function ProtectPdfTool() {
         </form>
       )}
     </ToolPage>
-  );
-}
-
-/** The encrypted file cannot be previewed without its password, so only offer the download. */
-function PdfPreviewLocked({ blob, filename, onReset }: { blob: Blob; filename: string; onReset: () => void }) {
-  const { t } = useI18n();
-  return (
-    <div className="result-panel">
-      <div className="stats-row">
-        <div className="stat-item">
-          <span className="stat-label">{t('Output file')}</span>
-          <span className="stat-value" style={{ fontSize: '0.95rem' }}>
-            {filename}
-          </span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-label">{t('Output size')}</span>
-          <span className="stat-value">{formatBytes(blob.size)}</span>
-        </div>
-      </div>
-      <div className="action-buttons">
-        <Button variant="secondary" onClick={onReset}>
-          {t('Start over')}
-        </Button>
-        <Button variant="primary" onClick={() => downloadBlob(blob, filename)}>
-          {t('Download')}
-        </Button>
-      </div>
-    </div>
   );
 }

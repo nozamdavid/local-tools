@@ -12,6 +12,7 @@ import { useI18n } from '../../../lib/i18n';
 import { copyText } from '../../../lib/clipboard';
 import styles from './Tool.module.css';
 import { describeError } from '../../../lib/errors';
+import { showNotice } from '../../../lib/notices';
 
 interface GeneratedFile {
   name: string;
@@ -225,7 +226,7 @@ export default function FaviconGeneratorTool() {
       setTimeout(() => setCopiedSnippet(false), 1500);
     } catch {
       setCopiedSnippet(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -320,10 +321,14 @@ export default function FaviconGeneratorTool() {
         ) : (
           <div>
             <div className={styles.modeTabs}>
-              <Button variant={mode === 'upload' ? 'primary' : 'secondary'} onClick={() => setMode('upload')}>
+              <Button
+                variant={mode === 'upload' ? 'primary' : 'secondary'}
+                onClick={() => setMode('upload')}
+                aria-pressed={mode === 'upload'}
+              >
                 {t('Upload image')}
               </Button>
-              <Button variant={mode === 'text' ? 'primary' : 'secondary'} onClick={() => setMode('text')}>
+              <Button variant={mode === 'text' ? 'primary' : 'secondary'} onClick={() => setMode('text')} aria-pressed={mode === 'text'}>
                 {t('Text / emoji icon')}
               </Button>
             </div>

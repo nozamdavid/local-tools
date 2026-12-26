@@ -324,6 +324,7 @@ export default function WatermarkTool() {
                         type="button"
                         className={`${styles.tabBtn} ${type === 'text' ? styles.tabBtnActive : ''}`}
                         onClick={() => setType('text')}
+                        aria-pressed={type === 'text'}
                       >
                         {t('Text watermark')}
                       </button>
@@ -331,6 +332,7 @@ export default function WatermarkTool() {
                         type="button"
                         className={`${styles.tabBtn} ${type === 'image' ? styles.tabBtnActive : ''}`}
                         onClick={() => setType('image')}
+                        aria-pressed={type === 'image'}
                       >
                         {t('Image watermark')}
                       </button>

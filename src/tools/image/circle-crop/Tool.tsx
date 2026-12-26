@@ -354,6 +354,7 @@ export default function CircleCropTool() {
                         type="button"
                         className={`${basicStyles.presetChip} ${shape === 'circle' ? basicStyles.presetChipActive : ''}`}
                         onClick={() => setShape('circle')}
+                        aria-pressed={shape === 'circle'}
                       >
                         ⭕ {t('Circle')}
                       </button>
@@ -361,6 +362,7 @@ export default function CircleCropTool() {
                         type="button"
                         className={`${basicStyles.presetChip} ${shape === 'ellipse' ? basicStyles.presetChipActive : ''}`}
                         onClick={() => setShape('ellipse')}
+                        aria-pressed={shape === 'ellipse'}
                       >
                         ⬭ {t('Ellipse')}
                       </button>

@@ -12,6 +12,8 @@ import { computeFileDigests, type FileDigests } from '../_file-utility/hash';
 import { detectFormat, translateDetectedFormatLabel, type DetectedFormat } from '../file-converter/detect';
 import exifr from 'exifr';
 import styles from './Tool.module.css';
+import { showNotice } from '../../lib/notices';
+import { describeError } from '../../lib/errors';
 
 interface FileInspection {
   file: File;
@@ -38,6 +40,7 @@ export default function FileInspectorTool() {
     t('Inspect file signatures, hex byte offsets, metadata, EXIF, and verify MD5/SHA checksums completely in your browser.');
 
   const [inspection, setInspection] = useState<FileInspection | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [hashing, setHashing] = useState<boolean>(false);
   const [hashProgress, setHashProgress] = useState<number>(0);
   const [expectedChecksum, setExpectedChecksum] = useState<string>('');
@@ -97,8 +100,16 @@ export default function FileInspectorTool() {
     abortControllerRef.current = abortCtrl;
     setHashing(false);
     setHashProgress(0);
+    setInspection(null);
+    setError(null);
 
-    const bytes256 = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+    let bytes256: Uint8Array;
+    try {
+      bytes256 = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+    } catch (err) {
+      if (!abortCtrl.signal.aborted) setError(describeError(err, 'Could not read this file.'));
+      return;
+    }
     if (abortCtrl.signal.aborted) return;
     const hexDump = generateHexDump(bytes256);
 
@@ -191,9 +202,7 @@ export default function FileInspectorTool() {
       );
       if (!abortCtrl.signal.aborted) setInspection((prev) => (prev ? { ...prev, digests } : null));
     } catch (err: unknown) {
-      if ((err as Error).name !== 'AbortError') {
-        console.error('Hashing failed:', err);
-      }
+      if (!abortCtrl.signal.aborted) setError(describeError(err, 'Could not calculate the checksums.'));
     } finally {
       if (abortControllerRef.current === abortCtrl) {
         setHashing(false);
@@ -217,7 +226,7 @@ export default function FileInspectorTool() {
       setTimeout(() => setCopiedKey(null), 2000);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -391,6 +400,12 @@ export default function FileInspectorTool() {
           hint={t('Calculates MD5/SHA checksums, examines byte signatures, and extracts metadata locally. No uploads.')}
           onFiles={handleFiles}
         />
+
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
+          </div>
+        )}
 
         {hashing && (
           <div>

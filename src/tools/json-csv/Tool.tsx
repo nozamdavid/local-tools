@@ -12,6 +12,7 @@ import { copyText } from '../../lib/clipboard';
 import { parseCsv, csvToRecords, jsonToCsv, detectDelimiter } from '../_tabular/csv';
 import styles from './Tool.module.css';
 import { describeError } from '../../lib/errors';
+import { showNotice } from '../../lib/notices';
 
 interface BatchResult {
   id: string;
@@ -295,7 +296,7 @@ export default function JsonCsvTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -319,6 +320,7 @@ export default function JsonCsvTool() {
               setIsBatch(false);
               if (delimiter === '\t') setDelimiter(',');
             }}
+            aria-pressed={direction === 'json-to-csv'}
           >
             {t('JSON → CSV')}
           </button>
@@ -329,6 +331,7 @@ export default function JsonCsvTool() {
               setDirection('csv-to-json');
               setIsBatch(false);
             }}
+            aria-pressed={direction === 'csv-to-json'}
           >
             {t('CSV → JSON')}
           </button>
@@ -340,6 +343,7 @@ export default function JsonCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'paste' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('paste')}
+              aria-pressed={inputTab === 'paste'}
             >
               {t('Paste text')}
             </button>
@@ -347,6 +351,7 @@ export default function JsonCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'upload' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('upload')}
+              aria-pressed={inputTab === 'upload'}
             >
               {t('Upload file(s)')}
             </button>

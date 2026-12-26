@@ -336,10 +336,18 @@ export default function FileConverterTool() {
                               style={{ width: '40px', height: '36px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                             />
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
-                              <Button variant={bgColor === '#ffffff' ? 'primary' : 'secondary'} onClick={() => setBgColor('#ffffff')}>
+                              <Button
+                                variant={bgColor === '#ffffff' ? 'primary' : 'secondary'}
+                                onClick={() => setBgColor('#ffffff')}
+                                aria-pressed={bgColor === '#ffffff'}
+                              >
                                 {t('White')}
                               </Button>
-                              <Button variant={bgColor === '#000000' ? 'primary' : 'secondary'} onClick={() => setBgColor('#000000')}>
+                              <Button
+                                variant={bgColor === '#000000' ? 'primary' : 'secondary'}
+                                onClick={() => setBgColor('#000000')}
+                                aria-pressed={bgColor === '#000000'}
+                              >
                                 {t('Black')}
                               </Button>
                             </div>

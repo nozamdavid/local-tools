@@ -206,8 +206,8 @@ export default function SpeedTool() {
                     label={t('Speed')}
                     hint={
                       newDuration !== null
-                        ? `Resulting duration: ${formatDuration(newDuration)}`
-                        : 'Below 1x slows the video down, above 1x speeds it up.'
+                        ? t('Resulting duration: {duration}', { duration: formatDuration(newDuration) })
+                        : t('Below 1x slows the video down, above 1x speeds it up.')
                     }
                   >
                     <div className={styles.presets}>
@@ -217,6 +217,7 @@ export default function SpeedTool() {
                           variant={p === speed ? 'primary' : 'secondary'}
                           className={styles.preset}
                           onClick={() => setSpeed(p)}
+                          aria-pressed={p === speed}
                         >
                           {p}x
                         </Button>

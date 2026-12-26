@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import exifr from 'exifr';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
@@ -10,6 +10,7 @@ import { downloadBlob } from '../../../lib/download';
 import { formatBytes } from '../../../lib/format';
 import styles from './Tool.module.css';
 import { describeError } from '../../../lib/errors';
+import { showNotice } from '../../../lib/notices';
 
 interface TagRow {
   key: string;
@@ -168,9 +169,11 @@ export default function ExifViewerTool() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
+  const requestRef = useRef(0);
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
+    const request = ++requestRef.current;
     setFile(selected);
     setError(null);
     setLoading(true);
@@ -190,10 +193,10 @@ export default function ExifViewerTool() {
         gps: true,
         mergeOutput: true,
       });
+      if (request !== requestRef.current) return;
 
       if (!parsed || Object.keys(parsed).length === 0) {
         setError(t('No EXIF or metadata tags were found in this file.'));
-        setLoading(false);
         return;
       }
 
@@ -207,9 +210,11 @@ export default function ExifViewerTool() {
       // Try thumbnail extraction
       try {
         const thumbUrl = await exifr.thumbnailUrl(selected);
-        if (thumbUrl) {
-          setThumbnailUrl(thumbUrl);
+        if (request !== requestRef.current) {
+          if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+          return;
         }
+        if (thumbUrl) setThumbnailUrl(thumbUrl);
       } catch {
         // Thumbnail extraction failed or absent
       }
@@ -250,9 +255,9 @@ export default function ExifViewerTool() {
 
       setGrouped(groups);
     } catch (err) {
-      setError(describeError(err, 'Failed to parse EXIF metadata'));
+      if (request === requestRef.current) setError(describeError(err, 'Failed to parse EXIF metadata'));
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   };
 
@@ -276,7 +281,7 @@ export default function ExifViewerTool() {
       setTimeout(() => setCopied(false), 1500);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 

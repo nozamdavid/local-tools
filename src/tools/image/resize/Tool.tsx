@@ -252,6 +252,7 @@ export default function ResizeTool() {
                             type="button"
                             className={`${styles.presetChip} ${percent === p ? styles.presetChipActive : ''}`}
                             onClick={() => setPercent(p)}
+                            aria-pressed={percent === p}
                           >
                             {p}%
                           </button>
@@ -280,6 +281,7 @@ export default function ResizeTool() {
                           onClick={() => setLockAspect(!lockAspect)}
                           title={lockAspect ? t('Aspect ratio locked') : t('Aspect ratio unlocked')}
                           aria-label={lockAspect ? t('Unlock aspect ratio') : t('Lock aspect ratio')}
+                          aria-pressed={lockAspect}
                         >
                           {lockAspect ? '🔒' : '🔓'}
                         </button>

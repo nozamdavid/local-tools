@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { Button, Field } from '../../components/Controls';
@@ -11,6 +11,7 @@ import { copyText } from '../../lib/clipboard';
 import { gpxToGeoData, kmlToGeoData, geoDataToGpx, geoDataToKml, getGeoSummary } from './gpxKml';
 import styles from './Tool.module.css';
 import { describeError } from '../../lib/errors';
+import { showNotice, notifyError } from '../../lib/notices';
 
 export default function GpxKmlTool() {
   const { t, locale } = useI18n();
@@ -33,13 +34,23 @@ export default function GpxKmlTool() {
   const [inputTab, setInputTab] = useState<'paste' | 'upload'>('upload');
   const [inputText, setInputText] = useState<string>('');
   const [sourceName, setSourceName] = useState<string>('converted');
+  const requestRef = useRef(0);
   const [copied, setCopied] = useState<boolean>(false);
 
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const file = files[0];
     const c = classifyFile(file);
-    const text = await file.text();
+    const request = ++requestRef.current;
+    setInputText('');
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (error) {
+      if (request === requestRef.current) notifyError(error, 'Could not read this file.');
+      return;
+    }
+    if (request !== requestRef.current) return;
     setSourceName(file.name.replace(/(?<=.)\.[^/.]+$/, ''));
 
     if (c.isKml) {
@@ -116,11 +127,12 @@ export default function GpxKmlTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
   const handleReset = () => {
+    requestRef.current++;
     setInputText('');
     setSourceName('converted');
   };
@@ -133,6 +145,7 @@ export default function GpxKmlTool() {
             type="button"
             className={`${styles.directionBtn} ${direction === 'gpx-to-kml' ? styles.directionBtnActive : ''}`}
             onClick={() => setDirection('gpx-to-kml')}
+            aria-pressed={direction === 'gpx-to-kml'}
           >
             GPX → KML
           </button>
@@ -140,6 +153,7 @@ export default function GpxKmlTool() {
             type="button"
             className={`${styles.directionBtn} ${direction === 'kml-to-gpx' ? styles.directionBtnActive : ''}`}
             onClick={() => setDirection('kml-to-gpx')}
+            aria-pressed={direction === 'kml-to-gpx'}
           >
             KML → GPX
           </button>
@@ -151,6 +165,7 @@ export default function GpxKmlTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'upload' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('upload')}
+              aria-pressed={inputTab === 'upload'}
             >
               {t('Upload file')}
             </button>
@@ -158,6 +173,7 @@ export default function GpxKmlTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'paste' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('paste')}
+              aria-pressed={inputTab === 'paste'}
             >
               {t('Paste XML')}
             </button>

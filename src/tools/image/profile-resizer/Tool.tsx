@@ -293,6 +293,7 @@ export default function ProfileResizerTool() {
                       type="button"
                       variant={previewShape === 'circle' ? 'primary' : 'secondary'}
                       onClick={() => setPreviewShape('circle')}
+                      aria-pressed={previewShape === 'circle'}
                     >
                       {t('Circular preview')}
                     </Button>
@@ -300,6 +301,7 @@ export default function ProfileResizerTool() {
                       type="button"
                       variant={previewShape === 'square' ? 'primary' : 'secondary'}
                       onClick={() => setPreviewShape('square')}
+                      aria-pressed={previewShape === 'square'}
                     >
                       {t('Square preview')}
                     </Button>
@@ -309,9 +311,9 @@ export default function ProfileResizerTool() {
 
               {/* Preview Grid */}
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '1rem', marginBottom: '0.5rem' }}>
+                <h2 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '1rem', marginBottom: '0.5rem' }}>
                   {t('Live preview across 10 platforms:')}
-                </h3>
+                </h2>
                 <div className={styles.previewGrid}>
                   {PRESETS.map((preset) => (
                     <div key={preset.id} className={styles.previewCard}>

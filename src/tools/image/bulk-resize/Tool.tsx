@@ -280,6 +280,7 @@ export default function BulkResizeTool() {
                         type="button"
                         className={`${styles.presetChip} ${percent === p ? styles.presetChipActive : ''}`}
                         onClick={() => setPercent(p)}
+                        aria-pressed={percent === p}
                       >
                         {p}%
                       </button>
@@ -303,6 +304,7 @@ export default function BulkResizeTool() {
                         type="button"
                         className={`${styles.presetChip} ${maxDimension === d ? styles.presetChipActive : ''}`}
                         onClick={() => setMaxDimension(d)}
+                        aria-pressed={maxDimension === d}
                       >
                         {d} px
                       </button>

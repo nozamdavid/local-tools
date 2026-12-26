@@ -57,7 +57,12 @@ export default function InvertTool() {
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-              <Button variant={allChecked ? 'primary' : 'secondary'} type="button" onClick={() => toggleAll(!allChecked)}>
+              <Button
+                variant={allChecked ? 'primary' : 'secondary'}
+                type="button"
+                onClick={() => toggleAll(!allChecked)}
+                aria-pressed={allChecked}
+              >
                 {allChecked ? t('Full negative (active)') : t('Select all channels')}
               </Button>
             </div>

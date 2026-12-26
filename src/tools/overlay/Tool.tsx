@@ -108,7 +108,7 @@ export default function OverlayTool() {
   const [overlayType, setOverlayType] = useState<OverlayType>('text');
 
   // Text Overlay state
-  const [text, setText] = useState<string>('Sample text');
+  const [text, setText] = useState<string>(() => t('Sample text'));
   const [fontFamily, setFontFamily] = useState<string>(FONT_OPTIONS[0].value);
   const [fontSize, setFontSize] = useState<number>(36);
   const [textColor, setTextColor] = useState<string>('#ffffff');
@@ -846,6 +846,7 @@ export default function OverlayTool() {
                                 title={t(qp.label)}
                                 className={`${styles.posBtn} ${activeQuickPos === qp.id ? styles.posBtnActive : ''}`}
                                 onClick={() => handleQuickPosClick(qp.id)}
+                                aria-pressed={activeQuickPos === qp.id}
                               >
                                 {qp.icon}
                               </button>

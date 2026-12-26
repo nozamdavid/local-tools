@@ -305,6 +305,7 @@ export default function CompressImageTool() {
                             type="button"
                             className={`${styles.presetChip} ${isActive ? styles.presetChipActive : ''}`}
                             onClick={() => applyPreset(p)}
+                            aria-pressed={isActive}
                           >
                             {p.label}
                           </button>
