@@ -147,6 +147,7 @@ export default function PaddingTool() {
                   type="button"
                   data-testid="preset-1-1"
                   onClick={() => setPreset('1:1')}
+                  aria-pressed={options.preset === '1:1'}
                 >
                   {t('1:1 Square')}
                 </Button>
@@ -155,6 +156,7 @@ export default function PaddingTool() {
                   type="button"
                   data-testid="preset-4-5"
                   onClick={() => setPreset('4:5')}
+                  aria-pressed={options.preset === '4:5'}
                 >
                   {t('4:5 Portrait')}
                 </Button>
@@ -163,6 +165,7 @@ export default function PaddingTool() {
                   type="button"
                   data-testid="preset-16-9"
                   onClick={() => setPreset('16:9')}
+                  aria-pressed={options.preset === '16:9'}
                 >
                   {t('16:9 Widescreen')}
                 </Button>
@@ -171,6 +174,7 @@ export default function PaddingTool() {
                   type="button"
                   data-testid="preset-9-16"
                   onClick={() => setPreset('9:16')}
+                  aria-pressed={options.preset === '9:16'}
                 >
                   {t('9:16 Story')}
                 </Button>
@@ -195,6 +199,7 @@ export default function PaddingTool() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{ fontSize: '0.9rem' }}>{t('Unit')}:</span>
                     <Select
+                      aria-label={t('Unit')}
                       value={options.unit}
                       onChange={(e) => updateCustom({ unit: e.target.value as PaddingUnit })}
                       options={[

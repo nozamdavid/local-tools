@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -23,6 +23,12 @@ const TYPED_FONTS = [
   { name: 'Casual', family: 'cursive' },
 ];
 
+// Ink is part of the exported signature, so it does not follow the theme.
+const INKS = [
+  { color: '#000000', pen: 'Black pen', ink: 'Black ink' },
+  { color: '#002b80', pen: 'Blue pen', ink: 'Blue ink' },
+];
+
 export default function SignTool() {
   const { t } = useI18n();
   const meta = getToolMeta('pdf-sign');
@@ -34,13 +40,13 @@ export default function SignTool() {
   // Draw state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [penColor, setPenColor] = useState('#000000');
+  const [penColor, setPenColor] = useState(INKS[0].color);
   const [penWidth, setPenWidth] = useState(3);
 
   // Type state
   const [typedName, setTypedName] = useState('John Doe');
   const [selectedFont, setSelectedFont] = useState(TYPED_FONTS[0].family);
-  const [typeColor, setTypeColor] = useState('#000000');
+  const [typeColor, setTypeColor] = useState(INKS[0].color);
 
   // Upload state
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -268,7 +274,8 @@ export default function SignTool() {
   const handleApply = () => {
     if (!signatureUrl || targetPageList.length === 0) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const pdf = await source.loadForEditing();
 
@@ -394,25 +401,23 @@ export default function SignTool() {
                       />
                       <div className={styles.canvasTools}>
                         <div className={styles.colorPicker}>
-                          <button
-                            type="button"
-                            className={`${styles.colorDot} ${penColor === '#000000' ? styles.colorDotActive : ''}`}
-                            style={{ backgroundColor: '#000000' }}
-                            onClick={() => setPenColor('#000000')}
-                            aria-label={t('Black pen')}
-                          />
-                          <button
-                            type="button"
-                            className={`${styles.colorDot} ${penColor === '#002b80' ? styles.colorDotActive : ''}`}
-                            style={{ backgroundColor: '#002b80' }}
-                            onClick={() => setPenColor('#002b80')}
-                            aria-label={t('Blue pen')}
-                          />
+                          {INKS.map((ink) => (
+                            <button
+                              key={ink.color}
+                              type="button"
+                              className={`${styles.colorDot} ${penColor === ink.color ? styles.colorDotActive : ''}`}
+                              style={{ backgroundColor: ink.color }}
+                              onClick={() => setPenColor(ink.color)}
+                              aria-label={t(ink.pen)}
+                              aria-pressed={penColor === ink.color}
+                            />
+                          ))}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           <span style={{ fontSize: '0.85rem' }}>{t('Width:')}</span>
                           <input
                             type="range"
+                            aria-label={t('Pen width')}
                             min={1}
                             max={6}
                             value={penWidth}
@@ -442,34 +447,34 @@ export default function SignTool() {
                       <Field label={t('Choose Signature Style')}>
                         <div className={styles.fontPicker}>
                           {TYPED_FONTS.map((font) => (
-                            <div
+                            <button
+                              type="button"
+                              aria-pressed={selectedFont === font.family}
+                              aria-label={t(font.name)}
                               key={font.name}
                               className={`${styles.fontCard} ${selectedFont === font.family ? styles.fontCardActive : ''}`}
                               style={{ fontFamily: font.family }}
                               onClick={() => setSelectedFont(font.family)}
                             >
                               {typedName || t('Signature')}
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </Field>
 
                       <div className={styles.canvasTools}>
                         <div className={styles.colorPicker}>
-                          <button
-                            type="button"
-                            className={`${styles.colorDot} ${typeColor === '#000000' ? styles.colorDotActive : ''}`}
-                            style={{ backgroundColor: '#000000' }}
-                            onClick={() => setTypeColor('#000000')}
-                            aria-label={t('Black ink')}
-                          />
-                          <button
-                            type="button"
-                            className={`${styles.colorDot} ${typeColor === '#002b80' ? styles.colorDotActive : ''}`}
-                            style={{ backgroundColor: '#002b80' }}
-                            onClick={() => setTypeColor('#002b80')}
-                            aria-label={t('Blue ink')}
-                          />
+                          {INKS.map((ink) => (
+                            <button
+                              key={ink.color}
+                              type="button"
+                              className={`${styles.colorDot} ${typeColor === ink.color ? styles.colorDotActive : ''}`}
+                              style={{ backgroundColor: ink.color }}
+                              onClick={() => setTypeColor(ink.color)}
+                              aria-label={t(ink.ink)}
+                              aria-pressed={typeColor === ink.color}
+                            />
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -654,7 +659,7 @@ export default function SignTool() {
                   </div>
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Applying signature to PDF…')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying signature to PDF…')} />
                   ) : (
                     <div className="action-buttons" style={{ marginTop: '1.75rem' }}>
                       <Button variant="secondary" onClick={handleReset}>

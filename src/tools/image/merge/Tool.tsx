@@ -8,6 +8,7 @@ import { useI18n } from '../../../lib/i18n';
 import { IMAGE_ACCEPT, decodeImage, canvasToBlob, type EncodableMime } from '../../../lib/image';
 import { withSuffix } from '../../../lib/format';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface ImageItem {
   id: string;
@@ -68,7 +69,7 @@ export default function MergeTool() {
       }
       setItems((prev) => [...prev, ...newItems]);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Error decoding image');
+      setLoadError(describeError(err, 'Error decoding image'));
     }
   };
 
@@ -263,7 +264,7 @@ export default function MergeTool() {
       const filename = withSuffix(baseName, '-merged', format);
       setResult({ blob, filename });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Merge failed');
+      setLoadError(describeError(err, 'Merge failed'));
     } finally {
       setExporting(false);
     }
@@ -301,7 +302,7 @@ export default function MergeTool() {
           {/* Image List */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>{t('Images ({count})', { count: items.length })}</h3>
+              <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>{t('Images ({count})', { count: items.length })}</h2>
               <input
                 ref={addFilesInputRef}
                 type="file"
@@ -367,7 +368,7 @@ export default function MergeTool() {
 
           {/* Merge Preview */}
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Live preview')}</h3>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Live preview')}</h2>
             <div className={styles.previewContainer}>
               <canvas ref={canvasRef} className={styles.previewCanvas} role="img" aria-label={t('Preview of the merged image')} />
             </div>
@@ -439,6 +440,7 @@ export default function MergeTool() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <input
                   type="color"
+                  aria-label={t('Background and gap colour')}
                   value={bgColor}
                   disabled={isTransparent && format !== 'jpg'}
                   onChange={(e) => setBgColor(e.target.value)}

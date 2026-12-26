@@ -1,5 +1,5 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { toBlobURL } from '@ffmpeg/util';
+import { translate } from './i18n';
 import { withMediaJobLock } from './mediaQueue';
 
 export const FFMPEG_CORE_VERSION = '0.12.10';
@@ -49,6 +49,46 @@ export function mimeFromName(name: string): string {
   }
 }
 
+const DOWNLOAD_STALL_MS = 30_000;
+
+/** Downloads an engine file. A transfer that stops making progress fails instead of holding the media queue. */
+async function downloadEngineFile(url: string, type: string): Promise<string> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expectProgress = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), DOWNLOAD_STALL_MS);
+  };
+  try {
+    expectProgress();
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+    const chunks: BlobPart[] = [];
+    const reader = response.body.getReader();
+    for (;;) {
+      expectProgress();
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+    }
+    return URL.createObjectURL(new Blob(chunks, { type }));
+  } catch (cause) {
+    throw new Error(translate('The media engine could not be downloaded. Check your connection and try again.'), { cause });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Stops waiting when the signal aborts. The shared work itself continues for the next caller. */
+function waitUnlessAborted<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
+
 let ffmpegInstance: FFmpeg | null = null;
 let loadPromise: Promise<FFmpeg> | null = null;
 
@@ -69,7 +109,10 @@ export async function getFFmpeg(): Promise<FFmpeg> {
   if (!loadPromise) {
     loadPromise = (async () => {
       const ffmpeg = new FFmpeg();
-      const [core, wasm] = await Promise.allSettled([toBlobURL(coreURL, 'text/javascript'), toBlobURL(wasmURL, 'application/wasm')]);
+      const [core, wasm] = await Promise.allSettled([
+        downloadEngineFile(coreURL, 'text/javascript'),
+        downloadEngineFile(wasmURL, 'application/wasm'),
+      ]);
       try {
         if (core.status === 'rejected') throw core.reason;
         if (wasm.status === 'rejected') throw wasm.reason;
@@ -110,7 +153,7 @@ export function runFFmpeg(opts: RunFFmpegOptions): Promise<Blob> {
 /** Use only inside a `withMediaJobLock` callback, such as an adapter fallback. */
 export async function runFFmpegWithinMediaJob(opts: RunFFmpegOptions): Promise<Blob> {
   opts.signal?.throwIfAborted();
-  const ffmpeg = await getFFmpeg();
+  const ffmpeg = await waitUnlessAborted(getFFmpeg(), opts.signal);
   const logLines: string[] = [];
   // Aborting a worker message alone does not stop the synchronous WASM job.
   // Only the operation holding the media lock may terminate this instance.

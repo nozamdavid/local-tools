@@ -66,7 +66,7 @@ export function ConvertPanel({
           {preview}
 
           {job.status === 'running' ? (
-            <ProgressBar value={job.progress} label={progressLabel} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={progressLabel} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button variant="primary" onClick={onConvert} disabled={actionDisabled}>

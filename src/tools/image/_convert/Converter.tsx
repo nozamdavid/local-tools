@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
@@ -17,6 +17,7 @@ import { createBoundedPngPreview } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
 import { avifClient } from '../../../lib/avif';
 import { jxlClient } from '../../../lib/jxl';
+import { describeError } from '../../../lib/errors';
 
 const ALL_FORMAT_LABELS: Record<OutputFormat, string> = {
   jpg: 'JPG',
@@ -157,6 +158,12 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
     };
   }, [bgColor, customWidth, format, lossless, previewFile, quality, status, svgScale, targetPreviewKey]);
 
+  const cancelConversion = () => {
+    controller.current?.abort();
+    setStatus('idle');
+    setProgress(0);
+  };
+
   const handleFiles = (incoming: File[]) => {
     if (!incoming || incoming.length === 0) return;
     setFiles(incoming);
@@ -173,6 +180,7 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
   };
 
   const handleReset = () => {
+    controller.current?.abort();
     setFiles([]);
     setStatus('idle');
     setProgress(0);
@@ -222,9 +230,14 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
       label: t(ALL_FORMAT_LABELS[fmt]),
     }));
 
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
   const handleConvert = async () => {
     if (files.length === 0 || status === 'processing') return;
 
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setStatus('processing');
     setProgress(0);
     setCurrentIndex(0);
@@ -247,6 +260,7 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
           svgScale,
           customWidth,
         });
+        if (signal.aborted) return;
         const name = replaceExt(file.name, format);
         successful.push({
           name,
@@ -254,7 +268,8 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
           originalSize: file.size,
         });
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Unknown error during conversion';
+        if (signal.aborted) return;
+        const errorMsg = describeError(err, 'Unknown error during conversion');
         failed.push({
           name: file.name,
           error: errorMsg,
@@ -468,6 +483,7 @@ export function Converter({ preset }: { preset: ConverterPreset }) {
                   current: currentIndex + 1,
                   total: files.length,
                 })}
+                onCancel={cancelConversion}
               />
             </div>
           )}

@@ -13,6 +13,7 @@ import { useJob } from '../../lib/useJob';
 import { useObjectUrl } from '../../lib/useObjectUrl';
 import { useI18n } from '../../lib/i18n';
 import { SourcePreview } from '../../components/SourcePreview';
+import { describeError } from '../../lib/errors';
 
 async function detectAudio(file: File, meta?: VideoMeta): Promise<boolean> {
   if (meta?.hasAudio === true) {
@@ -98,7 +99,7 @@ export default function BoostVolumeTool() {
       return;
     }
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, '-louder', 'mp4');
@@ -142,6 +143,7 @@ export default function BoostVolumeTool() {
             args,
             output: outputName,
             onProgress: setProgress,
+            signal,
           });
         }
 
@@ -162,6 +164,7 @@ export default function BoostVolumeTool() {
             allowDiscardedTrackTypes: ['subtitle'],
             audioEncoderFallback: 'aac',
             onProgress: setProgress,
+            signal,
           },
           (onProgress) =>
             runFFmpegWithinMediaJob({
@@ -169,10 +172,11 @@ export default function BoostVolumeTool() {
               args,
               output: outputName,
               onProgress,
+              signal,
             }),
         );
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = describeError(err);
         if (msg.includes('matches no streams') || msg.includes('does not contain any stream')) {
           throw new Error(t('This video does not have an audio track to boost.'), { cause: err });
         }
@@ -238,7 +242,7 @@ export default function BoostVolumeTool() {
               <SourcePreview file={file} note="Source preview only. Gain and loudness normalization are applied during export." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Boosting volume...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Boosting volume...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <div className="field">

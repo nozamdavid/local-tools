@@ -4,13 +4,20 @@ umask 022
 
 action=${1:-}
 release=${2:-}
-if ! [[ "$release" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] ||
-  ! { [[ "$action" == stage && $# == 3 ]] || [[ "$action" == switch && $# == 2 ]]; }; then
-  printf 'Usage: bash publish.sh stage <full-git-sha> <dist> | switch <full-git-sha>\n' >&2
+sha='^([a-f0-9]{40}|[a-f0-9]{64})$'
+if ! { [[ "$action" == stage && $# == 3 && "$release" =~ $sha ]] ||
+  [[ "$action" == switch && $# == 2 && "$release" =~ $sha ]] ||
+  [[ "$action" == prune && $# == 2 && "$release" =~ ^[1-9][0-9]*$ ]]; }; then
+  printf 'Usage: bash publish.sh stage <full-git-sha> <dist> | switch <full-git-sha> | prune <releases-to-keep>\n' >&2
   exit 2
 fi
 
-site=./site
+project=$(realpath -- "${LOCONVERT_PROJECT_DIR:-.}")
+if [[ ! -f "$project/docker-compose.yml" ]]; then
+  printf 'No docker-compose.yml in %s. Run this from the project directory or set LOCONVERT_PROJECT_DIR.\n' "$project" >&2
+  exit 2
+fi
+site=$project/site
 destination="$site/releases/$release"
 mkdir -p -- "$site/releases" "$site/shared/assets"
 # Arcane's project directory may set inherited permissions on new directories.
@@ -29,8 +36,30 @@ if [[ "$action" == switch ]]; then
   exit
 fi
 
+if [[ "$action" == prune ]]; then
+  current=$(readlink -- "$site/current" || true)
+  # Staging sets a release's modification time, so this lists the newest first.
+  mapfile -t releases < <(ls -1t -- "$site/releases")
+  for name in "${releases[@]:$release}"; do
+    if [[ "releases/$name" != "$current" ]]; then
+      rm -rf -- "$site/releases/$name"
+      printf 'Removed release %s\n' "$name"
+    fi
+  done
+  for shared in "$site"/shared/assets/*; do
+    if [[ -f "$shared" ]] && ! compgen -G "$site/releases/*/assets/${shared##*/}" >/dev/null; then
+      rm -f -- "$shared"
+    fi
+  done
+  exit
+fi
+
 artifact=$3
 test -s "$artifact/index.html"
+if [[ "$(cat -- "$artifact/release.txt" 2>/dev/null)" != "$release" ]]; then
+  printf '%s was not built for %s. Run npm run release:check on that commit.\n' "$artifact" "$release" >&2
+  exit 1
+fi
 if [[ -e "$destination" ]]; then
   diff -qr -- "$artifact" "$destination"
   exit
@@ -55,7 +84,9 @@ done
 for file in "${hashed_assets[@]}"; do
   shared="$site/shared/assets/${file##*/}"
   if [[ ! -e "$shared" ]]; then
-    ln -- "$file" "$shared"
+    # A copy, so editing a release by mistake cannot change what older tabs load.
+    cp -- "$file" "$temporary/.shared"
+    mv -T -- "$temporary/.shared" "$shared"
   fi
 done
 

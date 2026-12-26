@@ -257,7 +257,7 @@ export default function CropTool() {
   const handleCrop = () => {
     if (!file || !videoMeta) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, '-cropped', 'mp4');
@@ -302,6 +302,7 @@ export default function CropTool() {
           allowDiscardedTrackTypes: ['subtitle'],
           audioEncoderFallback: 'aac',
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -309,6 +310,7 @@ export default function CropTool() {
             args,
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -390,7 +392,7 @@ export default function CropTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Cropping video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Cropping video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <div className={styles.stageContainer}>

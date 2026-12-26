@@ -145,16 +145,16 @@
 
 .advancedViewer .canvasWrapper {
   height: var(--mesh-viewport-height, clamp(320px, 58svh, 672px));
-  background: radial-gradient(ellipse at 50% 30%, #353a40, #1a1d21 80%);
+  background: var(--mesh-studio);
   isolation: isolate;
 }
 
 .advancedViewer .canvasWrapper[data-environment='daylight'] {
-  background: radial-gradient(ellipse at 50% 25%, #4b5969, #20272f 82%);
+  background: var(--mesh-daylight);
 }
 
 .advancedViewer .canvasWrapper[data-environment='warm'] {
-  background: radial-gradient(ellipse at 50% 28%, #504139, #241e1d 82%);
+  background: var(--mesh-warm);
 }
 
 .advancedToolbar,

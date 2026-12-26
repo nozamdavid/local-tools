@@ -1,5 +1,7 @@
 # Loconvert Bundle and Load Audit (Taproot lc-bundle)
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since. Measured on October 21, 2026. The build no longer contains the FFmpeg core or ONNX Runtime ([ADR-012](architecture-decisions.md#adr-012-load-oversized-engines-from-jsdelivr)).
+
 ## Executive Summary
 This document provides the definitive measurement, runtime performance audit, chunk analysis, and defect inventory for **Loconvert** (Vite 8 + React 19 + strict TypeScript), satisfying Taproot task `lc-bundle`.
 

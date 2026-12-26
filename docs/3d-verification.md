@@ -1,5 +1,7 @@
 # Loconvert 3D Subsystem Verification Report
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since. The 3D Viewer was added later. See [3D tools](3d-tools.md) for the current list.
+
 **Date:** 2026-10-21
 **Author / Committer:** david <davidmarcosg98@gmail.com>
 **Environment:** Linux, Vite 6, React 19, Chromium / ANGLE WebGL 2.0 (SwiftShader)

@@ -3,7 +3,6 @@ import type { Locale } from '../lib/i18n';
 // Translation order is Spanish, Italian, German, Portuguese, French.
 const translations: Record<string, [string, string, string, string, string]> = {
   'Name:': ['Nombre:', 'Nome:', 'Name:', 'Nome:', 'Nom :'],
-  'Size:': ['Tamaño:', 'Dimensione:', 'Größe:', 'Tamanho:', 'Taille :'],
   'Duration:': ['Duración:', 'Durata:', 'Dauer:', 'Duração:', 'Durée :'],
   'Resolution:': ['Resolución:', 'Risoluzione:', 'Auflösung:', 'Resolução:', 'Résolution :'],
   'Choose a video or drag it here': [
@@ -90,7 +89,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Cancelar processamento',
     'Annuler le traitement',
   ],
-  'Output format': ['Formato de salida', 'Formato di output', 'Ausgabeformat', 'Formato de saída', 'Format de sortie'],
   'WebM preserves transparency. MP4 places the cutout on solid color or green screen.': [
     'WebM conserva la transparencia. MP4 coloca el recorte sobre un color sólido o una pantalla verde.',
     'WebM mantiene la trasparenza. MP4 posiziona il soggetto ritagliato su un colore pieno o uno sfondo verde.',
@@ -251,13 +249,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Originalauflösung',
     'Resolução original',
     'Résolution d’origine',
-  ],
-  'Choose different file': [
-    'Elegir otro archivo',
-    'Scegli un altro file',
-    'Andere Datei auswählen',
-    'Escolher outro ficheiro',
-    'Choisir un autre fichier',
   ],
   'Remove background': ['Eliminar fondo', 'Rimuovi sfondo', 'Hintergrund entfernen', 'Remover fundo', 'Supprimer l’arrière-plan'],
   'Failed to remove background from video.': [
@@ -1083,7 +1074,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   ],
   'Header Size': ['Tamaño del encabezado', 'Dimensione intestazione', 'Headergröße', 'Tamanho do cabeçalho', 'Taille de l’en-tête'],
   Height: ['Altura', 'Altezza', 'Höhe', 'Altura', 'Hauteur'],
-  'Height (px)': ['Altura (px)', 'Altezza (px)', 'Höhe (px)', 'Altura (px)', 'Hauteur (px)'],
   Hours: ['Horas', 'Ore', 'Stunden', 'Horas', 'Heures'],
   'Hours (h)': ['Horas (h)', 'Ore (h)', 'Stunden (h)', 'Horas (h)', 'Heures (h)'],
   'How to adapt the video to the target resolution when aspect ratio changes.': [
@@ -1890,7 +1880,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
   ],
   'Whisper Model': ['Modelo de Whisper', 'Modello Whisper', 'Whisper-Modell', 'Modelo Whisper', 'Modèle Whisper'],
   Width: ['Anchura', 'Larghezza', 'Breite', 'Largura', 'Largeur'],
-  'Width (px)': ['Anchura (px)', 'Larghezza (px)', 'Breite (px)', 'Largura (px)', 'Largeur (px)'],
   'X position': ['Posición X', 'Posizione X', 'X-Position', 'Posição X', 'Position X'],
   'Y position': ['Posición Y', 'Posizione Y', 'Y-Position', 'Posição Y', 'Position Y'],
   Yellow: ['Amarillo', 'Giallo', 'Gelb', 'Amarelo', 'Jaune'],
@@ -2273,7 +2262,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
       'Aperçu en direct (image 1) : faites glisser le texte derrière le sujet. Lorsque l’aperçu est sélectionné, utilisez les flèches pour le déplacer ; maintenez Maj pour avancer davantage.',
     ],
   'Remove audio': ['Quitar audio', 'Rimuovi audio', 'Audio entfernen', 'Remover áudio', 'Supprimer l’audio'],
-  Original: ['Original', 'Originale', 'Original', 'Original', 'Original'],
   'Render full video': [
     'Renderizar vídeo completo',
     'Esegui il rendering del video completo',

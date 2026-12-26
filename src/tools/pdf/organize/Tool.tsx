@@ -6,7 +6,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -112,7 +112,8 @@ export default function OrganizeTool() {
     if (!items || items.length === 0) return;
     const plan = items;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const srcDoc = await source.loadForEditing();
       const out = await PDFDocument.create();
       setProgress(0.2);
@@ -313,7 +314,7 @@ export default function OrganizeTool() {
                   {items.length === 0 && <p className={styles.status}>{t('All pages were removed. Undo changes to start again.')}</p>}
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Building PDF…')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Building PDF…')} />
                   ) : (
                     <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                       <Button variant="primary" onClick={handleSave} disabled={items.length === 0}>

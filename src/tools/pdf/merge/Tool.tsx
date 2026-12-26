@@ -5,13 +5,14 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { loadPdfDocument, renderPdfThumbnail } from '../../image/_pdf/pdfRenderer';
 import { copyPagesToPdf, expandRange, openPdf, pdfToBlob, PasswordRequiredError, IncorrectPasswordError } from '../_pages/pdfPages';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface Entry {
   id: number;
@@ -83,7 +84,7 @@ export default function MergePdfTool() {
         patch(entry.id, {
           passwordPrompt: undefined,
           passwordReason: undefined,
-          error: err instanceof Error ? t(err.message) : t('Failed to read the PDF.'),
+          error: describeError(err, 'Failed to read the PDF.'),
         });
       }
     } finally {
@@ -120,6 +121,7 @@ export default function MergePdfTool() {
     job.reset();
   };
 
+  const running = job.status === 'running';
   const ready = entries.filter((e) => e.pageCount !== undefined && !e.error);
   const hasError = entries.some((e) => e.error);
   const loadingCount = entries.filter((e) => e.pageCount === undefined && !e.error).length;
@@ -127,7 +129,8 @@ export default function MergePdfTool() {
   const totalSize = entries.reduce((sum, e) => sum + e.file.size, 0);
 
   const run = () => {
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const { PDFDocument } = await import('pdf-lib');
       const out = await PDFDocument.create();
       for (let i = 0; i < entries.length; i++) {
@@ -193,7 +196,7 @@ export default function MergePdfTool() {
                   e.target.value = '';
                 }}
               />
-              <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+              <Button variant="secondary" disabled={running} onClick={() => inputRef.current?.click()}>
                 {t('Add more PDFs')}
               </Button>
               <Button variant="secondary" onClick={reset}>
@@ -209,13 +212,13 @@ export default function MergePdfTool() {
               <li
                 key={entry.id}
                 className={`${styles.row} ${dragFrom === index ? styles.rowDragging : ''}`}
-                draggable
+                draggable={!running}
                 onDragStart={() => setDragFrom(index)}
                 onDragEnd={() => setDragFrom(null)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
-                  if (dragFrom !== null) move(dragFrom, index);
+                  if (dragFrom !== null && !running) move(dragFrom, index);
                   setDragFrom(null);
                 }}
               >
@@ -259,7 +262,7 @@ export default function MergePdfTool() {
                   <button
                     type="button"
                     className={styles.iconBtn}
-                    disabled={index === 0}
+                    disabled={running || index === 0}
                     onClick={() => move(index, index - 1)}
                     aria-label={t('Move {file} up', { file: entry.file.name })}
                     title={t('Move up')}
@@ -269,7 +272,7 @@ export default function MergePdfTool() {
                   <button
                     type="button"
                     className={styles.iconBtn}
-                    disabled={index === entries.length - 1}
+                    disabled={running || index === entries.length - 1}
                     onClick={() => move(index, index + 1)}
                     aria-label={t('Move {file} down', { file: entry.file.name })}
                     title={t('Move down')}
@@ -279,6 +282,7 @@ export default function MergePdfTool() {
                   <button
                     type="button"
                     className={`${styles.iconBtn} ${styles.removeBtn}`}
+                    disabled={running}
                     onClick={() => remove(entry.id)}
                     aria-label={t('Remove {file}', { file: entry.file.name })}
                     title={t('Remove')}
@@ -291,7 +295,7 @@ export default function MergePdfTool() {
           </ol>
 
           {job.status === 'running' ? (
-            <ProgressBar value={job.progress} label={t('Merging PDFs…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Merging PDFs…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button variant="secondary" onClick={reset}>

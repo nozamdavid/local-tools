@@ -13,6 +13,7 @@ import { CanvasStage, StageMode, DrawConfig, ShapeConfig } from '../_canvas/Canv
 import { exportDocument } from '../_canvas/render';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { notifyError } from '../../../lib/notices';
 
 const COLOR_PRESETS = [
   { name: 'Red', hex: '#ef4444' },
@@ -77,7 +78,7 @@ export default function Tool() {
       setSelectedLayerId(null);
       setStepBadgeNumber(1);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      notifyError(err, 'Failed to decode image.');
     }
   };
 
@@ -185,7 +186,7 @@ export default function Tool() {
     const newLayer: CalloutLayer = {
       id: newId,
       type: 'callout',
-      text: 'Note here',
+      text: t('Note here'),
       x: Math.max(10, Math.round(doc.width / 2 - w / 2)),
       y: Math.max(10, Math.round(doc.height / 2 - h / 2)),
       width: w,
@@ -243,7 +244,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Export failed.'));
+      notifyError(err, 'Export failed.');
     }
   };
 
@@ -324,6 +325,7 @@ export default function Tool() {
               type="button"
               className={`${styles.toolBtn} ${activeTool === 'select' ? styles.toolBtnActive : ''}`}
               onClick={() => setActiveTool('select')}
+              aria-pressed={activeTool === 'select'}
             >
               {t('↖ Select')}
             </button>
@@ -349,6 +351,7 @@ export default function Tool() {
               type="button"
               className={`${styles.toolBtn} ${activeTool === 'highlighter' ? styles.toolBtnActive : ''}`}
               onClick={() => setActiveTool(activeTool === 'highlighter' ? 'select' : 'highlighter')}
+              aria-pressed={activeTool === 'highlighter'}
             >
               {t('🖍 Highlighter')}
             </button>
@@ -404,6 +407,7 @@ export default function Tool() {
                           });
                         }
                       }}
+                      aria-pressed={color === p.hex}
                     />
                   ))}
                 </div>
@@ -442,6 +446,7 @@ export default function Tool() {
                         });
                       }
                     }}
+                    aria-pressed={redactType === 'blur'}
                   >
                     {t('Blur')}
                   </Button>
@@ -458,6 +463,7 @@ export default function Tool() {
                         });
                       }
                     }}
+                    aria-pressed={redactType === 'pixelate'}
                   >
                     {t('Pixelate')}
                   </Button>

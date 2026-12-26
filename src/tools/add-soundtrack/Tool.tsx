@@ -91,7 +91,7 @@ export default function AddSoundtrackTool() {
   const handleAddSoundtrack = () => {
     if (!videoFile || !audioFile) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const vExt = videoFile.name.includes('.') ? videoFile.name.slice(videoFile.name.lastIndexOf('.')) : '.mp4';
       const aExt = audioFile.name.includes('.') ? audioFile.name.slice(audioFile.name.lastIndexOf('.')) : '.mp3';
 
@@ -148,6 +148,7 @@ export default function AddSoundtrackTool() {
           ],
           output: outputName,
           onProgress: setProgress,
+          signal,
         });
 
       try {
@@ -233,7 +234,7 @@ export default function AddSoundtrackTool() {
                   />
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Adding soundtrack...')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Adding soundtrack...')} />
                   ) : (
                     <div style={{ marginTop: '1.5rem' }}>
                       <Field label={t('Music volume')} hint={t('Adjust volume level of the added soundtrack.')}>

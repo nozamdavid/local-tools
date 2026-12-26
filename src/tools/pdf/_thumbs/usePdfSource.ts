@@ -4,6 +4,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { loadPdfjs } from '../../../lib/pdf';
 import { renderPdfThumbnail } from '../../image/_pdf/pdfRenderer';
 import { openPdf } from '../_pages/pdfPages';
+import { describeError } from '../../../lib/errors';
 
 /** Visual page size in points (pdf.js viewport at scale 1: rotation and CropBox applied). */
 export interface PageInfo {
@@ -126,7 +127,7 @@ export function usePdfSource(thumbSize = 200): PdfSource {
       } catch (err) {
         if (!request.signal.aborted) {
           close();
-          setError(err instanceof Error ? err.message : 'Failed to load PDF document.');
+          setError(describeError(err, 'Failed to load PDF document.'));
           setPassword(null);
           setLoading(false);
         }

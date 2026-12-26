@@ -5,11 +5,13 @@ import { Button } from '../../components/Controls';
 import { ProgressBar } from '../../components/ProgressBar';
 import { getToolMeta } from '../registry';
 import { downloadBlob } from '../../lib/download';
+import { describeError } from '../../lib/errors';
 import { formatBytes } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { computeBatchRename, type RenameConfig } from '../_file-utility/rename';
 import JSZip from 'jszip';
 import styles from './Tool.module.css';
+import { showNotice } from '../../lib/notices';
 
 interface FileEntry {
   id: string;
@@ -112,7 +114,7 @@ export default function BatchRenameTool() {
 
       downloadBlob(zipBlob, 'renamed-files.zip');
     } catch (err: unknown) {
-      alert(t('Failed to create ZIP: {message}', { message: (err as Error).message || String(err) }));
+      showNotice(t('Failed to create ZIP: {message}', { message: describeError(err) }));
     } finally {
       setZipping(false);
       setZipProgress(0);
@@ -144,13 +146,14 @@ export default function BatchRenameTool() {
 
             {/* Rename Settings Panel */}
             <div className={styles.configCard}>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>{t('Rename files')}</h3>
+              <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>{t('Rename files')}</h2>
 
               <div className={styles.configGrid}>
                 {/* Naming Mode */}
                 <div className={styles.inputField}>
                   <label className={styles.inputLabel}>{t('Name pattern')}</label>
                   <select
+                    aria-label={t('Name pattern')}
                     className={styles.selectInput}
                     value={config.mode}
                     onChange={(e) => {
@@ -168,6 +171,7 @@ export default function BatchRenameTool() {
                   <div className={styles.inputField}>
                     <label className={styles.inputLabel}>{t('Base name')}</label>
                     <input
+                      aria-label={t('Base name')}
                       type="text"
                       className={styles.textInput}
                       value={config.baseName}
@@ -201,6 +205,7 @@ export default function BatchRenameTool() {
                         <div className={styles.inputField}>
                           <label className={styles.inputLabel}>{t('Start from')}</label>
                           <input
+                            aria-label={t('Start from')}
                             type="number"
                             min="0"
                             className={styles.textInput}
@@ -212,6 +217,7 @@ export default function BatchRenameTool() {
                         <div className={styles.inputField}>
                           <label className={styles.inputLabel}>{t('Number padding')}</label>
                           <select
+                            aria-label={t('Number padding')}
                             className={styles.selectInput}
                             value={config.numberPadding}
                             onChange={(e) => setConfig({ ...config, numberPadding: parseInt(e.target.value, 10) })}
@@ -226,6 +232,7 @@ export default function BatchRenameTool() {
                         <div className={styles.inputField}>
                           <label className={styles.inputLabel}>{t('Number position')}</label>
                           <select
+                            aria-label={t('Number position')}
                             className={styles.selectInput}
                             value={config.numberPosition}
                             onChange={(e) => {
@@ -241,6 +248,7 @@ export default function BatchRenameTool() {
                         <div className={styles.inputField}>
                           <label className={styles.inputLabel}>{t('Separator')}</label>
                           <select
+                            aria-label={t('Separator')}
                             className={styles.selectInput}
                             value={config.separator}
                             onChange={(e) => setConfig({ ...config, separator: e.target.value })}
@@ -259,6 +267,7 @@ export default function BatchRenameTool() {
                     <div className={styles.inputField}>
                       <label className={styles.inputLabel}>{t('Letter case')}</label>
                       <select
+                        aria-label={t('Letter case')}
                         className={styles.selectInput}
                         value={config.caseTransform}
                         onChange={(e) => {
@@ -347,8 +356,8 @@ export default function BatchRenameTool() {
                   {renamedItems.map((item, idx) => (
                     <tr key={item.id} className={item.hasCollision ? styles.collisionRow : ''}>
                       <td>{idx + 1}</td>
-                      <td style={{ color: '#9ca3af', fontFamily: 'monospace' }}>{item.originalName}</td>
-                      <td style={{ fontWeight: 600, color: '#60a5fa', fontFamily: 'monospace' }}>{item.newName}</td>
+                      <td style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>{item.originalName}</td>
+                      <td style={{ fontWeight: 600, color: 'var(--accent-text)', fontFamily: 'monospace' }}>{item.newName}</td>
                       <td>{formatBytes(item.size)}</td>
                       <td>
                         {item.hasCollision ? (

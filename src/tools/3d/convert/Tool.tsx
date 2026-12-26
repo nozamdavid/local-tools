@@ -3,7 +3,7 @@ import { ContinueWith } from '../../../components/ContinueWith';
 import { FileDrop } from '../../../components/FileDrop';
 import { Button, Select, Alert, Field } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
+import { useI18n, translateMessage } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
 import {
@@ -13,7 +13,6 @@ import {
   WorkbenchWarnings,
   ACCEPT_MESH_EXTENSIONS,
   ALL_MESH_FORMATS,
-  translate3DMessage,
   type MeshFormat,
 } from '../_ui';
 import { ArrowRight, CheckCircle, Download } from 'lucide-react';
@@ -66,7 +65,7 @@ export default function ConvertTool() {
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
           </>
@@ -77,7 +76,7 @@ export default function ConvertTool() {
 
             {processError && (
               <Alert tone="danger" title={t('Conversion Error')}>
-                {translate3DMessage(processError, t)}
+                {translateMessage(processError)}
               </Alert>
             )}
 

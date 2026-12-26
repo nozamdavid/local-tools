@@ -140,8 +140,8 @@ export default function ConvertTool() {
   const handleConvert = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
-      const transparent = await convertTransparentWebm(file, format, setProgress);
+    job.run(async (setProgress, signal) => {
+      const transparent = await convertTransparentWebm(file, format, setProgress, signal);
       if (transparent) return transparent;
 
       const dot = file.name.lastIndexOf('.');
@@ -155,6 +155,7 @@ export default function ConvertTool() {
           args: ['-i', inputName, ...buildEncodeArgs(format, fastCopy, gifFps, gifWidth), outputName],
           output: outputName,
           onProgress: setProgress,
+          signal,
         });
       }
 
@@ -185,6 +186,7 @@ export default function ConvertTool() {
           requireVideo: true,
           audioEncoderFallback: audioCodec === 'aac' ? 'aac' : undefined,
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -192,6 +194,7 @@ export default function ConvertTool() {
             args: ['-i', inputName, ...buildEncodeArgs(format, fastCopy, gifFps, gifWidth), outputName],
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -252,7 +255,7 @@ export default function ConvertTool() {
               />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Converting video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Converting video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Output format')} hint={t('Saved as {filename}', { filename: outputFilename })}>

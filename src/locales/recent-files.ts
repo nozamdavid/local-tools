@@ -33,6 +33,14 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Os originais e os rascunhos ficam neste navegador. Remove uma entrada ou limpa a lista para eliminar as cópias e os rascunhos guardados.',
     'Les originaux et les brouillons restent dans ce navigateur. Retirez une entrée ou effacez la liste pour supprimer les copies et les brouillons enregistrés.',
   ],
+  'The list keeps up to {count} entries within a storage limit. New files push out the oldest entries and their drafts, and files over {size} are not added, except in the video editor.':
+    [
+      'La lista guarda hasta {count} entradas dentro de un límite de almacenamiento. Los archivos nuevos desplazan a las entradas más antiguas y sus borradores, y los archivos de más de {size} no se añaden, salvo en el editor de vídeo.',
+      'L’elenco conserva fino a {count} voci entro un limite di spazio. I nuovi file sostituiscono le voci più vecchie e le relative bozze, e i file oltre {size} non vengono aggiunti, tranne nell’editor video.',
+      'Die Liste behält bis zu {count} Einträge innerhalb eines Speicherlimits. Neue Dateien verdrängen die ältesten Einträge und ihre Entwürfe. Dateien über {size} werden nur im Videoeditor aufgenommen.',
+      'A lista guarda até {count} entradas dentro de um limite de armazenamento. Os ficheiros novos substituem as entradas mais antigas e os seus rascunhos, e os ficheiros com mais de {size} não são adicionados, exceto no editor de vídeo.',
+      'La liste conserve jusqu’à {count} entrées dans une limite de stockage. Les nouveaux fichiers remplacent les entrées les plus anciennes et leurs brouillons, et les fichiers de plus de {size} ne sont pas ajoutés, sauf dans l’éditeur vidéo.',
+    ],
   'Could not update recent files. Try again.': [
     'No se pudieron actualizar los archivos recientes. Inténtalo de nuevo.',
     'Impossibile aggiornare i file recenti. Riprova.',

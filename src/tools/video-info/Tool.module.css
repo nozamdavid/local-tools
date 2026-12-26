@@ -101,7 +101,7 @@
 }
 
 .infoTable tr:hover td {
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: var(--surface-hover);
 }
 
 .propKey {
@@ -132,7 +132,7 @@
 }
 
 .rawSummary:hover {
-  background-color: rgba(0, 0, 0, 0.03);
+  background-color: var(--surface-hover);
 }
 
 .rawPre {

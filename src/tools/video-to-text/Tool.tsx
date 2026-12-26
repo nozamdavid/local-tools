@@ -21,6 +21,8 @@ import {
 import styles from './Tool.module.css';
 import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
+import { describeError } from '../../lib/errors';
+import { showNotice } from '../../lib/notices';
 
 export default function VideoToTextTool() {
   const { t } = useI18n();
@@ -100,6 +102,14 @@ export default function VideoToTextTool() {
     setProgressState({ phase: 'idle', ratio: 0, label: '' });
   };
 
+  const cancelTranscription = () => {
+    const job = activeJobRef.current;
+    activeJobRef.current = null;
+    job?.abort();
+    setIsRunning(false);
+    setProgressState({ phase: 'idle', ratio: 0, label: '' });
+  };
+
   const handleTranscribe = async () => {
     if (!file) return;
 
@@ -128,7 +138,7 @@ export default function VideoToTextTool() {
       setShowTimestamps(false);
     } catch (err: unknown) {
       if (activeJobRef.current === job) {
-        setErrorMessage(err instanceof Error ? err.message : String(err));
+        setErrorMessage(describeError(err));
       }
     } finally {
       if (activeJobRef.current === job) {
@@ -156,7 +166,7 @@ export default function VideoToTextTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -203,6 +213,7 @@ export default function VideoToTextTool() {
               <ProgressBar
                 value={progressState.phase === 'transcribing' ? 0.95 : progressState.ratio}
                 label={t(progressState.label || 'Processing...')}
+                onCancel={cancelTranscription}
               />
             </div>
           ) : chunks ? (

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { getToolMeta } from '../../registry';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { ConvertPanel, FileChips } from '../_render/ConvertPanel';
 import { PageSetupFields } from '../_render/PageSetupFields';
 import { DEFAULT_PAGE_SETUP, pdfFileName, type PageSetup } from '../_render/render';
@@ -43,7 +43,8 @@ export default function ExcelToPdfTool() {
 
   const handleConvert = () => {
     if (!file) return;
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const out = await excelToPdf(file, setup, setProgress);
       setPages(out.pages);
       return out.blob;

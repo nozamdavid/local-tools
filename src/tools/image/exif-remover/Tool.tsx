@@ -9,6 +9,7 @@ import { useI18n } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
 import { stripFileMetadata, type StripResult } from './remover';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function ExifRemoverTool() {
   const { t } = useI18n();
@@ -46,7 +47,7 @@ export default function ExifRemoverTool() {
       }
       setResults(out);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to strip metadata'));
+      setError(describeError(err, 'Failed to strip metadata'));
     } finally {
       setProcessing(false);
     }

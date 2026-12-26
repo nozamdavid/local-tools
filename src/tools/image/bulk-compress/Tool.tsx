@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
@@ -12,6 +12,7 @@ import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { compressImage, detectAlpha } from '../_basic';
 import { createBoundedPngPreview, encodeBoundedPreview, renderBoundedCanvas } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
+import { describeError } from '../../../lib/errors';
 
 type MaxDimensionOption = 'original' | '1920' | '1280' | '1080' | '800';
 type FormatOption = 'auto' | 'image/jpeg' | 'image/webp';
@@ -134,7 +135,17 @@ export default function BulkCompressTool() {
     setError(null);
   };
 
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const cancelProcessing = () => {
+    controller.current?.abort();
+    setProcessing(false);
+    setProgress(0);
+  };
+
   const handleReset = () => {
+    controller.current?.abort();
     setFiles([]);
     setResults(null);
     setError(null);
@@ -144,6 +155,8 @@ export default function BulkCompressTool() {
 
   const handleProcess = async () => {
     if (files.length === 0) return;
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setProcessing(true);
     setProgress(0);
     setError(null);
@@ -161,6 +174,7 @@ export default function BulkCompressTool() {
           maxDimension: maxDim,
           format: chosenFormat,
         });
+        if (signal.aborted) return;
 
         outputItems.push({
           name: res.filename,
@@ -173,9 +187,9 @@ export default function BulkCompressTool() {
 
       setResults(outputItems);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while compressing images.');
+      if (!signal.aborted) setError(describeError(err, 'An error occurred while compressing images.'));
     } finally {
-      setProcessing(false);
+      if (!signal.aborted) setProcessing(false);
     }
   };
 
@@ -239,6 +253,7 @@ export default function BulkCompressTool() {
                   current: Math.round(progress * files.length),
                   total: files.length,
                 })}
+                onCancel={cancelProcessing}
               />
             </div>
           ) : (

@@ -147,7 +147,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f0f0f2;
+  background: var(--surface-sunken);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;

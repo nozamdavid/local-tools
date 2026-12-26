@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useJob } from './useJob';
+import { stopOnCancel, useJob } from './useJob';
 
 const hooks = vi.hoisted(() => ({
   setters: [] as ReturnType<typeof vi.fn>[],
@@ -33,6 +33,37 @@ function deferredBlob() {
   });
   return { promise, resolve, reject };
 }
+
+describe('useJob cancellation', () => {
+  it.each([
+    ['cancel', (job: ReturnType<typeof useJob>) => job.cancel()],
+    ['reset', (job: ReturnType<typeof useJob>) => job.reset()],
+    ['unmount', () => hooks.cleanup?.()],
+    ['a newer run', (job: ReturnType<typeof useJob>) => void job.run(async () => new Blob())],
+  ])('aborts the running job on %s without reporting an error', async (_label, stop) => {
+    const job = useJob();
+    let signal!: AbortSignal;
+    const running = job.run((_progress, jobSignal) => {
+      signal = jobSignal;
+      return new Promise((_resolve, reject) => jobSignal.addEventListener('abort', () => reject(jobSignal.reason)));
+    });
+    expect(signal.aborted).toBe(false);
+    stop(job);
+    await running;
+    expect(signal.aborted).toBe(true);
+    expect(hooks.setters[0]).not.toHaveBeenCalledWith('error');
+  });
+
+  it('turns progress reports into stopping points', () => {
+    const controller = new AbortController();
+    const report = vi.fn();
+    const setProgress = stopOnCancel(report, controller.signal);
+    setProgress(0.5);
+    controller.abort();
+    expect(() => setProgress(0.6)).toThrow(expect.objectContaining({ name: 'AbortError' }));
+    expect(report).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('useJob asynchronous results', () => {
   it('ignores progress and completion from a reset job', async () => {

@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { zipFiles } from '../../../lib/zip';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
@@ -15,6 +15,7 @@ import { PageToolNav } from '../_pages/PageToolNav';
 import { usePdfPages } from '../_pages/usePdfPages';
 import { baseName, copyPagesToPdf, expandRange, parseRanges, pdfToBlob } from '../_pages/pdfPages';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type SplitMode = 'ranges' | 'every-n' | 'each';
 
@@ -64,7 +65,7 @@ export default function SplitPdfTool() {
     try {
       return { groups: parseRanges(rangeText, total), error: null };
     } catch (err) {
-      return { groups: [], error: err instanceof Error ? err.message : 'Invalid range.' };
+      return { groups: [], error: describeError(err, 'Invalid range.') };
     }
     // Range helpers return localized errors.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,7 +84,8 @@ export default function SplitPdfTool() {
     const groups = plan.groups;
     const width = String(pdf.pageCount).length;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const items: { name: string; blob: Blob }[] = [];
 
       for (let i = 0; i < groups.length; i++) {
@@ -216,7 +218,7 @@ export default function SplitPdfTool() {
               )}
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Splitting PDF…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Splitting PDF…')} />
               ) : (
                 <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                   <Button variant="primary" onClick={run} disabled={outputCount === 0 || plan.error !== null}>

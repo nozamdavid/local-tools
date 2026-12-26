@@ -431,7 +431,7 @@ async function runNativeConversion(options: MediabunnyOptions, onProgress: (rati
 
 export function withMediabunnyFallback(
   options: MediabunnyOptions,
-  fallback: (onProgress: (ratio: number) => void) => Promise<Blob>,
+  fallback: (onProgress: (ratio: number) => void, signal?: AbortSignal) => Promise<Blob>,
 ): Promise<Blob> {
   return withMediaJobLock(async () => {
     options.signal?.throwIfAborted();
@@ -448,7 +448,7 @@ export function withMediabunnyFallback(
     }
 
     options.signal?.throwIfAborted();
-    const result = await fallback(progress.fallback);
+    const result = await fallback(progress.fallback, options.signal);
     options.signal?.throwIfAborted();
     progress.done();
     return result;
@@ -465,7 +465,7 @@ function toMetadataRecord(value: unknown): Record<string, string> {
   return result;
 }
 
-export function probeMedia(file: Blob): Promise<MediaSummary | null> {
+export function probeMedia(file: Blob, signal?: AbortSignal): Promise<MediaSummary | null> {
   return withMediaJobLock(async () => {
     let input: import('mediabunny').Input | null = null;
     try {
@@ -528,5 +528,5 @@ export function probeMedia(file: Blob): Promise<MediaSummary | null> {
     } finally {
       input?.dispose();
     }
-  });
+  }, signal);
 }

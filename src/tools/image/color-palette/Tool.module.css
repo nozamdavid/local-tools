@@ -61,8 +61,8 @@
 }
 
 .shareBadge {
-  background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
+  background: var(--stage-scrim);
+  color: var(--on-stage);
   font-size: 0.75rem;
   font-weight: 600;
   padding: 2px 8px;

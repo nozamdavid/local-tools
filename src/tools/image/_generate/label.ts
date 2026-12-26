@@ -166,11 +166,15 @@ export const LABEL_PRESETS: LabelPreset[] = [
 ];
 
 /** Renders a label onto an offscreen canvas at specified DPI (default 300 DPI) */
+/** Stops at the first element it cannot draw, unless `report` collects the errors and lets the rest render. */
 export async function renderLabelToCanvas(
   elements: LabelElement[],
   widthMm: number,
   heightMm: number,
   dpi: number = 300,
+  report: (error: Error) => void = (error) => {
+    throw error;
+  },
 ): Promise<HTMLCanvasElement> {
   const pxPerMm = dpi / 25.4;
   const canvas = document.createElement('canvas');
@@ -267,7 +271,7 @@ export async function renderLabelToCanvas(
           });
           ctx.drawImage(img, ex, ey, ew, eh);
         } catch (e) {
-          console.warn('Failed to draw label image element:', e);
+          report(new Error('This image could not be decoded. The file may be corrupt or in an unsupported format.', { cause: e }));
         }
         break;
       }
@@ -283,7 +287,7 @@ export async function renderLabelToCanvas(
           });
           ctx.drawImage(tempCanvas, ex, ey, ew, eh);
         } catch (e) {
-          console.warn('Failed to draw QR element:', e);
+          report(new Error('Could not draw this QR code. Shorten its text.', { cause: e }));
         }
         break;
       }
@@ -302,7 +306,7 @@ export async function renderLabelToCanvas(
           });
           ctx.drawImage(tempCanvas, ex, ey, ew, eh);
         } catch (e) {
-          console.warn('Failed to draw barcode element:', e);
+          report(new Error('Could not draw this barcode.', { cause: e }));
         }
         break;
       }

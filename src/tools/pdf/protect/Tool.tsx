@@ -5,9 +5,9 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button, Field } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
-import { downloadBlob } from '../../../lib/download';
+import { DownloadResult } from '../_layout/DownloadResult';
 import { baseName } from '../_pages/pdfPages';
 import { QpdfError, runQpdf } from '../_qpdf/qpdf';
 import styles from './Tool.module.css';
@@ -45,7 +45,8 @@ export default function ProtectPdfTool() {
     if (!allowModify) args.push('--modify=none');
     args.push('--');
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const input = new Uint8Array(await source.arrayBuffer());
       setProgress(0.3);
@@ -84,7 +85,7 @@ export default function ProtectPdfTool() {
               {t('Encryption:')} <strong>AES-256</strong>
             </span>
           </div>
-          <PdfPreviewLocked blob={job.result} filename={`${baseName(file.name)}-protected.pdf`} onReset={reset} />
+          <DownloadResult blob={job.result} filename={`${baseName(file.name)}-protected.pdf`} onReset={reset} />
         </div>
       ) : (
         <form
@@ -162,7 +163,7 @@ export default function ProtectPdfTool() {
           </Field>
 
           {busy ? (
-            <ProgressBar value={job.progress} label={t('Encrypting…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Encrypting…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button type="button" variant="secondary" onClick={reset}>
@@ -176,34 +177,5 @@ export default function ProtectPdfTool() {
         </form>
       )}
     </ToolPage>
-  );
-}
-
-/** The encrypted file cannot be previewed without its password, so only offer the download. */
-function PdfPreviewLocked({ blob, filename, onReset }: { blob: Blob; filename: string; onReset: () => void }) {
-  const { t } = useI18n();
-  return (
-    <div className="result-panel">
-      <div className="stats-row">
-        <div className="stat-item">
-          <span className="stat-label">{t('Output file')}</span>
-          <span className="stat-value" style={{ fontSize: '0.95rem' }}>
-            {filename}
-          </span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-label">{t('Output size')}</span>
-          <span className="stat-value">{formatBytes(blob.size)}</span>
-        </div>
-      </div>
-      <div className="action-buttons">
-        <Button variant="secondary" onClick={onReset}>
-          {t('Start over')}
-        </Button>
-        <Button variant="primary" onClick={() => downloadBlob(blob, filename)}>
-          {t('Download')}
-        </Button>
-      </div>
-    </div>
   );
 }

@@ -4,7 +4,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { getToolMeta } from '../../registry';
@@ -27,7 +27,7 @@ export default function EditTool() {
   const [pageScope, setPageScope] = useState<'current' | 'all'>('current');
 
   // Text state
-  const [textContent, setTextContent] = useState('Sample Text');
+  const [textContent, setTextContent] = useState(() => t('Sample Text'));
   const [textSize, setTextSize] = useState(16);
   const [textColor, setTextColor] = useState('#000000');
   const [hasBgColor, setHasBgColor] = useState(false);
@@ -245,7 +245,8 @@ export default function EditTool() {
   const handleApply = () => {
     if (annotations.length === 0) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const pdf = await source.loadForEditing();
       setProgress(0.35);
@@ -735,7 +736,7 @@ export default function EditTool() {
                               <span>
                                 <strong>#{idx + 1}</strong> [{t('Page {number}', { number: ann.pageNum })}]{' '}
                                 {ann.type === 'text'
-                                  ? `Text "${ann.text.substring(0, 16)}"`
+                                  ? t('Text "{text}"', { text: ann.text.substring(0, 16) })
                                   : ann.type === 'rect'
                                     ? t('Rectangle')
                                     : ann.type === 'image'
@@ -752,7 +753,7 @@ export default function EditTool() {
                     </div>
 
                     {job.status === 'running' ? (
-                      <ProgressBar value={job.progress} label={t('Applying annotations...')} />
+                      <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying annotations...')} />
                     ) : (
                       <Button variant="primary" disabled={annotations.length === 0} onClick={handleApply}>
                         {t('Apply Annotations & Save PDF')}

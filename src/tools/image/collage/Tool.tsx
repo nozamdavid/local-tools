@@ -7,6 +7,7 @@ import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { IMAGE_ACCEPT, decodeImage, canvasToBlob, type EncodableMime } from '../../../lib/image';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface TrayPhoto {
   id: string;
@@ -251,7 +252,7 @@ export default function CollageTool() {
         return updated;
       });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Error decoding photo');
+      setLoadError(describeError(err, 'Error decoding photo'));
     }
   };
 
@@ -437,7 +438,7 @@ export default function CollageTool() {
 
       setResult({ blob, filename: `collage-${fullW}x${fullH}.${exportFormat}` });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Export failed');
+      setLoadError(describeError(err, 'Export failed'));
     } finally {
       setExporting(false);
     }
@@ -476,9 +477,9 @@ export default function CollageTool() {
           {/* Photo Tray */}
           <div className={styles.traySection}>
             <div className={styles.trayHeader}>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 600 }}>
+              <h2 style={{ fontSize: '0.9rem', fontWeight: 600 }}>
                 {t('Photo tray ({count}) — Drag photos onto cells below:', { count: photos.length })}
-              </h3>
+              </h2>
               <input
                 ref={addFilesInputRef}
                 type="file"
@@ -568,11 +569,12 @@ export default function CollageTool() {
             {/* Active Cell Pan/Zoom Controls */}
             {cellStates[activeCellIndex]?.photoId && (
               <div style={{ width: '100%', maxWidth: '650px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#60a5fa' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent-text)' }}>
                   {t('Cell {number} zoom:', { number: activeCellIndex + 1 })}
                 </span>
                 <div style={{ flex: 1 }}>
                   <Slider
+                    aria-label={t('Cell {number} zoom:', { number: activeCellIndex + 1 })}
                     value={cellStates[activeCellIndex]?.zoom || 1.0}
                     min={0.5}
                     max={3.0}
@@ -611,7 +613,7 @@ export default function CollageTool() {
 
           {/* Templates Selection (12 templates) */}
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Choose a template (12 options)')}</h3>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>{t('Choose a template (12 options)')}</h2>
             <div className={styles.templateGrid}>
               {TEMPLATES.map((tpl) => (
                 <button
@@ -619,6 +621,7 @@ export default function CollageTool() {
                   type="button"
                   className={`${styles.templateBtn} ${selectedTemplateId === tpl.id ? styles.templateBtnActive : ''}`}
                   onClick={() => setSelectedTemplateId(tpl.id)}
+                  aria-pressed={selectedTemplateId === tpl.id}
                 >
                   <div className={styles.templateMiniIcon}>
                     {tpl.cells.map((c, i) => (
@@ -669,6 +672,7 @@ export default function CollageTool() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <input
                   type="color"
+                  aria-label={t('Background colour')}
                   value={bgColor}
                   onChange={(e) => setBgColor(e.target.value)}
                   style={{ width: '38px', height: '38px', borderRadius: '6px', cursor: 'pointer', background: 'transparent' }}

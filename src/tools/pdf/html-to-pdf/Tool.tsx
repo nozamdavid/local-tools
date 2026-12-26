@@ -4,13 +4,14 @@ import { FileDrop } from '../../../components/FileDrop';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { ConvertPanel } from '../_render/ConvertPanel';
 import { PageSetupFields } from '../_render/PageSetupFields';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '../_render/render';
 import { checkHtml, htmlToPdf, sanitizeHtml, withDoctype } from './convert';
 import styles from './Tool.module.css';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 interface Source {
   name: string;
@@ -49,7 +50,7 @@ export default function HtmlToPdfTool() {
       setError(undefined);
       setSource({ name: files[0].name.replace(/\.[^.]+$/, '') || 'document', html });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeError(err));
     }
   };
 
@@ -74,7 +75,8 @@ export default function HtmlToPdfTool() {
 
   const handleConvert = () => {
     if (!source) return;
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const out = await htmlToPdf(source.html, setup, setProgress);
       setPages(out.pages);
       return out.blob;

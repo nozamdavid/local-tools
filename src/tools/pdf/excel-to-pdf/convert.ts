@@ -1,5 +1,7 @@
 import type ExcelJS from 'exceljs';
-import { addElementPages, createStage, pageGeometry, type PageSetup } from '../_render/render';
+import { addElementPages, pageGeometry, type PageSetup } from '../_render/render';
+import { loadWorkbook } from '../../_office/loadWorkbook';
+import { createStage } from '../../_office/renderStage';
 
 export const LEGACY_XLS_MESSAGE =
   'Legacy .xls files are not supported. Open the file in Excel or LibreOffice, save it as .xlsx, and try again.';
@@ -219,14 +221,7 @@ export async function excelToPdf(
   const problem = await checkXlsx(file);
   if (problem) throw new Error(problem);
 
-  const [{ default: ExcelJS }, { PDFDocument }] = await Promise.all([import('exceljs'), import('pdf-lib')]);
-
-  const workbook = new ExcelJS.Workbook();
-  try {
-    await workbook.xlsx.load(await file.arrayBuffer());
-  } catch {
-    throw new Error('Could not read the spreadsheet. The file may be corrupt.');
-  }
+  const [workbook, { PDFDocument }] = await Promise.all([loadWorkbook(file), import('pdf-lib')]);
 
   const sheetsWithData = workbook.worksheets.filter((ws) => ws.state !== 'hidden' && ws.state !== 'veryHidden' && ws.actualRowCount > 0);
 

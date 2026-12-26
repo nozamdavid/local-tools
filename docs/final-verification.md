@@ -1,5 +1,7 @@
 # Loconvert Final Integration & Verification Report
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since.
+
 ## Overview
 This document records the end-to-end integration and verification of Loconvert, including the registration of 12 new tools, the File category navigation and index, JPEG XL (JXL) and AVIF next-generation image codec support with local WebAssembly fallbacks, PDF privacy sandbox, and production build verification.
 

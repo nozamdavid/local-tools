@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { readZipEntry } from '../../lib/zip';
+import { ArchiveLimitError, readZipEntry } from '../../lib/zip';
 
 export interface OfficeFormat {
   label: string;
@@ -766,7 +766,7 @@ async function loadOfficeArchive(file: File): Promise<OfficeArchive> {
       try {
         bytes = await readZipEntry(entry, MAX_PACKAGE_BYTES, `Office package entry ${path} exceeds the 32 MB uncompressed limit.`);
       } catch (error) {
-        if (error instanceof Error && error.message.includes('32 MB uncompressed limit')) throw error;
+        if (error instanceof ArchiveLimitError) throw error;
         throw new Error(`Could not decompress office package entry ${path}: ${error instanceof Error ? error.message : String(error)}.`, {
           cause: error,
         });

@@ -3,20 +3,12 @@ import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { Button, Alert, Badge } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
-import {
-  MeshViewer,
-  use3DWorkbench,
-  WorkbenchHeader,
-  WorkbenchWarnings,
-  ExportCard,
-  ACCEPT_MESH_EXTENSIONS,
-  translate3DMessage,
-  type MeshStats,
-} from '../_ui';
+import { useI18n, translateMessage } from '../../../lib/i18n';
+import { MeshViewer, use3DWorkbench, WorkbenchHeader, WorkbenchWarnings, ExportCard, ACCEPT_MESH_EXTENSIONS, type MeshStats } from '../_ui';
 import { inspectModel } from '../_mesh/client';
 import { CheckCircle2, AlertOctagon, Ruler, Info } from 'lucide-react';
 import styles from '../_ui/Workbench.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function InspectTool() {
   const { t } = useI18n();
@@ -63,7 +55,7 @@ export default function InspectTool() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setAnalysisError(err instanceof Error ? err.message : String(err));
+          setAnalysisError(describeError(err));
         }
       })
       .finally(() => {
@@ -103,7 +95,7 @@ export default function InspectTool() {
             )}
             {importError && (
               <Alert tone="danger" title={t('Could not open model')}>
-                {translate3DMessage(importError, t)}
+                {translateMessage(importError)}
               </Alert>
             )}
           </>
@@ -114,7 +106,7 @@ export default function InspectTool() {
 
             {analysisError && (
               <Alert tone="danger" title={t('Analysis Error')}>
-                {translate3DMessage(analysisError, t)}
+                {translateMessage(analysisError)}
               </Alert>
             )}
 

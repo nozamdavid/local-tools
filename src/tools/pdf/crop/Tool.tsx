@@ -6,7 +6,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { renderPdfThumbnail } from '../../image/_pdf/pdfRenderer';
@@ -171,7 +171,8 @@ export default function CropTool() {
     const u = unit;
     const targets = scope === 'all' ? pages.map((_, i) => i) : [current];
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const pdf = await source.loadForEditing();
       const pdfPages = pdf.getPages();
 
@@ -362,7 +363,7 @@ export default function CropTool() {
               {doc &&
                 page &&
                 (job.status === 'running' ? (
-                  <ProgressBar value={job.progress} label={t('Cropping pages…')} />
+                  <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Cropping pages…')} />
                 ) : (
                   <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                     <Button variant="secondary" onClick={handleReset}>

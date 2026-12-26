@@ -443,7 +443,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Mantenha os quatro cantos dentro da imagem, pela ordem a partir do canto superior esquerdo e sem cruzamentos.',
     'Gardez les quatre coins dans l’image, dans l’ordre à partir du coin supérieur gauche et sans croisement.',
   ],
-  Cancel: ['Cancelar', 'Annulla', 'Abbrechen', 'Cancelar', 'Annuler'],
   Reset: ['Restablecer', 'Ripristina', 'Zurücksetzen', 'Repor', 'Réinitialiser'],
   'Applying…': ['Aplicando…', 'Applicazione…', 'Wird angewendet …', 'A aplicar…', 'Application…'],
   Apply: ['Aplicar', 'Applica', 'Anwenden', 'Aplicar', 'Appliquer'],
@@ -3126,8 +3125,6 @@ Object.assign(translations, {
   ],
   Landscape: ['Horizontal', 'Orizzontale', 'Querformat', 'Horizontal', 'Paysage'],
   'Loading…': ['Cargando…', 'Caricamento…', 'Wird geladen …', 'A carregar…', 'Chargement…'],
-  'Move earlier': ['Mover antes', 'Sposta prima', 'Weiter nach vorn', 'Mover para a frente', 'Déplacer vers le haut'],
-  'Move later': ['Mover después', 'Sposta dopo', 'Weiter nach hinten', 'Mover para trás', 'Déplacer vers le bas'],
   'Deselect all': ['Deseleccionar todo', 'Deseleziona tutto', 'Alle abwählen', 'Desselecionar tudo', 'Tout désélectionner'],
   'Opening PDF document...': [
     'Abriendo el documento PDF...',

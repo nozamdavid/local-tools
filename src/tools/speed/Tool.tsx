@@ -112,7 +112,7 @@ export default function SpeedTool() {
   const handleRun = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const dot = file.name.lastIndexOf('.');
       const inputExt = dot > 0 ? file.name.slice(dot).replace(/[^\w.]/g, '') : '.mp4';
       const inputName = `input${inputExt}`;
@@ -136,6 +136,7 @@ export default function SpeedTool() {
         args: ['-i', inputName, ...videoArgs, ...audioArgs, '-movflags', '+faststart', outputName],
         output: outputName,
         onProgress: setProgress,
+        signal,
       });
     });
   };
@@ -198,15 +199,15 @@ export default function SpeedTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Changing speed...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Changing speed...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field
                     label={t('Speed')}
                     hint={
                       newDuration !== null
-                        ? `Resulting duration: ${formatDuration(newDuration)}`
-                        : 'Below 1x slows the video down, above 1x speeds it up.'
+                        ? t('Resulting duration: {duration}', { duration: formatDuration(newDuration) })
+                        : t('Below 1x slows the video down, above 1x speeds it up.')
                     }
                   >
                     <div className={styles.presets}>
@@ -216,6 +217,7 @@ export default function SpeedTool() {
                           variant={p === speed ? 'primary' : 'secondary'}
                           className={styles.preset}
                           onClick={() => setSpeed(p)}
+                          aria-pressed={p === speed}
                         >
                           {p}x
                         </Button>

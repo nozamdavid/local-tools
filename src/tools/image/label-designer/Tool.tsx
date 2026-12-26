@@ -16,6 +16,8 @@ import {
   renderLabelToCanvas,
 } from '../_generate/label';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
+import { notifyError } from '../../../lib/notices';
 
 const DEFAULT_ELEMENTS: LabelElement[] = [
   {
@@ -82,6 +84,7 @@ export default function LabelDesignerTool() {
 
   // Preview data URLs for sheet view
   const [singleLabelDataUrl, setSingleLabelDataUrl] = useState<string>('');
+  const [previewError, setPreviewError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const presetSelectId = useId();
@@ -138,10 +141,14 @@ export default function LabelDesignerTool() {
   // Update single label preview for sheet tab
   const updateSingleLabelPreview = useCallback(async () => {
     try {
-      const canvas = await renderLabelToCanvas(elements, labelWidth, labelHeight, 150);
+      let failure = '';
+      const canvas = await renderLabelToCanvas(elements, labelWidth, labelHeight, 150, (error) => {
+        failure = describeError(error);
+      });
       setSingleLabelDataUrl(canvas.toDataURL('image/png'));
+      setPreviewError(failure);
     } catch (e) {
-      console.warn('Failed to render single label preview:', e);
+      setPreviewError(describeError(e));
     }
   }, [elements, labelWidth, labelHeight]);
 
@@ -224,7 +231,7 @@ export default function LabelDesignerTool() {
           y: 4,
           width: Math.min(30, labelWidth - 8),
           height: 6,
-          text: 'New Text',
+          text: t('New Text'),
           fontSize: 10,
           bold: false,
           italic: false,
@@ -345,6 +352,7 @@ export default function LabelDesignerTool() {
     setSelectedId(newEl.id);
   };
 
+  const [exporting, setExporting] = useState<'png' | 'pdf' | null>(null);
   const pngFilename = `label-${labelWidth}x${labelHeight}mm.png`;
   const getLabelPng = async () => {
     const canvas = await renderLabelToCanvas(elements, labelWidth, labelHeight, 300);
@@ -352,15 +360,19 @@ export default function LabelDesignerTool() {
   };
 
   const handleExportSinglePng = async () => {
+    setExporting('png');
     try {
       downloadBlob(await getLabelPng(), pngFilename);
     } catch (e) {
-      console.error('Failed to export label PNG:', e);
+      notifyError(e, 'Export failed.');
+    } finally {
+      setExporting(null);
     }
   };
 
   // Export Sheet PDF via pdf-lib
   const handleExportSheetPdf = async () => {
+    setExporting('pdf');
     try {
       // 1. Render single label to 300 DPI canvas
       const pngBlob = await getLabelPng();
@@ -401,7 +413,9 @@ export default function LabelDesignerTool() {
       const pdfBlob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
       downloadBlob(pdfBlob, `labels-sheet-${sheetType}.pdf`);
     } catch (e) {
-      console.error('Failed to export PDF sheet:', e);
+      notifyError(e, 'Export failed.');
+    } finally {
+      setExporting(null);
     }
   };
 
@@ -438,6 +452,7 @@ export default function LabelDesignerTool() {
                 type="button"
                 className={`${styles.tabBtn} ${activeTab === 'designer' ? styles.tabBtnActive : ''}`}
                 onClick={() => setActiveTab('designer')}
+                aria-pressed={activeTab === 'designer'}
               >
                 {t('Design label')}
               </button>
@@ -448,6 +463,7 @@ export default function LabelDesignerTool() {
                   setActiveTab('sheet');
                   updateSingleLabelPreview();
                 }}
+                aria-pressed={activeTab === 'sheet'}
               >
                 {t('Fill sheet ({count} labels)', { count: cols * rows })}
               </button>
@@ -457,14 +473,25 @@ export default function LabelDesignerTool() {
           <div className={styles.toolbarGroup}>
             <div className={styles.toolbarGroup} role="group" aria-label={t('Label (300 DPI PNG)')}>
               <span>{t('Label (300 DPI PNG)')}</span>
-              <Button variant="secondary" className={styles.smallBtn} onClick={handleExportSinglePng}>
+              <Button
+                variant="secondary"
+                className={styles.smallBtn}
+                loading={exporting === 'png'}
+                disabled={exporting !== null}
+                onClick={handleExportSinglePng}
+              >
                 {t('Download')}
               </Button>
               <CopyImageButton getImage={getLabelPng} filename={pngFilename} size="sm" />
             </div>
             <div className={styles.toolbarGroup} role="group" aria-label={t('Sheet PDF')}>
               <span>{t('Sheet PDF')}</span>
-              <Button className={styles.smallBtn} onClick={handleExportSheetPdf}>
+              <Button
+                className={styles.smallBtn}
+                loading={exporting === 'pdf'}
+                disabled={exporting !== null}
+                onClick={handleExportSheetPdf}
+              >
                 {t('Download')}
               </Button>
             </div>
@@ -473,6 +500,12 @@ export default function LabelDesignerTool() {
             </Button>
           </div>
         </div>
+
+        {previewError && (
+          <p role="alert" className="field-error">
+            {previewError}
+          </p>
+        )}
 
         {/* Main Workspace Layout */}
         <div className={styles.layout}>
@@ -955,14 +988,14 @@ export default function LabelDesignerTool() {
                             style={{
                               width: '100%',
                               height: '100%',
-                              background: '#f1f5f9',
+                              background: 'var(--gray-100)',
                               color: 'var(--gray-900)',
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '10px',
-                              border: '1px solid #cbd5e1',
+                              border: '1px solid var(--paper-line)',
                             }}
                           >
                             <span>🔳 QR</span>
@@ -975,14 +1008,14 @@ export default function LabelDesignerTool() {
                             style={{
                               width: '100%',
                               height: '100%',
-                              background: '#f1f5f9',
+                              background: 'var(--gray-100)',
                               color: 'var(--gray-900)',
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '10px',
-                              border: '1px solid #cbd5e1',
+                              border: '1px solid var(--paper-line)',
                             }}
                           >
                             <span>||| {el.value} |||</span>
@@ -999,7 +1032,7 @@ export default function LabelDesignerTool() {
                               backgroundSize: 'contain',
                               backgroundRepeat: 'no-repeat',
                               backgroundPosition: 'center',
-                              border: el.dataUrl ? 'none' : '1px dashed #cbd5e1',
+                              border: el.dataUrl ? 'none' : '1px dashed var(--paper-line)',
                             }}
                           />
                         )}

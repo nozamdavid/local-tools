@@ -241,7 +241,7 @@
 
 .transformStage .monitor {
   container-type: size;
-  background: #000;
+  background: var(--stage);
 }
 
 .transformStage .frame {

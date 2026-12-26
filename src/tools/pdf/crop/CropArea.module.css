@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  background: #ffffff;
+  background: var(--paper);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   cursor: crosshair;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
+  color: var(--paper-muted);
 }
 
 /* Everything outside the crop rectangle is dimmed with a large outer shadow, clipped to the page. */
@@ -38,7 +38,7 @@
 
 .hole {
   position: absolute;
-  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.5);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.5);
 }
 
 .rect {

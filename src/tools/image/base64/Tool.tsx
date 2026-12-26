@@ -10,6 +10,7 @@ import { downloadBlob } from '../../../lib/download';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { loadImage } from '../../../lib/image';
 import styles from './Tool.module.css';
+import { showNotice } from '../../../lib/notices';
 
 interface EncodeResult {
   filename: string;
@@ -98,7 +99,7 @@ export default function Base64Tool() {
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -181,10 +182,18 @@ export default function Base64Tool() {
     <ToolPage title={meta.title} description={meta.description} currentId="img-base64">
       <div className={styles.container}>
         <div className={styles.modeTabs}>
-          <Button variant={activeTab === 'encode' ? 'primary' : 'secondary'} onClick={() => setActiveTab('encode')}>
+          <Button
+            variant={activeTab === 'encode' ? 'primary' : 'secondary'}
+            onClick={() => setActiveTab('encode')}
+            aria-pressed={activeTab === 'encode'}
+          >
             {t('Image to Base64')}
           </Button>
-          <Button variant={activeTab === 'decode' ? 'primary' : 'secondary'} onClick={() => setActiveTab('decode')}>
+          <Button
+            variant={activeTab === 'decode' ? 'primary' : 'secondary'}
+            onClick={() => setActiveTab('decode')}
+            aria-pressed={activeTab === 'decode'}
+          >
             {t('Base64 to image (decode)')}
           </Button>
         </div>
@@ -257,7 +266,7 @@ export default function Base64Tool() {
                         </Button>
                       </div>
                     </div>
-                    <textarea readOnly className={styles.snippetTextarea} value={encodeResult.dataUri} />
+                    <textarea readOnly aria-label={t('Data URI')} className={styles.snippetTextarea} value={encodeResult.dataUri} />
                   </div>
 
                   {/* Raw Base64 */}
@@ -281,7 +290,12 @@ export default function Base64Tool() {
                         </Button>
                       </div>
                     </div>
-                    <textarea readOnly className={styles.snippetTextarea} value={encodeResult.rawBase64} />
+                    <textarea
+                      readOnly
+                      aria-label={t('Raw Base64 string')}
+                      className={styles.snippetTextarea}
+                      value={encodeResult.rawBase64}
+                    />
                   </div>
 
                   {/* HTML img tag */}
@@ -296,7 +310,12 @@ export default function Base64Tool() {
                         {copiedKey === 'img' ? t('Copied!') : t('Copy snippet')}
                       </Button>
                     </div>
-                    <textarea readOnly className={styles.snippetTextarea} value={encodeResult.imgSnippet} />
+                    <textarea
+                      readOnly
+                      aria-label={t('HTML <img> snippet')}
+                      className={styles.snippetTextarea}
+                      value={encodeResult.imgSnippet}
+                    />
                   </div>
 
                   {/* CSS Background */}
@@ -311,7 +330,12 @@ export default function Base64Tool() {
                         {copiedKey === 'css' ? t('Copied!') : t('Copy snippet')}
                       </Button>
                     </div>
-                    <textarea readOnly className={styles.snippetTextarea} value={encodeResult.cssSnippet} />
+                    <textarea
+                      readOnly
+                      aria-label={t('CSS background snippet')}
+                      className={styles.snippetTextarea}
+                      value={encodeResult.cssSnippet}
+                    />
                   </div>
                 </div>
               </div>

@@ -8,8 +8,19 @@ export interface UseJobReturn {
   progress: number;
   error?: string;
   result?: Blob;
-  run: (fn: (setProgress: (ratio: number) => void) => Promise<Blob>) => Promise<void>;
+  /** The signal aborts when the job is cancelled, reset, replaced or its page closes. */
+  run: (fn: (setProgress: (ratio: number) => void, signal: AbortSignal) => Promise<Blob>) => Promise<void>;
+  /** Stops the running job and returns to the state before it started. */
+  cancel: () => void;
   reset: () => void;
+}
+
+/** Makes each progress report a stopping point, for work that has no abort option of its own. */
+export function stopOnCancel(setProgress: (ratio: number) => void, signal: AbortSignal): (ratio: number) => void {
+  return (ratio) => {
+    signal.throwIfAborted();
+    setProgress(ratio);
+  };
 }
 
 export function useJob(): UseJobReturn {
@@ -18,10 +29,12 @@ export function useJob(): UseJobReturn {
   const [error, setError] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<Blob | undefined>(undefined);
   const generation = useRef(0);
+  const controller = useRef<AbortController | null>(null);
 
   useEffect(
     () => () => {
       generation.current++;
+      controller.current?.abort();
     },
     [],
   );
@@ -33,6 +46,7 @@ export function useJob(): UseJobReturn {
 
   const reset = useCallback(() => {
     generation.current++;
+    controller.current?.abort();
     setStatus('idle');
     setProgressState(0);
     setError(undefined);
@@ -40,8 +54,10 @@ export function useJob(): UseJobReturn {
   }, []);
 
   const run = useCallback(
-    async (fn: (setProgress: (ratio: number) => void) => Promise<Blob>) => {
+    async (fn: (setProgress: (ratio: number) => void, signal: AbortSignal) => Promise<Blob>) => {
       const current = ++generation.current;
+      controller.current?.abort();
+      const { signal } = (controller.current = new AbortController());
       setStatus('running');
       setProgressState(0);
       setError(undefined);
@@ -51,7 +67,7 @@ export function useJob(): UseJobReturn {
       try {
         const blob = await fn((ratio) => {
           if (!settled && current === generation.current) setProgress(ratio);
-        });
+        }, signal);
         if (current !== generation.current) return;
         setResult(blob);
         setProgressState(1);
@@ -74,6 +90,7 @@ export function useJob(): UseJobReturn {
     error,
     result,
     run,
+    cancel: reset,
     reset,
   };
 }

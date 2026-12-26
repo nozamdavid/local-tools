@@ -182,3 +182,13 @@ Still open:
 - Only the flows above were exercised. Other states (every tab, every export format, `meme-generator` text overlays, the label-designer canvas) were not scanned, and drag interactions in label-designer have no keyboard path that I checked.
 - The `/image/profile-resizer` heading-order item from the earlier list is outside these 12 routes and was not rechecked.
 - No screen reader testing.
+
+## Loaded tools, December 26, 2026
+
+axe-core ran in Chrome at 1280×900 on 39 tool and index pages in both themes, with a file loaded where the tool needs one. The last runs found no violations. They covered these pages only, not the whole catalog, and no screen reader was used.
+
+- Fixed colours in tool styles now use theme tokens, and text on the accent colour is dark in the dark theme. `src/design/colors.test.ts` fails on new fixed colours.
+- Toggles report their state with `aria-pressed`, and controls next to plain-text headings have their own names.
+- The PDF password dialog is a native modal. It focuses its input, keeps Tab inside, reports a wrong password and closes on Escape.
+- Finished results are labelled regions that receive focus.
+- With a touch pointer, shared buttons are at least 44 pixels tall.

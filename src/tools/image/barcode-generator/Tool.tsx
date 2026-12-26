@@ -9,6 +9,7 @@ import { CopyImageButton } from '../../../components/CopyImageButton';
 import { canvasToBlob } from '../../../lib/image';
 import { BARCODE_FORMATS, CODE128_EXAMPLE, validateBarcode, type BarcodeFormat, type BarcodeValidationResult } from '../_generate/barcode';
 import styles from './Tool.module.css';
+import { notifyError } from '../../../lib/notices';
 
 export default function BarcodeGeneratorTool() {
   const { t, locale } = useI18n();
@@ -85,7 +86,7 @@ export default function BarcodeGeneratorTool() {
         textMargin: 4,
       });
     } catch (err) {
-      console.warn('JsBarcode rendering error:', err);
+      notifyError(err, 'Could not draw this barcode.');
     }
   }, [validation, format, barWidth, height, showText, fontSize, margin, lineColor, bgColor, transparentBg]);
 
@@ -129,7 +130,7 @@ export default function BarcodeGeneratorTool() {
     try {
       downloadBlob(await getImage(), filename);
     } catch (err) {
-      console.error('Failed to export barcode:', err);
+      notifyError(err, 'Export failed.');
     }
   };
 

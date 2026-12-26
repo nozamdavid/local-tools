@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { addElementPages, pageGeometry, type PageSetup } from '../_render/render';
-import { sanitizeCssText } from '../../../lib/inertMarkup';
+import { insertFirstInHead, sanitizeCssText } from '../../../lib/inertMarkup';
 
 /** Standards mode makes the body height follow its content, which pagination needs. */
 export function withDoctype(html: string): string {
@@ -77,10 +77,7 @@ export function sanitizeHtml(rawHtml: string): string {
 
     const csp =
       "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data: blob:; style-src 'unsafe-inline' data: blob:; font-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';\">";
-    if (/<head\b[^>]*>/i.test(clean)) {
-      return clean.replace(/<head\b[^>]*>/i, (m) => `${m}\n  ${csp}`);
-    }
-    return `<head>\n  ${csp}\n</head>\n${clean}`;
+    return insertFirstInHead(clean, csp);
   }
 
   const parser = new DOMParser();

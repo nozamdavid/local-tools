@@ -18,7 +18,7 @@
   display: block;
   width: 100%;
   max-height: min(65vh, 520px);
-  background: #000;
+  background: var(--stage);
   border-radius: var(--radius-sm);
 }
 

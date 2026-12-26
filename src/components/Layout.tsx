@@ -5,6 +5,7 @@ import { findToolByPath, type Media } from '../tools/registry';
 import { MEDIA_LIST, localizeMediaInfo } from '../design/media';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { Kbd } from './Controls';
+import { Notice } from './Notice';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { translate, useI18n } from '../lib/i18n';
@@ -172,7 +173,7 @@ export function Layout() {
           </nav>
 
           <div className="header-actions">
-            <button type="button" className="search-trigger" aria-label={t('Search all tools')} aria-haspopup="dialog" onClick={openSearch}>
+            <button type="button" className="search-trigger" aria-haspopup="dialog" onClick={openSearch}>
               <Search aria-hidden="true" />
               <span className="search-trigger-label">{t('Search tools')}</span>
               <span className="search-trigger-keys" aria-hidden="true">
@@ -218,13 +219,14 @@ export function Layout() {
       <footer className="site-footer">
         <div className="container footer-bottom">
           <span className="footer-note">{t('Powered by WebAssembly, WebCodecs and WebGPU.')}</span>
-          <button type="button" className="footer-search" aria-label={t('Search all tools')} aria-haspopup="dialog" onClick={openSearch}>
+          <button type="button" className="footer-search" aria-haspopup="dialog" onClick={openSearch}>
             <Kbd>{isMac ? '⌘' : 'Ctrl'}</Kbd>
             <Kbd>K</Kbd> {t('to search')}
           </button>
         </div>
       </footer>
 
+      <Notice />
       <CommandPalette />
     </div>
   );

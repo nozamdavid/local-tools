@@ -5,12 +5,13 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button, Field } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { baseName } from '../_pages/pdfPages';
 import { QpdfError, decryptPdf, isEncryptedPdf } from '../_qpdf/qpdf';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 type Inspection = 'checking' | 'encrypted' | 'plain' | 'unreadable';
 
@@ -38,7 +39,7 @@ export default function UnlockPdfTool() {
       .catch((err: unknown) => {
         if (!active) return;
         setInspection('unreadable');
-        setInspectError(err instanceof Error ? t(err.message) : t('Failed to read the PDF.'));
+        setInspectError(describeError(err, 'Failed to read the PDF.'));
       });
 
     return () => {
@@ -57,7 +58,8 @@ export default function UnlockPdfTool() {
     const source = file;
     const pass = password;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const input = new Uint8Array(await source.arrayBuffer());
       setProgress(0.3);
@@ -142,7 +144,7 @@ export default function UnlockPdfTool() {
             </Field>
 
             {busy ? (
-              <ProgressBar value={job.progress} label={t('Removing password…')} />
+              <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Removing password…')} />
             ) : (
               <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                 <Button type="button" variant="secondary" onClick={reset}>

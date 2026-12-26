@@ -14,6 +14,8 @@ import {
   clearRecentFiles,
   isRecentEditorPath,
   listRecentFiles,
+  MAX_ENTRIES,
+  MAX_FILE_BYTES,
   rememberRecentFiles,
   removeRecentFiles,
   restoreRecentFiles,
@@ -188,8 +190,8 @@ function RecentFiles() {
     let revision = 0;
     const refresh = async () => {
       const current = ++revision;
-      const next = await listRecentFiles();
-      if (current === revision) setEntries(next.filter(({ toolPath }) => recentTools.has(toolPath)));
+      const next = await listRecentFiles((toolPath) => recentTools.has(toolPath));
+      if (current === revision) setEntries(next);
     };
     const unsubscribe = subscribeToRecentFiles(refresh);
     void refresh();
@@ -228,6 +230,12 @@ function RecentFiles() {
         </Button>
       </header>
       <p>{t('Originals and editor drafts stay in this browser. Remove or clear entries to delete their stored copies and drafts.')}</p>
+      <p>
+        {t(
+          'The list keeps up to {count} entries within a storage limit. New files push out the oldest entries and their drafts, and files over {size} are not added, except in the video editor.',
+          { count: formatNumber(MAX_ENTRIES), size: formatBytes(MAX_FILE_BYTES) },
+        )}
+      </p>
       {error && <p role="alert">{t('Could not update recent files. Try again.')}</p>}
       <ul className={styles.recentList}>
         {entries.map((entry, index) => {

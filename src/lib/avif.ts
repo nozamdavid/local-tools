@@ -110,7 +110,7 @@ class AvifClient {
     return next;
   }
 
-  public encode(width: number, height: number, data: Uint8ClampedArray, options?: AvifEncodeOptions): Promise<ArrayBuffer> {
+  public encode(width: number, height: number, data: Uint8ClampedArray<ArrayBuffer>, options?: AvifEncodeOptions): Promise<ArrayBuffer> {
     return this.enqueue(
       () =>
         new Promise<ArrayBuffer>((resolve, reject) => {
@@ -127,16 +127,15 @@ class AvifClient {
             reject,
           });
 
-          const copy = new Uint8ClampedArray(data);
           const msg: AvifWorkerRequest = {
             id,
             type: 'encode',
             width,
             height,
-            data: copy,
+            data,
             options,
           };
-          worker.postMessage(msg, [copy.buffer]);
+          worker.postMessage(msg, [data.buffer]);
         }),
     );
   }
@@ -145,12 +144,12 @@ class AvifClient {
 export const avifClient = new AvifClient();
 
 /**
- * Encodes raw RGBA pixel data to an AVIF ArrayBuffer using the lazy WASM worker.
+ * Encodes raw RGBA pixel data to an AVIF ArrayBuffer using the lazy WASM worker. The pixels are transferred, not copied.
  */
 export async function encodeAvif(
   width: number,
   height: number,
-  data: Uint8ClampedArray,
+  data: Uint8ClampedArray<ArrayBuffer>,
   options?: AvifEncodeOptions,
 ): Promise<ArrayBuffer> {
   return avifClient.encode(width, height, data, options);

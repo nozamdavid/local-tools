@@ -3,6 +3,7 @@ import type { TargetFormat } from './matrix';
 import type { BatchResultItem } from '../../components/BatchResults';
 import { runFFmpeg, runFFmpegWithinMediaJob, WEBM_AUDIO_ENCODER } from '../../lib/ffmpeg';
 import { convertTransparentWebm } from '../../lib/transparentWebm';
+import { stopOnCancel } from '../../lib/useJob';
 import { withMediabunnyFallback, type MediabunnyOutput } from '../../lib/mediabunny';
 import { readZipEntry } from '../../lib/zip';
 import { decodeImage, loadImage, imageToCanvas, canvasToBlob, encodeBmp, encodeGif, encodeIco } from '../../lib/image';
@@ -23,6 +24,7 @@ export interface ConvertOptions {
   bitrate?: string;
   icoSize?: number;
   onProgress?: (ratio: number) => void;
+  signal?: AbortSignal;
 }
 
 export type ConvertResult = { type: 'single'; name: string; blob: Blob } | { type: 'batch'; items: BatchResultItem[] };
@@ -111,13 +113,8 @@ function quoteDelimitedValue(value: string | number | boolean | null, delimiter:
 }
 
 async function convertXlsxData(file: File, targetId: string, outName: string): Promise<ConvertResult> {
-  const { default: ExcelJS } = await import('exceljs');
-  const workbook = new ExcelJS.Workbook();
-  try {
-    await workbook.xlsx.load(await file.arrayBuffer());
-  } catch {
-    throw new Error('Could not read the spreadsheet. The file may be corrupt.');
-  }
+  const { loadWorkbook } = await import('../_office/loadWorkbook');
+  const workbook = await loadWorkbook(file);
 
   const budget = { rows: 0, cells: 0 };
   if (targetId === 'json') {
@@ -256,8 +253,11 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
     svgScale = '2x',
     bitrate = '192k',
     icoSize = 64,
-    onProgress,
+    onProgress: reportProgress,
+    signal,
   } = options;
+  // The media engines stop on the signal. Everything else stops at its next progress report.
+  const onProgress = reportProgress && signal ? stopOnCancel(reportProgress, signal) : reportProgress;
   const baseName = getBaseName(file.name);
   const outName = `${baseName}.${target.ext}`;
 
@@ -313,7 +313,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
         inputs: [{ name: inputName, data: file }],
         args,
         output: outputName,
-        onProgress,
+        onProgress: reportProgress,
+        signal,
       });
       return { type: 'single', name: outName, blob };
     }
@@ -328,7 +329,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
         inputs: [{ name: 'input.tiff', data: file }],
         args: ['-i', 'input.tiff', 'temp.png'],
         output: 'temp.png',
-        onProgress: (r) => onProgress?.(r * 0.5),
+        onProgress: (r) => reportProgress?.(r * 0.5),
+        signal,
       });
       const img = await loadImage(pngBlob);
       canvas = imageToCanvas(img);
@@ -416,7 +418,7 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
   // -------------------------------------------------------------
   if (detected.family === 'video' || detected.family === 'audio') {
     if (detected.family === 'video' && (target.family === 'video' || target.id === 'gif')) {
-      const transparent = await convertTransparentWebm(file, target.id, onProgress);
+      const transparent = await convertTransparentWebm(file, target.id, reportProgress, signal);
       if (transparent) return { type: 'single', name: outName, blob: transparent };
     }
 
@@ -521,7 +523,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
           requireAudio: isAudioOnlyOutput,
           allowDiscardedTrackTypes: isAudioOnlyOutput ? ['subtitle'] : [],
           audioEncoderFallback: audioCodec === 'aac' || audioCodec === 'mp3' ? audioCodec : undefined,
-          onProgress,
+          onProgress: reportProgress,
+          signal,
         },
         (fallbackProgress) =>
           runFFmpegWithinMediaJob({
@@ -529,6 +532,7 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
             args: ffmpegArgs,
             output: outputName,
             onProgress: fallbackProgress,
+            signal,
           }),
       );
     } else {
@@ -536,7 +540,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
         inputs: [{ name: inputName, data: file }],
         args: ffmpegArgs,
         output: outputName,
-        onProgress,
+        onProgress: reportProgress,
+        signal,
       });
     }
 
@@ -623,12 +628,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
   // -------------------------------------------------------------
   if (detected.id === 'docx' || detected.id === 'dotx') {
     if (target.id === 'html') {
-      const { renderAsync } = await import('docx-preview');
-      const container = document.createElement('div');
-      const buf = await file.arrayBuffer();
-      await renderAsync(buf, container);
-      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${baseName}</title></head><body>${container.innerHTML}</body></html>`;
-      return { type: 'single', name: outName, blob: new Blob([fullHtml], { type: 'text/html' }) };
+      const { docxToHtml } = await import('../_office/docxToHtml');
+      return { type: 'single', name: outName, blob: await docxToHtml(file, baseName) };
     }
 
     if (target.id === 'pdf') {

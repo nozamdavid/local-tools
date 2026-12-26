@@ -9,6 +9,7 @@ import { peekPendingFiles } from '../../lib/handoff';
 import { downloadBlob } from '../../lib/download';
 import { parseCsv, serializeCsv, detectDelimiter } from '../_tabular/csv';
 import styles from './Tool.module.css';
+import { showNotice } from '../../lib/notices';
 
 export default function TxtToCsvTool() {
   const { t } = useI18n();
@@ -93,7 +94,7 @@ export default function TxtToCsvTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -120,6 +121,7 @@ export default function TxtToCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'paste' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('paste')}
+              aria-pressed={inputTab === 'paste'}
             >
               {t('Paste text')}
             </button>
@@ -127,6 +129,7 @@ export default function TxtToCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'upload' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('upload')}
+              aria-pressed={inputTab === 'upload'}
             >
               {t('Upload file')}
             </button>

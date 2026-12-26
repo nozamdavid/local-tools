@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { AlertTriangle, RefreshCw, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { translate } from '../lib/i18n';
 import '../design/errors.css';
 
 export interface ErrorBoundaryProps {
@@ -47,20 +48,20 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="error-boundary-icon-wrapper" aria-hidden="true">
               <AlertTriangle className="error-boundary-icon" />
             </div>
-            <h1 className="error-boundary-title">This tool stopped responding</h1>
-            <p className="error-boundary-message">An unexpected error occurred while running this tool.</p>
+            <h1 className="error-boundary-title">{translate('This tool stopped responding')}</h1>
+            <p className="error-boundary-message">{translate('An unexpected error occurred while running this tool.')}</p>
             <div className="error-boundary-privacy-notice">
               <ShieldCheck className="error-boundary-privacy-icon" aria-hidden="true" />
-              <span>Your files stayed on your device and were never uploaded or transmitted.</span>
+              <span>{translate('Your files stayed on your device and were never uploaded or transmitted.')}</span>
             </div>
             <div className="error-boundary-actions">
               <button type="button" className="btn btn-primary" onClick={this.handleReset}>
                 <RefreshCw aria-hidden="true" />
-                Try again
+                {translate('Try again')}
               </button>
               <Link to="/" className="btn btn-secondary">
                 <ArrowLeft aria-hidden="true" />
-                Back to all tools
+                {translate('Back to all tools')}
               </Link>
             </div>
           </div>
@@ -82,6 +83,12 @@ export function RouteErrorBoundary({ children }: { children: ReactNode }) {
       {children}
     </ErrorBoundary>
   );
+}
+
+/** Catches a crash in the shell itself, without remounting the shell on every navigation. */
+export function AppErrorBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 export default ErrorBoundary;

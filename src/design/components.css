@@ -114,6 +114,17 @@
   width: var(--btn-h);
 }
 
+@media (pointer: coarse) {
+  .btn:not(.btn-lg) {
+    --btn-h: 44px;
+  }
+
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .btn-block {
   width: 100%;
 }
@@ -622,6 +633,27 @@
   color: var(--danger);
 }
 
+/* The app-wide notice for failed actions */
+.notice-region {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.notice {
+  align-items: center;
+  max-width: 560px;
+  margin: 0;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+}
+
 .status-text {
   font-size: var(--text-sm);
   color: var(--text-muted);
@@ -980,6 +1012,11 @@
   inset: 0 auto 0 0;
   width: 35% !important;
   animation: progress-slide 1.3s var(--ease-in-out) infinite;
+}
+
+.progress-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 @keyframes progress-slide {

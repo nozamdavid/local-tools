@@ -34,6 +34,7 @@ import { decodeImage, IMAGE_ACCEPT, EncodableMime } from '../../../lib/image';
 import { downloadBlob } from '../../../lib/download';
 import { withSuffix } from '../../../lib/format';
 import { clearPendingFiles } from '../../../lib/handoff';
+import { NoticeRegion } from '../../../components/Notice';
 import { rememberRecentFiles } from '../../../lib/recentFiles';
 import { getRotationCrop } from '../../../lib/rotationCrop';
 import { CanvasDocument, Layer, TextLayer, Adjustments } from '../_canvas/types';
@@ -44,6 +45,7 @@ import { useI18n } from '../../../lib/i18n';
 import { restorePhotoDraft, savePhotoDraft } from './photoDraft';
 import { flipPhoto, getBaseTransform, getPhotoRotationPreview, getPhotoRotationSurround, rotatePhoto } from './photoTransform';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 const TOOLS = [
   { id: 'select', label: 'Layers', icon: Layers },
@@ -136,7 +138,7 @@ export default function Tool() {
         },
       });
     } catch (error) {
-      if (isCurrent()) setLoadError(error instanceof Error ? error.message : 'Failed to decode image.');
+      if (isCurrent()) setLoadError(describeError(error, 'Failed to decode image.'));
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -173,6 +175,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [closeFailed, setCloseFailed] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   const [exportError, setExportError] = useState('');
   const closePending = useRef(false);
   const leaving = useRef(false);
@@ -211,6 +214,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
           if (leaving.current || snapshot !== latestDoc.current || savedDoc.current === snapshot) return true;
           const saved = await savePhotoDraft(file, snapshot, original);
           if (saved) savedDoc.current = snapshot;
+          if (attached.current) setUnsaved(!saved);
           return saved;
         })
         .catch(() => false);
@@ -235,9 +239,16 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
     const flushDraft = () => {
       if (!leaving.current) void queueDraftSave(latestDoc.current);
     };
+    const guard = (event: BeforeUnloadEvent) => {
+      if (leaving.current || savedDoc.current === latestDoc.current) return;
+      flushDraft();
+      event.preventDefault();
+    };
     window.addEventListener('pagehide', flushDraft);
+    window.addEventListener('beforeunload', guard);
     return () => {
       window.removeEventListener('pagehide', flushDraft);
+      window.removeEventListener('beforeunload', guard);
       flushDraft();
     };
   }, [queueDraftSave]);
@@ -513,7 +524,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
       const blob = await getExportBlob();
       if (attached.current && !leaving.current) downloadBlob(blob, exportFilename);
     } catch (error) {
-      if (attached.current) setExportError(error instanceof Error ? error.message : 'Export failed.');
+      if (attached.current) setExportError(describeError(error, 'Export failed.'));
     } finally {
       if (attached.current) setIsExporting(false);
     }
@@ -666,7 +677,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
             size="sm"
             className={styles.formatButton}
             title={t('Export settings')}
-            aria-label={`${t('Export settings')} (${exportLabel})`}
+            aria-label={`${exportLabel}, ${t('Export settings')}`}
             aria-pressed={activeTab === 'export'}
             aria-controls="photo-inspector"
             onClick={() => selectTool('export')}
@@ -715,6 +726,15 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
           </div>
         </div>
       )}
+      {unsaved && !closeFailed && (
+        <div className={styles.notice}>
+          <p role="alert">{t('Your edits are not being saved in this browser. Download the image before leaving.')}</p>
+          <Button size="sm" variant="secondary" onClick={() => void queueDraftSave(latestDoc.current)}>
+            {t('Retry save')}
+          </Button>
+        </div>
+      )}
+      <NoticeRegion />
       {exportError && (
         <p className={styles.notice} role="alert">
           {t(exportError)}
@@ -833,7 +853,12 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
                 <Field label={t('Aspect ratio preset')}>
                   <div className={styles.btnGroup}>
                     {['free', '1:1', '4:3', '16:9', '3:2', '9:16'].map((asp) => (
-                      <Button key={asp} variant={cropAspect === asp ? 'primary' : 'secondary'} onClick={() => handleAspectChange(asp)}>
+                      <Button
+                        key={asp}
+                        variant={cropAspect === asp ? 'primary' : 'secondary'}
+                        onClick={() => handleAspectChange(asp)}
+                        aria-pressed={cropAspect === asp}
+                      >
                         {asp === 'free' ? t('Free') : asp.toUpperCase()}
                       </Button>
                     ))}

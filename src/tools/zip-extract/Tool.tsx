@@ -6,14 +6,15 @@ import { FileDrop } from '../../components/FileDrop';
 import { ToolPage } from '../../components/ToolPage';
 import { downloadBlob } from '../../lib/download';
 import { formatBytes } from '../../lib/format';
-import { translate, useI18n } from '../../lib/i18n';
+import { useI18n } from '../../lib/i18n';
 import { zipFiles } from '../../lib/zip';
 import { getToolMeta } from '../registry';
 import { extractSelectedZipEntries, inspectZipFile, ZIP_EXTRACT_LIMITS, type ZipArchive } from './zip';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 function errorMessage(error: unknown): string {
-  return translate(error instanceof Error ? error.message : 'Could not open this ZIP archive.');
+  return describeError(error, 'Could not open this ZIP archive.');
 }
 
 function archiveOutputName(name: string): string {

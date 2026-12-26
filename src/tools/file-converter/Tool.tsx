@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -10,11 +10,11 @@ import { formatBytes } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { detectFormat, translateDetectedFormatLabel, type DetectedFormat, type FormatFamily } from './detect';
 import { getTargetFormats, type TargetFormat } from './matrix';
-import { executeConversion } from './engines';
 import { OFFICE_FORMATS } from './office';
 import styles from './Tool.module.css';
 import { jxlClient } from '../../lib/jxl';
 import { avifClient } from '../../lib/avif';
+import { describeError } from '../../lib/errors';
 
 export default function FileConverterTool() {
   const { t } = useI18n();
@@ -46,55 +46,11 @@ export default function FileConverterTool() {
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
-  const errorText = (message: string) => {
-    let match = message.match(/^Conversion from (.+) to (.+) is not supported\.$/);
-    if (match) return t('Conversion from {source} to {target} is not supported.', { source: match[1], target: match[2] });
-    match = message.match(/^Spreadsheet export exceeds the ([\d,]+)-row limit\.$/);
-    if (match) return t('Spreadsheet export exceeds the {count}-row limit.', { count: match[1] });
-    match = message.match(/^Spreadsheet export exceeds the ([\d,]+)-cell limit\.$/);
-    if (match) return t('Spreadsheet export exceeds the {count}-cell limit.', { count: match[1] });
-    match = message.match(/^(.+) exceeds the 32 MB XML limit\.$/);
-    if (match) return t('{label} exceeds the 32 MB XML limit.', { label: match[1] });
-    match = message.match(/^(.+) uses a DTD or entity declaration, which is not supported\.$/);
-    if (match) return t('{label} uses a DTD or entity declaration, which is not supported.', { label: match[1] });
-    match = message.match(/^Malformed XML in (.+): (.+)\.$/);
-    if (match) return t('Malformed XML in {label}: {message}.', { label: match[1], message: match[2] });
-    match = message.match(/^(.+) contains too many XML nodes\.$/);
-    if (match) return t('{label} contains too many XML nodes.', { label: match[1] });
-    match = message.match(/^(.+) must contain one XML document element\.$/);
-    if (match) return t('{label} must contain one XML document element.', { label: match[1] });
-    match = message.match(/^Spreadsheet repeat count must be between 1 and ([\d,]+)\.$/);
-    if (match) return t('Spreadsheet repeat count must be between 1 and {count}.', { count: match[1] });
-    match = message.match(/^Office package contains more than ([\d,]+) entries\.$/);
-    if (match) return t('Office package contains more than {count} entries.', { count: match[1] });
-    match = message.match(/^Office package entry (.+) exceeds the 32 MB uncompressed limit\.$/);
-    if (match) return t('Office package entry {path} exceeds the 32 MB uncompressed limit.', { path: match[1] });
-    match = message.match(/^Could not decompress office package entry (.+): (.+?)\.?$/);
-    if (match) return t('Could not decompress office package entry {path}: {message}.', { path: match[1], message: match[2] });
-    match = message.match(/^Could not read office package: (.+)\.$/);
-    if (match) return t('Could not read office package: {message}.', { message: match[1] });
-    match = message.match(/^Office package is missing (.+)\.$/);
-    if (match) return t('Office package is missing {path}.', { path: match[1] });
-    match = message.match(/^Corrupt office package entry (.+): checksum mismatch\.$/);
-    if (match) return t('Corrupt office package entry {path}: checksum mismatch.', { path: match[1] });
-    match = message.match(/^Office package entry (.+) is not valid UTF-8 XML\.$/);
-    if (match) return t('Office package entry {path} is not valid UTF-8 XML.', { path: match[1] });
-    match = message.match(/^Unsupported OpenDocument input format: (.+)\.$/);
-    if (match) return t('Unsupported OpenDocument input format: {format}.', { format: match[1] });
-    match = message.match(/^OpenDocument body does not contain (.+) content\.$/);
-    if (match) return t('OpenDocument body does not contain {family} content.', { family: match[1] });
-    match = message.match(/^OpenDocument (.+) cannot be exported to (.+)\.$/);
-    if (match) return t('OpenDocument {family} cannot be exported to {target}.', { family: match[1], target: match[2] });
-    match = message.match(/^EPUB cannot be exported to (.+)\.$/);
-    if (match) return t('EPUB cannot be exported to {target}.', { target: match[1] });
-    match = message.match(/^VSDX cannot be exported to (.+)\.$/);
-    if (match) return t('VSDX cannot be exported to {target}.', { target: match[1] });
-    match = message.match(/^Office conversion from (.+) to (.+) is not supported\.$/);
-    if (match) return t('Office conversion from {source} to {target} is not supported.', { source: match[1], target: match[2] });
-    return t(message);
-  };
   const [singleResult, setSingleResult] = useState<{ name: string; blob: Blob } | null>(null);
   const [batchResults, setBatchResults] = useState<BatchResultItem[] | null>(null);
+
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
 
   const qualityId = useId();
   const dpiId = useId();
@@ -113,6 +69,8 @@ export default function FileConverterTool() {
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const chosen = files[0];
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setFile(chosen);
     setDetecting(true);
     setDetected(null);
@@ -125,10 +83,12 @@ export default function FileConverterTool() {
 
     try {
       const format = await detectFormat(chosen);
+      if (signal.aborted) return;
       setDetected(format);
 
       if (format.family !== 'unknown') {
         const targets = await getTargetFormats(format, chosen);
+        if (signal.aborted) return;
         setTargetFamilies(targets);
 
         // Pick first available target by default
@@ -136,13 +96,15 @@ export default function FileConverterTool() {
         setSelectedTarget(first);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to inspect file');
+      if (!signal.aborted) setError(describeError(err, 'Failed to inspect file'));
     } finally {
-      setDetecting(false);
+      if (!signal.aborted) setDetecting(false);
     }
   };
 
   const handleReset = () => {
+    controller.current?.abort();
+    setDetecting(false);
     setFile(null);
     setDetected(null);
     setTargetFamilies(null);
@@ -154,14 +116,23 @@ export default function FileConverterTool() {
     setProgress(0);
   };
 
+  const cancelConversion = () => {
+    controller.current?.abort();
+    setConverting(false);
+    setProgress(0);
+  };
+
   const handleConvert = async () => {
     if (!file || !detected || !selectedTarget) return;
 
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setConverting(true);
     setProgress(0);
     setError(null);
 
     try {
+      const { executeConversion } = await import('./engines');
       const result = await executeConversion({
         file,
         detected,
@@ -172,7 +143,9 @@ export default function FileConverterTool() {
         svgScale,
         bitrate,
         onProgress: setProgress,
+        signal,
       });
+      if (signal.aborted) return;
 
       if (result.type === 'single') {
         setSingleResult({ name: result.name, blob: result.blob });
@@ -180,9 +153,9 @@ export default function FileConverterTool() {
         setBatchResults(result.items);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Conversion failed');
+      if (!signal.aborted) setError(describeError(err, 'Conversion failed'));
     } finally {
-      setConverting(false);
+      if (!signal.aborted) setConverting(false);
     }
   };
 
@@ -204,7 +177,7 @@ export default function FileConverterTool() {
         />
       ) : (
         <div className={styles.container}>
-          {error && <div className="error-banner">{errorText(error)}</div>}
+          {error && <div className="error-banner">{error}</div>}
 
           {/* 1. Results View */}
           {singleResult ? (
@@ -220,7 +193,11 @@ export default function FileConverterTool() {
           ) : detecting ? (
             <ProgressBar value={0.5} label={t('Detecting real file format from content signatures...')} />
           ) : converting ? (
-            <ProgressBar value={progress} label={t('Converting to {format}...', { format: selectedTarget?.label || t('target format') })} />
+            <ProgressBar
+              value={progress}
+              label={t('Converting to {format}...', { format: selectedTarget?.label || t('target format') })}
+              onCancel={cancelConversion}
+            />
           ) : detected ? (
             <div className={styles.container}>
               {/* 2. Detection Card */}
@@ -377,15 +354,24 @@ export default function FileConverterTool() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                             <input
                               type="color"
+                              aria-label={t('Background colour')}
                               value={bgColor}
                               onChange={(e) => setBgColor(e.target.value)}
                               style={{ width: '40px', height: '36px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                             />
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
-                              <Button variant={bgColor === '#ffffff' ? 'primary' : 'secondary'} onClick={() => setBgColor('#ffffff')}>
+                              <Button
+                                variant={bgColor === '#ffffff' ? 'primary' : 'secondary'}
+                                onClick={() => setBgColor('#ffffff')}
+                                aria-pressed={bgColor === '#ffffff'}
+                              >
                                 {t('White')}
                               </Button>
-                              <Button variant={bgColor === '#000000' ? 'primary' : 'secondary'} onClick={() => setBgColor('#000000')}>
+                              <Button
+                                variant={bgColor === '#000000' ? 'primary' : 'secondary'}
+                                onClick={() => setBgColor('#000000')}
+                                aria-pressed={bgColor === '#000000'}
+                              >
                                 {t('Black')}
                               </Button>
                             </div>

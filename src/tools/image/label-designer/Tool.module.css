@@ -118,7 +118,7 @@
 
 .elementSelected {
   border: 1.5px solid var(--accent) !important;
-  box-shadow: 0 0 0 1px rgba(192, 38, 211, 0.2);
+  box-shadow: 0 0 0 1px var(--focus-ring);
 }
 
 .resizeHandle {
@@ -145,16 +145,16 @@
 }
 
 .sheetPage {
-  background: white;
+  background: var(--paper);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
   position: relative;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--paper-line);
 }
 
 .tiledLabel {
   position: absolute;
-  border: 1px dashed #cbd5e1;
-  background: white;
+  border: 1px dashed var(--paper-line);
+  background: var(--paper);
   overflow: hidden;
   box-sizing: border-box;
 }

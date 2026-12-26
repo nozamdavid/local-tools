@@ -12,6 +12,8 @@ import { parseFFmpegLog, type ParsedVideoInfo } from './parse';
 import { useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
+import { showNotice } from '../../lib/notices';
 
 interface FullReport {
   file: {
@@ -171,7 +173,7 @@ export default function VideoInfoTool() {
 
       setReport(fullReport);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to inspect file');
+      setError(describeError(err, 'Failed to inspect file'));
     } finally {
       setLoading(false);
     }
@@ -236,7 +238,7 @@ export default function VideoInfoTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 

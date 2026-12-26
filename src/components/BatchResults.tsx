@@ -10,6 +10,7 @@ import { CopyImageButton } from './CopyImageButton';
 import { useFocusFallback } from './useFocusFallback';
 import { ContinueWith } from './ContinueWith';
 import { useI18n } from '../lib/i18n';
+import { describeError } from '../lib/errors';
 
 export interface BatchResultItem {
   name: string;
@@ -111,7 +112,7 @@ export function BatchResults({ items, onReset }: BatchResultsProps) {
       const zip = await zipFiles(items);
       if (!request.signal.aborted) downloadBlob(zip, ARCHIVE_FILENAME);
     } catch (err) {
-      if (!request.signal.aborted) setError(err instanceof Error ? err.message : t('Could not create the ZIP file.'));
+      if (!request.signal.aborted) setError(describeError(err, 'Could not create the ZIP file.'));
     } finally {
       archiveRequest.current = null;
       if (!request.signal.aborted) setZipping(false);

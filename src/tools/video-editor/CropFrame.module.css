@@ -12,7 +12,7 @@
   position: relative;
   width: min(calc(100cqw - 0.5rem), calc((100cqh - 0.5rem) * var(--aspect)));
   aspect-ratio: var(--aspect);
-  background: #000;
+  background: var(--stage);
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -63,7 +63,7 @@
   content: '';
   width: 10px;
   height: 10px;
-  border: 1px solid var(--signal-ink, #000);
+  border: 1px solid var(--signal-ink);
   border-radius: 2px;
   background: var(--crop-edge);
 }

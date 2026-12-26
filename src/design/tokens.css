@@ -41,7 +41,7 @@
   --blue-600: #2459c4;
   --blue-300: #8db4ff;
   --orange-500: #ea6a12;
-  --orange-600: #c2510a;
+  --orange-600: #bd4e09;
   --orange-300: #ffad70;
   --green-500: #12a172;
   --green-600: #0b7d57;
@@ -123,6 +123,30 @@
   /* Checkerboard for transparent image previews */
   --checker-a: light-dark(#ffffff, #1b1e25);
   --checker-b: light-dark(#eceef2, #23272f);
+
+  /* Content that keeps its colours in both themes: media stages, document pages and overlays on them */
+  --stage: #000000;
+  --stage-soft: #2b2b2b;
+  --on-stage: #ffffff;
+  --stage-scrim: rgb(0 0 0 / 0.72);
+  --stage-info: var(--blue-300);
+  --stage-warning: var(--amber-300);
+  --stage-danger: var(--red-300);
+  --paper: #ffffff;
+  --paper-ink: var(--gray-900);
+  --paper-muted: var(--gray-550);
+  --paper-line: var(--gray-200);
+
+  /* Home intake panel */
+  --signal-hover: #b7e642;
+  --signal-text: light-dark(#4a6800, var(--signal));
+  --panel: light-dark(#eeefe9, #20221f);
+  --panel-line: light-dark(#bdc2b5, #4b5146);
+
+  /* 3D viewer environments */
+  --mesh-studio: radial-gradient(ellipse at 50% 30%, #353a40, #1a1d21 80%);
+  --mesh-daylight: radial-gradient(ellipse at 50% 25%, #4b5969, #20272f 82%);
+  --mesh-warm: radial-gradient(ellipse at 50% 28%, #504139, #241e1d 82%);
 
   /* ---------- 3. Scales ---------- */
 

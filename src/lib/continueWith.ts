@@ -7,11 +7,33 @@ export interface ResultFileBlob {
   blob: Blob;
 }
 
-const CONTEXTUAL_NEXT_TOOLS: Record<string, string[]> = {
+/** Steps people often take after a tool. A target that cannot open the output is skipped. */
+export const CONTEXTUAL_NEXT_TOOLS: Record<string, string[]> = {
   'pdf-scan-to-pdf': ['pdf-ocr'],
   'img-resize': ['img-compress'],
   'img-convert': ['img-compress'],
+  'img-heic-to-jpg': ['img-compress'],
+  'img-exif-remover': ['img-compress'],
+  'img-screenshot-to-pdf': ['pdf-ocr'],
+  'img-image-to-pdf': ['pdf-compress'],
+  'pdf-jpg-to-pdf': ['pdf-compress'],
+  'pdf-merge': ['pdf-page-numbers', 'pdf-compress'],
+  'pdf-organize': ['pdf-page-numbers'],
+  'pdf-word-to-pdf': ['pdf-merge', 'pdf-protect'],
+  'pdf-excel-to-pdf': ['pdf-merge', 'pdf-protect'],
+  'pdf-powerpoint-to-pdf': ['pdf-compress'],
+  'pdf-sign': ['pdf-protect'],
+  'pdf-redact': ['pdf-metadata-cleaner', 'pdf-protect'],
+  'pdf-unlock': ['pdf-edit'],
   'audio-extract': ['audio-trim'],
+  'video-health': ['compress'],
+  trim: ['video-editor', 'compress'],
+  merge: ['compress'],
+  'remove-audio': ['add-soundtrack'],
+  'three-convert': ['three-viewer'],
+  'three-simplify': ['three-viewer'],
+  'json-csv': ['csv-viewer'],
+  'txt-to-csv': ['csv-viewer'],
 };
 
 /** Wraps output blobs in named Files for the in-memory tool handoff. */

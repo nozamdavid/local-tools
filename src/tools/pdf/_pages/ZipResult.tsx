@@ -1,6 +1,7 @@
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
 import { Button } from '../../../components/Controls';
+import { ResultRegion } from '../../../components/ResultRegion';
 import { useI18n } from '../../../lib/i18n';
 
 export interface ZipResultProps {
@@ -14,7 +15,10 @@ export interface ZipResultProps {
 export function ZipResult({ zip, zipName, items, onReset }: ZipResultProps) {
   const { t } = useI18n();
   return (
-    <div className="batch-results">
+    <ResultRegion
+      className="batch-results"
+      label={items.length === 1 ? t('Results: one file ready') : t('Results: {count} files ready', { count: items.length })}
+    >
       <ul className="batch-list">
         {items.map((item) => (
           <li className="batch-item" key={item.name}>
@@ -49,6 +53,6 @@ export function ZipResult({ zip, zipName, items, onReset }: ZipResultProps) {
           {t('Download')}
         </Button>
       </div>
-    </div>
+    </ResultRegion>
   );
 }

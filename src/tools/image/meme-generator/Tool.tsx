@@ -13,6 +13,7 @@ import { CanvasStage } from '../_canvas/CanvasStage';
 import { exportDocument } from '../_canvas/render';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { notifyError } from '../../../lib/notices';
 
 type AspectRatio = '1:1' | '4:5' | '16:9';
 
@@ -117,7 +118,7 @@ export default function Tool() {
       setHasSource(true);
       setSelectedLayerId('meme-top');
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Failed to decode image.'));
+      notifyError(err, 'Failed to decode image.');
     }
   };
 
@@ -165,7 +166,7 @@ export default function Tool() {
     const extraLayer: TextLayer = {
       id: newId,
       type: 'text',
-      text: 'EXTRA CAPTION',
+      text: t('EXTRA CAPTION'),
       x: Math.round((doc.width - w) / 2),
       y: Math.round((doc.height - h) / 2),
       width: w,
@@ -221,7 +222,7 @@ export default function Tool() {
     try {
       downloadBlob(await getExportBlob(), exportFilename);
     } catch (err) {
-      alert(t(err instanceof Error ? err.message : 'Export failed.'));
+      notifyError(err, 'Export failed.');
     }
   };
 
@@ -246,7 +247,12 @@ export default function Tool() {
               <Field label={t('Aspect ratio')}>
                 <div className={styles.btnGroup}>
                   {(['1:1', '4:5', '16:9'] as AspectRatio[]).map((asp) => (
-                    <Button key={asp} variant={blankAspect === asp ? 'primary' : 'secondary'} onClick={() => setBlankAspect(asp)}>
+                    <Button
+                      key={asp}
+                      variant={blankAspect === asp ? 'primary' : 'secondary'}
+                      onClick={() => setBlankAspect(asp)}
+                      aria-pressed={blankAspect === asp}
+                    >
                       {asp === '1:1' && t('1:1 Square')}
                       {asp === '4:5' && t('4:5 Portrait')}
                       {asp === '16:9' && t('16:9 Landscape')}

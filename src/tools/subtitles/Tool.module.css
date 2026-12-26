@@ -33,7 +33,7 @@
   max-width: 720px;
   max-height: 400px;
   border-radius: var(--radius-sm);
-  background-color: #000000;
+  background-color: var(--stage);
 }
 
 .cuesSection {

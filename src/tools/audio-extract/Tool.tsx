@@ -87,7 +87,7 @@ export default function AudioExtractTool() {
   const handleExtract = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const dot = file.name.lastIndexOf('.');
       const inputExt = dot > 0 ? file.name.slice(dot).replace(/[^\w.]/g, '') : '.mp4';
       const inputName = `input${inputExt}`;
@@ -111,6 +111,7 @@ export default function AudioExtractTool() {
             allowDiscardedTrackTypes: ['video'],
             audioEncoderFallback: format === 'wav' ? undefined : (codec as 'aac' | 'mp3'),
             onProgress: setProgress,
+            signal,
           },
           (onProgress) =>
             runFFmpegWithinMediaJob({
@@ -118,6 +119,7 @@ export default function AudioExtractTool() {
               args: ['-i', inputName, '-vn', ...codecArgs(format, bitrate), outputName],
               output: outputName,
               onProgress,
+              signal,
             }),
         );
       } catch (err) {
@@ -171,7 +173,7 @@ export default function AudioExtractTool() {
               <SourcePreview file={file} note="Source video preview. Audio encoding settings are applied during export." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Extracting audio...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Extracting audio...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Audio format')}>

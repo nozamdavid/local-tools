@@ -65,6 +65,9 @@ Theme-dependent colours resolve through `light-dark()`. Charcoal is the first-vi
 | `--success`, `--warning`, `--danger`, `--info` + `-soft` + `-border` | Status text, tint and outline. `--danger-solid` for destructive buttons |
 | `--media-{file,video,image,pdf,3d}` + `-soft` | Media family hues. Set `data-media="pdf"` on an element to get `--tone` / `--tone-soft` |
 | `--checker-a` / `--checker-b` | Transparency checkerboard (`.checker`) |
+| `--stage` / `--stage-soft` / `--on-stage` / `--stage-scrim` | Media backdrops, and text and scrims over media. Same in both themes |
+| `--stage-info` / `--stage-warning` / `--stage-danger` | Guides and marks drawn over media. Same in both themes |
+| `--paper` / `--paper-ink` / `--paper-muted` / `--paper-line` | Document pages and printed content. Same in both themes |
 
 ## Scales
 
@@ -100,6 +103,6 @@ Global classes that tools use directly: `.meta-chips` / `.meta-chip`, `.error-ba
 - Prefer the shared components. Use a `Tool.module.css` only for layout specific to the tool (canvases, page grids).
 - Keep the controls required for the primary task visible. Group secondary contextual settings in native `<details className="tool-options">` and `.tool-options-body`.
 - Inside `.tool-content`, unstyled `<button>`, text inputs, `<select>`, `<textarea>`, tables and `code` get design-system defaults at zero specificity. Any module class overrides them.
-- Use semantic tokens only. The old `--color-*` names were removed.
-- Dark editing canvases (video/image stages) may keep a fixed dark backdrop on purpose. Everything around them uses tokens.
+- Use semantic tokens only. The old `--color-*` names were removed. `src/design/colors.test.ts` fails on fixed colours in CSS modules and inline styles.
+- Dark editing canvases (video/image stages) may keep a fixed dark backdrop on purpose, through the `--stage` tokens. Everything around them uses tokens.
 - Category navigation uses media-family icons inside `MediaTile`; tool rows, search results, tool headers, and continue actions use `getToolIcon(meta)` from `src/design/tool-icons.ts`. Keep `MediaTile` colours tied to the media family.

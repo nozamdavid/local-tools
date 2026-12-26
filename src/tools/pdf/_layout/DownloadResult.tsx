@@ -1,4 +1,5 @@
 import { Button } from '../../../components/Controls';
+import { ResultRegion } from '../../../components/ResultRegion';
 import { downloadBlob } from '../../../lib/download';
 import { formatBytes } from '../../../lib/format';
 import { useI18n } from '../../../lib/i18n';
@@ -14,7 +15,7 @@ export interface DownloadResultProps {
 export function DownloadResult({ blob, filename, summary, onReset }: DownloadResultProps) {
   const { t } = useI18n();
   return (
-    <div className="result-panel">
+    <ResultRegion className="result-panel" label={t('Results: one file ready')}>
       {summary && <p style={{ margin: '0 0 1rem', color: 'var(--text-muted)' }}>{summary}</p>}
 
       <div className="stats-row">
@@ -38,6 +39,6 @@ export function DownloadResult({ blob, filename, summary, onReset }: DownloadRes
           {t('Download')}
         </Button>
       </div>
-    </div>
+    </ResultRegion>
   );
 }

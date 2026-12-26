@@ -34,6 +34,7 @@ import {
 import type { WhisperTranscriptionJob } from '../_whisper/whisperClient';
 import type { SubtitleStyleOptions } from './burnSubtitles';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 function CueTimeInput({
   value,
@@ -109,6 +110,7 @@ export default function SubtitlesTool() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeTranscriptionJobRef = useRef<WhisperTranscriptionJob | null>(null);
   const activeSessionRef = useRef(0);
+  const exportController = useRef<AbortController | null>(null);
   const originalUrl = useObjectUrl(file);
 
   const [vttBlobUrl, setVttBlobUrl] = useState<string | null>(null);
@@ -175,6 +177,7 @@ export default function SubtitlesTool() {
   useEffect(
     () => () => {
       activeSessionRef.current++;
+      exportController.current?.abort();
       activeTranscriptionJobRef.current?.abort();
     },
     [],
@@ -213,7 +216,7 @@ export default function SubtitlesTool() {
         setParsedSource(parsed);
         setCues(parsed.cues);
       } catch (err: unknown) {
-        if (session === activeSessionRef.current) setMetaError(err instanceof Error ? err.message : String(err));
+        if (session === activeSessionRef.current) setMetaError(describeError(err));
       } finally {
         if (session === activeSessionRef.current) setIsParsingSidecar(false);
       }
@@ -228,8 +231,15 @@ export default function SubtitlesTool() {
     }
   };
 
+  const cancelExport = () => {
+    activeSessionRef.current++;
+    exportController.current?.abort();
+    setIsExporting(false);
+  };
+
   const handleReset = () => {
     activeSessionRef.current++;
+    exportController.current?.abort();
     if (activeTranscriptionJobRef.current) {
       activeTranscriptionJobRef.current.abort();
       activeTranscriptionJobRef.current = null;
@@ -276,7 +286,7 @@ export default function SubtitlesTool() {
 
       if (session === activeSessionRef.current) setCues(result.cues);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = describeError(err);
       if (session === activeSessionRef.current && msg !== 'Transcription cancelled') {
         setTranscribeError(msg);
       }
@@ -323,7 +333,7 @@ export default function SubtitlesTool() {
       id: `cue-${Date.now()}-${Math.random()}`,
       start,
       end,
-      text: 'New subtitle text',
+      text: t('New subtitle text'),
     };
     setCues((prev) => (prev ? [...prev, newCue] : [newCue]));
   };
@@ -344,7 +354,7 @@ export default function SubtitlesTool() {
       downloadBlob(blob, replaceExt(file.name, '.srt'));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
@@ -356,7 +366,7 @@ export default function SubtitlesTool() {
       downloadBlob(blob, replaceExt(file.name, '.vtt'));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
@@ -371,13 +381,14 @@ export default function SubtitlesTool() {
       setCues(shiftSubtitleCues(cues, shift));
       setExportError(null);
     } catch (err: unknown) {
-      setExportError(err instanceof Error ? err.message : String(err));
+      setExportError(describeError(err));
     }
   };
 
   const handleBurnIn = async () => {
     if (!file || !cues || !isVideoSource) return;
     const session = activeSessionRef.current;
+    const { signal } = (exportController.current = new AbortController());
     setIsExporting(true);
     setExportError(null);
     setExportLabel(t('Rendering and burning subtitles into video...'));
@@ -394,9 +405,17 @@ export default function SubtitlesTool() {
         position,
       };
 
-      const burnedBlob = await burnSubtitlesIntoVideo(file, cues, style, videoMeta?.width || 1280, videoMeta?.height || 720, (ratio) => {
-        if (session === activeSessionRef.current) setExportRatio(ratio);
-      });
+      const burnedBlob = await burnSubtitlesIntoVideo(
+        file,
+        cues,
+        style,
+        videoMeta?.width || 1280,
+        videoMeta?.height || 720,
+        (ratio) => {
+          if (session === activeSessionRef.current) setExportRatio(ratio);
+        },
+        signal,
+      );
 
       if (session === activeSessionRef.current) {
         setExportedResult({
@@ -405,7 +424,7 @@ export default function SubtitlesTool() {
         });
       }
     } catch (err: unknown) {
-      if (session === activeSessionRef.current) setExportError(err instanceof Error ? err.message : String(err));
+      if (session === activeSessionRef.current) setExportError(describeError(err));
     } finally {
       if (session === activeSessionRef.current) setIsExporting(false);
     }
@@ -414,6 +433,7 @@ export default function SubtitlesTool() {
   const handleEmbedSoft = async () => {
     if (!file || !cues || !isVideoSource) return;
     const session = activeSessionRef.current;
+    const { signal } = (exportController.current = new AbortController());
     setIsExporting(true);
     setExportError(null);
     setExportLabel(t('Embedding soft subtitles track into MP4...'));
@@ -422,9 +442,14 @@ export default function SubtitlesTool() {
     try {
       const { embedSoftSubtitles } = await import('./embedSubtitles');
       if (session !== activeSessionRef.current) return;
-      const softBlob = await embedSoftSubtitles(file, cues, (ratio) => {
-        if (session === activeSessionRef.current) setExportRatio(ratio);
-      });
+      const softBlob = await embedSoftSubtitles(
+        file,
+        cues,
+        (ratio) => {
+          if (session === activeSessionRef.current) setExportRatio(ratio);
+        },
+        signal,
+      );
 
       if (session === activeSessionRef.current) {
         setExportedResult({
@@ -433,7 +458,7 @@ export default function SubtitlesTool() {
         });
       }
     } catch (err: unknown) {
-      if (session === activeSessionRef.current) setExportError(err instanceof Error ? err.message : String(err));
+      if (session === activeSessionRef.current) setExportError(describeError(err));
     } finally {
       if (session === activeSessionRef.current) setIsExporting(false);
     }
@@ -517,7 +542,7 @@ export default function SubtitlesTool() {
             </div>
           ) : isExporting ? (
             <div style={{ marginTop: '1rem' }}>
-              <ProgressBar value={exportRatio} label={exportLabel || t('Processing video...')} />
+              <ProgressBar value={exportRatio} label={exportLabel || t('Processing video...')} onCancel={cancelExport} />
             </div>
           ) : exportedResult ? (
             <ResultPanel

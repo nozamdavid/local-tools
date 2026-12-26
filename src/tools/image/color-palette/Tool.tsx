@@ -10,6 +10,8 @@ import { downloadBlob } from '../../../lib/download';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { type PaletteColor, extractPalette, generatePaletteStripBlob } from '../_color/palette';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
+import { showNotice } from '../../../lib/notices';
 
 export default function ColorPaletteTool() {
   const { t } = useI18n();
@@ -57,7 +59,7 @@ export default function ColorPaletteTool() {
       setImgElement(img);
       runExtraction(img, colorCount);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to decode image'));
+      setError(describeError(err, 'Failed to decode image'));
     }
   };
 
@@ -82,7 +84,7 @@ export default function ColorPaletteTool() {
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -113,7 +115,7 @@ export default function ColorPaletteTool() {
     try {
       downloadBlob(await getPngStrip(), pngFilename);
     } catch (err) {
-      setError(err instanceof Error ? t(err.message) : t('Failed to generate PNG palette strip'));
+      setError(describeError(err, 'Failed to generate PNG palette strip'));
     }
   };
 
@@ -134,7 +136,7 @@ export default function ColorPaletteTool() {
             <div className={styles.controlsRow}>
               <div className={styles.sliderWrapper}>
                 <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{t('Colours')}:</span>
-                <Slider min={5} max={12} step={1} value={colorCount} onChange={handleCountChange} />
+                <Slider aria-label={t('Colours')} min={5} max={12} step={1} value={colorCount} onChange={handleCountChange} />
               </div>
 
               <Button variant="secondary" onClick={handleReset}>
@@ -213,6 +215,7 @@ export default function ColorPaletteTool() {
                         variant={exportMode === 'css' ? 'primary' : 'secondary'}
                         onClick={() => setExportMode('css')}
                         style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}
+                        aria-pressed={exportMode === 'css'}
                       >
                         {t('CSS variables')}
                       </Button>
@@ -220,13 +223,19 @@ export default function ColorPaletteTool() {
                         variant={exportMode === 'json' ? 'primary' : 'secondary'}
                         onClick={() => setExportMode('json')}
                         style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}
+                        aria-pressed={exportMode === 'json'}
                       >
                         JSON
                       </Button>
                     </div>
                   </div>
 
-                  <textarea readOnly className={styles.exportTextarea} value={exportMode === 'css' ? getCssVariables() : getJsonExport()} />
+                  <textarea
+                    readOnly
+                    aria-label={exportMode === 'css' ? 'CSS' : 'JSON'}
+                    className={styles.exportTextarea}
+                    value={exportMode === 'css' ? getCssVariables() : getJsonExport()}
+                  />
 
                   <div className={styles.exportActions}>
                     <Button

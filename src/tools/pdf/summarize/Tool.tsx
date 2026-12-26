@@ -4,7 +4,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useI18n } from '../../../lib/i18n';
+import { translateMessage, useI18n } from '../../../lib/i18n';
 import { copyText } from '../../../lib/clipboard';
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
@@ -12,8 +12,8 @@ import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { usePdfSource } from '../_thumbs/usePdfSource';
 import { chunkTextForInference, SUMMARIZE_MODELS, AiJob } from '../_ai';
 import { usePdfText } from '../_ai/usePdfText';
-import { translateAiProgressLabel } from '../_ai/progress';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 export default function SummarizeTool() {
   const { t } = useI18n();
@@ -117,7 +117,7 @@ export default function SummarizeTool() {
       if (err instanceof Error && err.message.includes('cancelled')) {
         // User cancelled intentionally
       } else {
-        setError(err instanceof Error ? err.message : 'Summarization failed.');
+        setError(describeError(err, 'Summarization failed.'));
       }
     } finally {
       activeJob.current = null;
@@ -284,7 +284,7 @@ export default function SummarizeTool() {
 
           {running && (
             <div style={{ marginTop: '1.5rem' }}>
-              <ProgressBar value={progressRatio} label={translateAiProgressLabel(progressLabel || 'Running summarization...', t)} />
+              <ProgressBar value={progressRatio} label={translateMessage(progressLabel || 'Running summarization...')} />
               <div className="action-buttons" style={{ marginTop: '1rem' }}>
                 <Button
                   variant="secondary"

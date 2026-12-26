@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { loadPdfDocument } from '../../image/_pdf/pdfRenderer';
@@ -13,6 +13,7 @@ import { baseName } from '../_pages/pdfPages';
 import { QpdfError, runQpdf } from '../_qpdf/qpdf';
 import { rasterizePdf } from '../_qpdf/rasterize';
 import { rebuildXref } from '../_qpdf/rebuildXref';
+import { describeError } from '../../../lib/errors';
 
 type Method = 'qpdf' | 'rebuilt' | 'render';
 
@@ -51,7 +52,8 @@ export default function RepairPdfTool() {
     if (!file) return;
     const source = file;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const input = new Uint8Array(await source.arrayBuffer());
 
@@ -84,12 +86,9 @@ export default function RepairPdfTool() {
       } catch (err) {
         if (err instanceof Error && err.name === 'PasswordException')
           throw new Error(t('This PDF is password protected. Remove the password with the Unlock PDF tool first.'), { cause: err });
-        throw new Error(
-          t('This PDF is too damaged to repair: {detail}', { detail: err instanceof Error ? err.message : t('no pages could be read.') }),
-          {
-            cause: err,
-          },
-        );
+        throw new Error(t('This PDF is too damaged to repair: {detail}', { detail: describeError(err, 'no pages could be read.') }), {
+          cause: err,
+        });
       }
 
       try {
@@ -157,7 +156,7 @@ export default function RepairPdfTool() {
           </p>
 
           {job.status === 'running' ? (
-            <ProgressBar value={job.progress} label={t('Repairing…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Repairing…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button variant="secondary" onClick={reset}>

@@ -25,7 +25,7 @@
   max-height: 520px;
   overflow: hidden;
   border-radius: 8px;
-  background: repeating-conic-gradient(#80808018 0% 25%, #80808008 0% 50%) 50% / 16px 16px;
+  background: repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 16px 16px;
 }
 
 .canvas {
@@ -75,7 +75,7 @@
 .compareButton:active,
 .compareButtonActive {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: transparent;
 }
 

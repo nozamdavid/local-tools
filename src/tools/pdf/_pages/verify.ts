@@ -2,7 +2,7 @@ import { PDFDocument, PDFName, PDFArray, PDFDict, StandardFonts, rgb } from 'pdf
 import { runQpdf } from '../_qpdf/qpdf';
 import { openPdf, copyPagesToPdf, cleanDanglingLinks, PasswordRequiredError, IncorrectPasswordError } from './pdfPages';
 import { sanitizeHtml } from '../html-to-pdf/convert';
-import { createStage } from '../_render/render';
+import { createStage } from '../../_office/renderStage';
 import { neutralizeOfficeRels } from '../../../lib/inertMarkup';
 
 export interface PageVerifyResults {

@@ -150,7 +150,8 @@ class JxlClient {
     );
   }
 
-  public encode(width: number, height: number, data: Uint8ClampedArray, options?: JxlEncodeOptions): Promise<ArrayBuffer> {
+  /** Transfers `data` to the worker, so the caller can no longer read it. */
+  public encode(width: number, height: number, data: Uint8ClampedArray<ArrayBuffer>, options?: JxlEncodeOptions): Promise<ArrayBuffer> {
     return this.enqueue(
       () =>
         new Promise<ArrayBuffer>((resolve, reject) => {
@@ -167,17 +168,15 @@ class JxlClient {
             reject,
           });
 
-          // Copy pixel buffer if needed so we can transfer safely
-          const copy = new Uint8ClampedArray(data);
           const msg: JxlWorkerRequest = {
             id,
             type: 'encode',
             width,
             height,
-            data: copy,
+            data,
             options,
           };
-          worker.postMessage(msg, [copy.buffer]);
+          worker.postMessage(msg, [data.buffer]);
         }),
     );
   }
@@ -186,13 +185,11 @@ class JxlClient {
 export const jxlClient = new JxlClient();
 
 /**
- * Decodes a JPEG XL buffer into raw browser ImageData.
+ * Decodes a JPEG XL buffer into raw browser ImageData. An ArrayBuffer is transferred to the worker, not copied.
  */
 export async function decodeJxl(buffer: ArrayBuffer | Uint8Array): Promise<ImageData> {
   const buf =
-    buffer instanceof Uint8Array
-      ? (buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer)
-      : buffer.slice(0);
+    buffer instanceof Uint8Array ? (buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer) : buffer;
   return jxlClient.decode(buf);
 }
 
@@ -229,7 +226,7 @@ export async function decodeJxlToBlob(buffer: ArrayBuffer | Uint8Array): Promise
 }
 
 /**
- * Encodes browser ImageData into a JPEG XL (.jxl) Blob.
+ * Encodes browser ImageData into a JPEG XL (.jxl) Blob. The pixels are transferred to the worker.
  */
 export async function encodeJxl(imageData: ImageData, options?: JxlEncodeOptions): Promise<Blob> {
   const encoded = await jxlClient.encode(imageData.width, imageData.height, imageData.data, options);

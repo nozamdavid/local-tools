@@ -19,6 +19,8 @@ import {
   parseHex,
 } from '../_color/convert';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
+import { showNotice } from '../../../lib/notices';
 
 interface ColorEntry {
   rgba: RGBA;
@@ -98,7 +100,7 @@ export default function ColorPickerTool() {
       setSelectedColor(initialEntry);
       setHistory([initialEntry]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load image');
+      setError(describeError(err, 'Failed to load image'));
     }
   };
 
@@ -238,7 +240,7 @@ export default function ColorPickerTool() {
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       setCopiedKey(null);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 

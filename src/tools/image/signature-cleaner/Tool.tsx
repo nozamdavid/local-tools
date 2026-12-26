@@ -9,6 +9,7 @@ import { CopyImageButton } from '../../../components/CopyImageButton';
 import { formatBytes } from '../../../lib/format';
 import { cleanSignaturePixels, cropImageData, type CleanerOptions } from '../_utility/cleaner';
 import { useI18n } from '../../../lib/i18n';
+import { describeError } from '../../../lib/errors';
 
 type PresetType = 'signature' | 'stamp';
 type OutputMode = 'transparent' | 'white';
@@ -78,7 +79,7 @@ export default function SignatureCleanerTool() {
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       setSourceData(imgData);
     } catch (err) {
-      if (sequence === loadSequence.current) setError(err instanceof Error ? err.message : 'Failed to load image');
+      if (sequence === loadSequence.current) setError(describeError(err, 'Failed to load image'));
     }
   }, []);
 
@@ -139,11 +140,11 @@ export default function SignatureCleanerTool() {
           if (active) setResultBlob(blob);
         },
         (err: unknown) => {
-          if (active) setError(err instanceof Error ? err.message : 'Error cleaning signature');
+          if (active) setError(describeError(err, 'Error cleaning signature'));
         },
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cleaning signature');
+      setError(describeError(err, 'Error cleaning signature'));
     }
     return () => {
       active = false;
@@ -246,7 +247,7 @@ export default function SignatureCleanerTool() {
             </div>
 
             {error && (
-              <div style={{ color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem', borderRadius: '8px' }}>
+              <div className="error-banner" role="alert">
                 {t(error)}
               </div>
             )}
@@ -254,9 +255,9 @@ export default function SignatureCleanerTool() {
             {isEmpty && (
               <div
                 style={{
-                  color: '#eab308',
-                  background: 'rgba(234, 179, 8, 0.1)',
-                  border: '1px solid rgba(234, 179, 8, 0.25)',
+                  color: 'var(--warning)',
+                  background: 'var(--warning-soft)',
+                  border: '1px solid var(--warning-border)',
                   padding: '0.85rem 1rem',
                   borderRadius: '8px',
                   fontSize: '0.88rem',
@@ -296,7 +297,7 @@ export default function SignatureCleanerTool() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'rgba(0, 0, 0, 0.2)',
+                    background: 'var(--surface-sunken)',
                     borderRadius: '8px',
                     overflow: 'hidden',
                   }}
@@ -330,8 +331,8 @@ export default function SignatureCleanerTool() {
                     justifyContent: 'center',
                     background:
                       outputMode === 'transparent'
-                        ? 'repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 50% / 12px 12px'
-                        : '#ffffff',
+                        ? 'repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 12px 12px'
+                        : 'var(--paper)',
                     borderRadius: '8px',
                     overflow: 'hidden',
                   }}

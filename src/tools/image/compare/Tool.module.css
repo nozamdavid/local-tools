@@ -101,7 +101,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: white;
+  background: var(--on-stage);
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 35%),
     0 0 10px rgb(0 0 0 / 45%);
@@ -114,8 +114,8 @@
   z-index: 1;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: rgb(0 0 0 / 65%);
-  color: white;
+  background: var(--stage-scrim);
+  color: var(--on-stage);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   pointer-events: none;

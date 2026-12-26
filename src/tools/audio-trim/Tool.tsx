@@ -13,6 +13,7 @@ import { translate, useI18n } from '../../lib/i18n';
 import { validateTrimRange, WAVEFORM_BIN_COUNT } from './audioTrim';
 import { loadAudioAnalysis, trimAudioRange, type AudioAnalysis } from './processing';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 type AnalysisStatus = 'idle' | 'loading' | 'ready' | 'error';
 type PreviewStatus = 'checking' | 'ready' | 'unsupported';
@@ -44,7 +45,7 @@ function audioMime(file: File): string {
 }
 
 function asErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not read this audio file.';
+  return describeError(error, 'Could not read this audio file.');
 }
 
 export default function AudioTrimTool() {
@@ -270,7 +271,7 @@ export default function AudioTrimTool() {
     const selectedStart = start;
     const selectedEnd = end;
     const selectedDuration = analysis.duration;
-    job.run((setProgress) => trimAudioRange(selectedFile, selectedStart, selectedEnd, selectedDuration, setProgress));
+    job.run((setProgress, signal) => trimAudioRange(selectedFile, selectedStart, selectedEnd, selectedDuration, setProgress, signal));
   };
 
   const outputFilename = file ? withSuffix(file.name, '-trimmed', 'wav') : '';
@@ -338,7 +339,7 @@ export default function AudioTrimTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Trimming audio to WAV...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Trimming audio to WAV...')} />
               ) : analysisStatus === 'loading' ? (
                 <div>
                   <ProgressBar value={analysisProgress} label={t('Reading audio and building waveform...')} />

@@ -176,8 +176,8 @@ export default function BlurTool() {
                 top: `${top}%`,
                 width: `${width}%`,
                 height: `${height}%`,
-                border: '2px dashed #6366f1',
-                backgroundColor: options.regionType === 'solid' ? options.solidColor : 'rgba(99, 102, 241, 0.2)',
+                border: '2px dashed var(--accent)',
+                backgroundColor: options.regionType === 'solid' ? options.solidColor : 'color-mix(in srgb, var(--accent) 20%, transparent)',
                 opacity: options.regionType === 'solid' ? 0.85 : 1,
                 pointerEvents: 'none',
               }}
@@ -208,7 +208,7 @@ export default function BlurTool() {
                   top: `${reg.y * 100}%`,
                   width: `${reg.w * 100}%`,
                   height: `${reg.h * 100}%`,
-                  border: reg.type === 'solid' ? '1px solid #ffffff' : '1px solid rgba(255, 255, 255, 0.7)',
+                  border: reg.type === 'solid' ? '1px solid var(--on-stage)' : '1px solid rgba(255, 255, 255, 0.7)',
                   backgroundColor: reg.type === 'solid' ? reg.color || options.solidColor || '#000000' : 'rgba(255, 255, 255, 0.08)',
                   display: 'flex',
                   alignItems: 'flex-start',
@@ -220,8 +220,8 @@ export default function BlurTool() {
                 <span
                   style={{
                     fontSize: '10px',
-                    background: 'rgba(0,0,0,0.7)',
-                    color: '#fff',
+                    background: 'var(--stage-scrim)',
+                    color: 'var(--on-stage)',
                     padding: '1px 4px',
                     borderRadius: '2px',
                   }}
@@ -306,7 +306,7 @@ export default function BlurTool() {
                             width: '42px',
                             height: '38px',
                             padding: '2px',
-                            border: '1px solid rgba(255, 255, 255, 0.2)',
+                            border: '1px solid var(--border-strong)',
                             borderRadius: '6px',
                             cursor: 'pointer',
                             background: 'none',

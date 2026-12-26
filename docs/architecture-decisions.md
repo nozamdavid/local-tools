@@ -23,6 +23,7 @@ Status values:
 | [ADR-010](#adr-010-use-github-actions-for-the-private-origin) | Superseded | Use GitHub Actions for the private repository |
 | [ADR-011](#adr-011-validate-releases-locally) | Accepted | Run release checks locally |
 | [ADR-012](#adr-012-load-oversized-engines-from-jsdelivr) | Accepted | Load the FFmpeg core and ONNX Runtime WASM from jsDelivr so every built file fits Cloudflare Pages |
+| [ADR-013](#adr-013-send-security-headers-and-compress-on-apache) | Accepted | Send the same security headers from both hosts and compress text and WASM on Apache |
 
 ## ADR-001: Keep user files in the browser
 
@@ -210,6 +211,8 @@ A Tangled remote or mirror must receive the same commits as the GitHub origin; T
 
 **Decision.** The repository removed its sole GitHub Actions workflow. Before publishing, run the local release checks for the commit being published. [Local validation commands](../README.md#development)
 
+**Update, 2026-12-26.** `npm run release:check` runs these checks on a clean tree and stamps `dist/` with the commit. `deploy/publish.sh stage` refuses a build whose stamp does not match.
+
 ## ADR-012: Load oversized engines from jsDelivr
 
 - **Status:** Accepted
@@ -220,6 +223,17 @@ A Tangled remote or mirror must receive the same commits as the GitHub origin; T
 **Decision.** [src/lib/ffmpeg.ts](../src/lib/ffmpeg.ts) fetches `@ffmpeg/core` from `cdn.jsdelivr.net`, pinned to the installed version, and loads it through blob URLs. Transformers.js already loads ONNX Runtime from jsDelivr at the matching `onnxruntime-web` version, so the build omits the unused bundled copy. `cdn.jsdelivr.net` was already in `connect-src`; the CSP is unchanged.
 
 **Consequences.** FFmpeg-backed and AI tools need network access to jsDelivr on first use, then rely on the browser cache. A unit test keeps the pinned FFmpeg core version equal to the installed package. When upgrading `@ffmpeg/core`, update `FFMPEG_CORE_VERSION`.
+
+## ADR-013: Send security headers and compress on Apache
+
+- **Status:** Accepted
+- **Date:** 2026-12-26
+
+**Context.** The CSP was only a meta tag, which cannot set `frame-ancestors`. Neither host sent other security headers, and Apache served every file uncompressed. On Cloudflare Pages a missing hashed asset returned the app HTML and was cached for a year.
+
+**Decision.** Both hosts send `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that allows only the camera on this origin, and `Content-Security-Policy: frame-ancestors 'self'`. The full policy stays in [index.html](../index.html), which adds `base-uri 'none'` and `form-action 'none'`. Its remote hosts are unchanged. Apache compresses text and WASM with Brotli, or gzip as a fallback, and hides its version. Pages serves an uncached 404 for missing assets.
+
+**Consequences.** Change the headers in both [deploy/httpd.conf](../deploy/httpd.conf) and [public/_headers](../public/_headers). A tool that needs the microphone or location must update the permissions policy. Compression costs Apache some CPU on each request.
 
 ## When to record a decision
 

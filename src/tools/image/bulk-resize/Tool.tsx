@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
@@ -13,6 +13,7 @@ import { resizeImage, getDefaultFormat } from '../_basic';
 import { createBoundedPngPreview, encodeBoundedPreview } from '../_basic/previews';
 import { ImagePreviewPair } from '../_basic/ImagePreviewPair';
 import styles from '../_basic/basic.module.css';
+import { describeError } from '../../../lib/errors';
 
 type BulkResizeMode = 'percent' | 'maxDim';
 type FormatChoice = 'keep' | 'image/jpeg' | 'image/png' | 'image/webp';
@@ -130,7 +131,17 @@ export default function BulkResizeTool() {
     setError(null);
   };
 
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const cancelProcessing = () => {
+    controller.current?.abort();
+    setProcessing(false);
+    setProgress(0);
+  };
+
   const handleReset = () => {
+    controller.current?.abort();
     setFiles([]);
     setResults(null);
     setError(null);
@@ -140,6 +151,8 @@ export default function BulkResizeTool() {
 
   const handleProcess = async () => {
     if (files.length === 0) return;
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setProcessing(true);
     setProgress(0);
     setError(null);
@@ -175,6 +188,7 @@ export default function BulkResizeTool() {
           format: outMime,
           quality: quality / 100,
         });
+        if (signal.aborted) return;
 
         outputItems.push({
           name: res.filename,
@@ -187,9 +201,9 @@ export default function BulkResizeTool() {
 
       setResults(outputItems);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while resizing images.');
+      if (!signal.aborted) setError(describeError(err, 'An error occurred while resizing images.'));
     } finally {
-      setProcessing(false);
+      if (!signal.aborted) setProcessing(false);
     }
   };
 
@@ -253,6 +267,7 @@ export default function BulkResizeTool() {
                   current: Math.round(progress * files.length),
                   total: files.length,
                 })}
+                onCancel={cancelProcessing}
               />
             </div>
           ) : (
@@ -279,6 +294,7 @@ export default function BulkResizeTool() {
                         type="button"
                         className={`${styles.presetChip} ${percent === p ? styles.presetChipActive : ''}`}
                         onClick={() => setPercent(p)}
+                        aria-pressed={percent === p}
                       >
                         {p}%
                       </button>
@@ -302,6 +318,7 @@ export default function BulkResizeTool() {
                         type="button"
                         className={`${styles.presetChip} ${maxDimension === d ? styles.presetChipActive : ''}`}
                         onClick={() => setMaxDimension(d)}
+                        aria-pressed={maxDimension === d}
                       >
                         {d} px
                       </button>

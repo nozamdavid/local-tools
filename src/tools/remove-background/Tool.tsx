@@ -12,9 +12,9 @@ import { useI18n } from '../../lib/i18n';
 import { SegmentClient } from '../_segment/segmentClient';
 import { processVideo } from '../_segment/videoProcessor';
 import { compositeRemoveBackgroundFrame } from '../_segment/composite';
-import { getSegmentErrorMessage } from '../_segment/errors';
 import type { VideoMaxResolution, FrameProcessingProgress } from '../_segment/types';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 type OutputFormat = 'webm' | 'solid' | 'greenscreen';
 type FpsOption = '30' | '24' | '15';
@@ -42,6 +42,7 @@ export default function RemoveBackgroundTool() {
   const originalUrl = useObjectUrl(file);
   const resultUrl = useObjectUrl(resultBlob);
 
+  const fileRef = useRef<File | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const segmentClientRef = useRef<SegmentClient | null>(null);
 
@@ -59,6 +60,7 @@ export default function RemoveBackgroundTool() {
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
+    fileRef.current = selected;
     setFile(selected);
     setMetaError(null);
     setVideoMeta(null);
@@ -68,9 +70,9 @@ export default function RemoveBackgroundTool() {
 
     try {
       const vMeta = await getVideoMeta(selected);
-      setVideoMeta(vMeta);
+      if (fileRef.current === selected) setVideoMeta(vMeta);
     } catch {
-      setMetaError('Could not read video metadata, but you can still attempt background removal.');
+      if (fileRef.current === selected) setMetaError('Could not read video metadata, but you can still attempt background removal.');
     }
   };
 
@@ -78,6 +80,7 @@ export default function RemoveBackgroundTool() {
     abortControllerRef.current?.abort();
     segmentClientRef.current?.terminate();
     segmentClientRef.current = null;
+    fileRef.current = null;
     setFile(null);
     setVideoMeta(null);
     setMetaError(null);
@@ -157,10 +160,7 @@ export default function RemoveBackgroundTool() {
       setStatus('done');
     } catch (err) {
       if (abortController.signal.aborted) return;
-      console.error('Remove background error:', err);
-      Object.assign(window, { __lastError: err });
-      const msg = getSegmentErrorMessage(err) || (typeof err === 'string' ? err : JSON.stringify(err));
-      setError(msg || 'Failed to remove background from video.');
+      setError(describeError(err, 'Failed to remove background from video.'));
       setStatus('error');
     } finally {
       segmentClient.terminate();

@@ -4,7 +4,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -116,7 +116,8 @@ export default function RedactTool() {
   const handleRedact = () => {
     if (!source.doc) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.05);
       const outBytes = await redactPdf(source.doc!, redactions, {
         dpi,
@@ -372,7 +373,7 @@ export default function RedactTool() {
                     </div>
 
                     {job.status === 'running' ? (
-                      <ProgressBar value={job.progress} label={t('Redacting and rasterizing PDF...')} />
+                      <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Redacting and rasterizing PDF...')} />
                     ) : (
                       <Button variant="primary" disabled={redactions.length === 0} onClick={handleRedact}>
                         {t('Permanently Redact PDF ({count} marked)', { count: redactions.length })}

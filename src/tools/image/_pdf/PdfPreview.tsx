@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
 import { Button } from '../../../components/Controls';
+import { ResultRegion } from '../../../components/ResultRegion';
 import { ContinueWith } from '../../../components/ContinueWith';
 import { loadPdfDocument, renderPdfThumbnail } from './pdfRenderer';
 import { useI18n } from '../../../lib/i18n';
@@ -17,19 +18,23 @@ export interface PdfPreviewProps {
 export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }: PdfPreviewProps) {
   const { t } = useI18n();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    loadPdfDocument(blob)
-      .then(async (doc) => {
+    const controller = new AbortController();
+    const render = async () => {
+      const doc = await loadPdfDocument(blob, { signal: controller.signal });
+      try {
         const dataUrl = await renderPdfThumbnail(doc, 1, 600);
-        if (active) setPreviewUrl(dataUrl);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
+        if (!controller.signal.aborted) setPreviewUrl(dataUrl);
+      } finally {
+        await doc.loadingTask.destroy();
+      }
     };
+    render().catch(() => {
+      if (!controller.signal.aborted) setPreviewFailed(true);
+    });
+    return () => controller.abort();
   }, [blob]);
 
   let changePercent: number | null = null;
@@ -38,7 +43,7 @@ export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }:
   }
 
   return (
-    <div className="result-panel">
+    <ResultRegion className="result-panel" label={t('Results: one file ready')}>
       <div className="preview-grid" style={{ gridTemplateColumns: '1fr' }}>
         <div className="preview-box">
           <div className="preview-box-title">{t('PDF Preview (Page 1)')}</div>
@@ -50,7 +55,7 @@ export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }:
               style={{
                 maxHeight: '420px',
                 objectFit: 'contain',
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--paper)',
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-sm)',
                 display: 'block',
@@ -58,7 +63,9 @@ export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }:
               }}
             />
           ) : (
-            <div style={{ padding: '3rem', color: 'var(--text-muted)' }}>{t('Rendering PDF preview…')}</div>
+            <div style={{ padding: '3rem', color: 'var(--text-muted)' }}>
+              {previewFailed ? t('Preview unavailable') : t('Rendering PDF preview…')}
+            </div>
           )}
         </div>
       </div>
@@ -104,6 +111,6 @@ export function PdfPreview({ blob, filename, originalSize, pageCount, onReset }:
           {t('Download')}
         </Button>
       </div>
-    </div>
+    </ResultRegion>
   );
 }

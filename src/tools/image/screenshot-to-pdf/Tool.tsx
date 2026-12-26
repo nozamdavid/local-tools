@@ -7,7 +7,7 @@ import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
 import { IMAGE_ACCEPT } from '../../../lib/image';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { imagesToPdf, type PageSizeOption, type MarginOption } from '../_pdf/imageToPdf';
 import { PdfPreview } from '../_pdf/PdfPreview';
@@ -113,7 +113,8 @@ export default function ScreenshotToPdfTool() {
   const handleConvert = () => {
     if (files.length === 0) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       return await imagesToPdf(files, {
         pageSize: pageLayoutMode === 'split' ? 'a4' : pageSize,
         orientation: 'auto',
@@ -205,7 +206,7 @@ export default function ScreenshotToPdfTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Converting screenshots into PDF...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Converting screenshots into PDF...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field

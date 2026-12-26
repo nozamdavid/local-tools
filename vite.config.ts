@@ -31,37 +31,46 @@ function omitCdnLoadedWasm(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       for (const fileName of Object.keys(bundle)) {
-        if (/^assets\/ort-wasm-simd-threaded.*\.wasm$/.test(fileName)) delete bundle[fileName];
+        if (CDN_LOADED_WASM.test(fileName)) delete bundle[fileName];
       }
     },
   };
 }
 
+function localeChunkName(id: string): string | null {
+  const decodedId = decodeURIComponent(id);
+  const localeMatch = decodedId.match(/\/src\/locales\/[^/?]+\.ts\?[^]*?locale=(es|it|de|pt|fr)(?:&|$)/);
+  const match = decodedId.match(/\/src\/locales\/([^/?]+)\.ts(?:\?[^]*)?$/);
+  if (!match) return null;
+
+  const name = match[1];
+  const locale = localeMatch?.[1] ?? 'shared';
+  const family = ['image', 'image-presets', 'interactive-image', 'photo-workspace'].includes(name)
+    ? 'image'
+    : ['pdf', 'interactive-pdf'].includes(name)
+      ? 'pdf'
+      : ['media', 'interactive-media', 'video-editor', 'timelapse'].includes(name)
+        ? 'video'
+        : ['file', 'interactive-icon', 'metadata'].includes(name)
+          ? 'file'
+          : ['three-d', 'viewer'].includes(name)
+            ? '3d'
+            : 'shared';
+  return `locale-${locale}-${family}`;
+}
+
+/** Transformers.js downloads these from jsDelivr, so the bundled copies are never requested (ADR-012). */
+export const CDN_LOADED_WASM = /^assets\/ort-wasm-simd-threaded.*\.wasm$/;
+
 export default defineConfig({
   plugins: [singleLocaleCatalogs(), react(), omitCdnLoadedWasm()],
   build: {
-    rollupOptions: {
+    // The largest lazy codec is about 3.9 MB. Nothing above it has been reviewed.
+    chunkSizeWarningLimit: 4000,
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          const decodedId = decodeURIComponent(id);
-          const localeMatch = decodedId.match(/\/src\/locales\/[^/?]+\.ts\?[^]*?locale=(es|it|de|pt|fr)(?:&|$)/);
-          const match = decodedId.match(/\/src\/locales\/([^/?]+)\.ts(?:\?[^]*)?$/);
-          if (!match) return undefined;
-
-          const name = match[1];
-          const locale = localeMatch?.[1] ?? 'shared';
-          const family = ['image', 'image-presets', 'interactive-image', 'photo-workspace'].includes(name)
-            ? 'image'
-            : ['pdf', 'interactive-pdf'].includes(name)
-              ? 'pdf'
-              : ['media', 'interactive-media', 'video-editor', 'timelapse'].includes(name)
-                ? 'video'
-                : ['file', 'interactive-icon', 'metadata'].includes(name)
-                  ? 'file'
-                  : ['three-d', 'viewer'].includes(name)
-                    ? '3d'
-                    : 'shared';
-          return `locale-${locale}-${family}`;
+        codeSplitting: {
+          groups: [{ name: localeChunkName, debugName: 'locales' }],
         },
       },
     },
@@ -71,6 +80,6 @@ export default defineConfig({
     allowedHosts: ['.ts.net'],
   },
   optimizeDeps: {
-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
+    exclude: ['@ffmpeg/ffmpeg'],
   },
 });

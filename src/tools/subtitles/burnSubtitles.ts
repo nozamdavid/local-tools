@@ -139,6 +139,7 @@ export async function burnSubtitlesIntoVideo(
   videoWidth: number = 1280,
   videoHeight: number = 720,
   onProgress?: (ratio: number) => void,
+  signal?: AbortSignal,
 ): Promise<Blob> {
   const safeWidth = videoWidth > 0 ? videoWidth : 1280;
   const safeHeight = videoHeight > 0 ? videoHeight : 720;
@@ -157,6 +158,7 @@ export async function burnSubtitlesIntoVideo(
       args: ['-i', inputVideoName, '-c', 'copy', outputName],
       output: outputName,
       onProgress,
+      signal,
     });
   }
 
@@ -165,6 +167,7 @@ export async function burnSubtitlesIntoVideo(
   const inputs: RunFFmpegInput[] = [{ name: inputVideoName, data: videoFile }];
 
   for (let i = 0; i < validCues.length; i++) {
+    signal?.throwIfAborted();
     const cue = validCues[i];
     const pngData = await renderCueToPng(cue, safeWidth, safeHeight, style);
     const pngName = `cue_${i}.png`;
@@ -217,5 +220,6 @@ export async function burnSubtitlesIntoVideo(
       // Map ffmpeg progress from 0.15 to 1.0
       onProgress?.(0.15 + ffmpegRatio * 0.85);
     },
+    signal,
   });
 }

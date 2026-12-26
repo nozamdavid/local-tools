@@ -9,6 +9,7 @@ import { zipFiles } from '../../../lib/zip';
 import { downloadBlob } from '../../../lib/download';
 import { useI18n } from '../../../lib/i18n';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface AvatarPreset {
   id: string;
@@ -81,7 +82,7 @@ export default function ProfileResizerTool() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Could not decode image');
+        setLoadError(describeError(err, 'Could not decode image'));
       });
     return () => {
       active = false;
@@ -193,7 +194,7 @@ export default function ProfileResizerTool() {
 
       setBatchItems(items.map((it) => ({ name: it.name, blob: it.blob, originalSize: file?.size })));
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Export failed');
+      setLoadError(describeError(err, 'Export failed'));
     } finally {
       setExporting(false);
     }
@@ -292,6 +293,7 @@ export default function ProfileResizerTool() {
                       type="button"
                       variant={previewShape === 'circle' ? 'primary' : 'secondary'}
                       onClick={() => setPreviewShape('circle')}
+                      aria-pressed={previewShape === 'circle'}
                     >
                       {t('Circular preview')}
                     </Button>
@@ -299,6 +301,7 @@ export default function ProfileResizerTool() {
                       type="button"
                       variant={previewShape === 'square' ? 'primary' : 'secondary'}
                       onClick={() => setPreviewShape('square')}
+                      aria-pressed={previewShape === 'square'}
                     >
                       {t('Square preview')}
                     </Button>
@@ -308,9 +311,9 @@ export default function ProfileResizerTool() {
 
               {/* Preview Grid */}
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '1rem', marginBottom: '0.5rem' }}>
+                <h2 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '1rem', marginBottom: '0.5rem' }}>
                   {t('Live preview across 10 platforms:')}
-                </h3>
+                </h2>
                 <div className={styles.previewGrid}>
                   {PRESETS.map((preset) => (
                     <div key={preset.id} className={styles.previewCard}>

@@ -1,6 +1,6 @@
-import { toCanvas } from 'html-to-image';
 import { translate } from '../../../lib/i18n';
-import { prepareDocxBuffer } from '../../_office/prepareDocx';
+import { DOCX_RENDER_OPTIONS, prepareDocxBuffer } from '../../_office/prepareDocx';
+import { createStage, rasterize, sanitizeRenderedDom } from '../../_office/renderStage';
 
 export interface DocxRenderOptions {
   format: 'image/jpeg' | 'image/png';
@@ -16,23 +16,11 @@ export async function renderDocxToImages(
   const cleanBuffer = await prepareDocxBuffer(file);
   const docx = await import('docx-preview');
 
-  const container = document.createElement('div');
-  container.style.position = 'fixed';
-  container.style.left = '-10000px';
-  container.style.top = '0';
-  container.style.width = '816px';
-  container.style.backgroundColor = '#ffffff';
-  container.style.color = '#000000';
-  container.style.overflow = 'hidden';
-  document.body.appendChild(container);
+  const { stage: container, dispose } = createStage(816);
 
   try {
-    await docx.renderAsync(cleanBuffer, container, undefined, {
-      inWrapper: false,
-      breakPages: true,
-      useBase64URL: true,
-      ignoreFonts: true,
-    });
+    await docx.renderAsync(cleanBuffer, container, undefined, { ...DOCX_RENDER_OPTIONS, inWrapper: false });
+    sanitizeRenderedDom(container);
 
     let pageElements = Array.from(container.querySelectorAll('section'));
     if (pageElements.length === 0) {
@@ -42,7 +30,7 @@ export async function renderDocxToImages(
       pageElements = (Array.from(container.children) as HTMLElement[]).filter((el) => el.tagName !== 'STYLE' && el.tagName !== 'SCRIPT');
     }
     if (pageElements.length === 0) {
-      pageElements = [container as unknown as HTMLElement];
+      pageElements = [container];
     }
 
     const totalPages = pageElements.length;
@@ -54,11 +42,7 @@ export async function renderDocxToImages(
       options.onProgress?.(idx, totalPages);
       const pageEl = pageElements[idx] as HTMLElement;
 
-      const canvas = await toCanvas(pageEl, {
-        pixelRatio: 2,
-        skipFonts: true,
-        backgroundColor: '#ffffff',
-      });
+      const canvas = await rasterize(pageEl, Math.ceil(pageEl.offsetWidth), Math.ceil(pageEl.offsetHeight));
 
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, options.format, options.format === 'image/jpeg' ? (options.quality ?? 0.92) : undefined),
@@ -80,8 +64,6 @@ export async function renderDocxToImages(
     options.onProgress?.(totalPages, totalPages);
     return items;
   } finally {
-    if (container.parentNode) {
-      document.body.removeChild(container);
-    }
+    dispose();
   }
 }

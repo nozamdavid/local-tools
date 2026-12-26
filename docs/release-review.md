@@ -1,5 +1,7 @@
 # Loconvert 0.1.0 release review
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since.
+
 November 25, 2026. The initial review covered the working tree on top of `67aa7d6`. The sections below distinguish measurements from that review and the follow-up fixes in this release candidate.
 
 ## Release gates

@@ -1,5 +1,7 @@
 # Local-Only In-Browser 3D Mesh & CAD Tools: Technical Research & Architecture Specification
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since. The 3D Viewer was added later. See [3D tools](3d-tools.md) for the current list.
+
 ## 1. Executive Summary & Architectural Overview
 
 This research document establishes the technical foundation, format matrix, WebAssembly integration patterns, and security constraints for introducing client-side 3D mesh and CAD processing tools to **Loconvert**.

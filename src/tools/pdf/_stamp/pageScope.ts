@@ -1,4 +1,5 @@
 import { parseRanges, expandRange } from '../_pages/pdfPages';
+import { describeError } from '../../../lib/errors';
 
 export type PageScopeMode = 'all' | 'range' | 'selected';
 
@@ -44,6 +45,6 @@ export function getTargetPagesResult(...args: Parameters<typeof getTargetPages>)
   try {
     return { pages: getTargetPages(...args), error: null };
   } catch (error) {
-    return { pages: [], error: error instanceof Error ? error.message : 'Invalid range.' };
+    return { pages: [], error: describeError(error, 'Invalid range.') };
   }
 }

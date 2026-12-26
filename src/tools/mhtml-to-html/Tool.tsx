@@ -8,6 +8,7 @@ import { downloadBlob } from '../../lib/download';
 import { zipFiles } from '../../lib/zip';
 import { convertMhtmlToHtml } from './mhtml';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
 
 export default function MhtmlToHtmlTool() {
   const { t } = useI18n();
@@ -33,7 +34,7 @@ export default function MhtmlToHtmlTool() {
         conversionError: null,
       };
     } catch (err) {
-      return { conversionResult: null, conversionError: err instanceof Error ? err.message : String(err) };
+      return { conversionResult: null, conversionError: describeError(err) };
     }
   }, [rawMhtml, outputMode, blockRemote, stripScripts]);
   const error = readError ?? conversionError;
@@ -50,7 +51,7 @@ export default function MhtmlToHtmlTool() {
       setSourceName(base);
     } catch (err) {
       setRawMhtml(null);
-      setReadError(err instanceof Error ? err.message : String(err));
+      setReadError(describeError(err));
     }
   };
 

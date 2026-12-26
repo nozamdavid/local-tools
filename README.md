@@ -31,14 +31,20 @@ npm ci
 npm run dev
 ```
 
-Run these checks before publishing.
+Commit your work, then run the release check. It runs every check below, builds `dist/` and stamps it with the commit. The publish script accepts only a stamped build.
 
 ```bash
-npm run build                 # Type check and build the production bundle
-npx tsc -b                    # Standalone type check
+npm run release:check
+```
+
+To run one check at a time:
+
+```bash
+npx tsc -b                    # Type check
 npm test                      # Unit tests
 npm run lint -- --max-warnings=0
 npm run format:check
+npm run build                 # Type check and build the production bundle
 ```
 
 Arcane serves the production build on the LAN. Camera access requires a secure browser context. The deployment guide includes a localhost forwarding command. [Open the tools](http://192.168.0.199:3052) · [Deployment guide](docs/deployment.md)

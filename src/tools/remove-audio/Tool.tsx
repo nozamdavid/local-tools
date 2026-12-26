@@ -66,7 +66,7 @@ export default function RemoveAudioTool() {
   const handleRemove = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const dot = file.name.lastIndexOf('.');
       const inputExt = dot > 0 ? file.name.slice(dot).replace(/[^\w.]/g, '') : '.mp4';
       const inputName = `input${inputExt}`;
@@ -104,6 +104,7 @@ export default function RemoveAudioTool() {
           requireVideo: true,
           allowDiscardedTrackTypes: ['audio', 'subtitle'],
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -111,6 +112,7 @@ export default function RemoveAudioTool() {
             args,
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -166,7 +168,7 @@ export default function RemoveAudioTool() {
               <SourcePreview file={file} note="Source preview only. Audio removal is applied during export." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Removing audio...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Removing audio...')} />
               ) : (
                 <div className="action-buttons" style={{ marginTop: '2rem' }}>
                   <Button variant="secondary" onClick={handleReset}>

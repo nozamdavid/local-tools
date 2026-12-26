@@ -7,6 +7,7 @@ import { Field, Slider, Select, Button } from '../../../components/Controls';
 import { ResultPanel } from '../../../components/ResultPanel';
 import { useI18n } from '../../../lib/i18n';
 import styles from './FitToFrameEditor.module.css';
+import { describeError } from '../../../lib/errors';
 
 export interface FitToFrameEditorProps {
   config: FrameConfig;
@@ -57,7 +58,7 @@ export function FitToFrameEditor({ config, file, onReset, additionalInfo }: FitT
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Failed to decode image');
+        setLoadError(describeError(err, 'Failed to decode image'));
       });
     return () => {
       active = false;
@@ -192,7 +193,7 @@ export function FitToFrameEditor({ config, file, onReset, additionalInfo }: FitT
 
       setResult({ blob, filename: outputFilename });
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Export failed');
+      setLoadError(describeError(err, 'Export failed'));
     } finally {
       setExporting(false);
     }

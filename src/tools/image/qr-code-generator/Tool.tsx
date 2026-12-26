@@ -9,6 +9,7 @@ import { canvasToBlob } from '../../../lib/image';
 import { type QrContentType, type WifiData, type EmailData, type SmsData, type VCardData, buildQrString } from '../_generate/qr';
 import styles from './Tool.module.css';
 import { useI18n } from '../../../lib/i18n';
+import { notifyError } from '../../../lib/notices';
 
 type ErrorCorrection = 'L' | 'M' | 'Q' | 'H';
 
@@ -165,7 +166,7 @@ export default function QrCodeGeneratorTool() {
         }
       }
     } catch (err) {
-      console.error('Failed to generate QR code canvas:', err);
+      notifyError(err, 'Could not create this QR code.');
     }
   }, [qrString, size, margin, effectiveEcLevel, darkColor, lightColor, transparentBg, logoImg]);
 
@@ -221,7 +222,7 @@ export default function QrCodeGeneratorTool() {
     try {
       downloadBlob(await getImage(), filename);
     } catch (err) {
-      console.error('Failed to export QR code:', err);
+      notifyError(err, 'Export failed.');
     }
   };
 

@@ -3,11 +3,12 @@ import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { Button } from '../../components/Controls';
 import { getToolMeta } from '../registry';
-import { useI18n } from '../../lib/i18n';
+import { translateMessage, useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import { downloadBlob } from '../../lib/download';
 import { escapeStyleTagBreakout, sanitizeSampleHtml } from '../../lib/inertMarkup';
 import styles from './Tool.module.css';
+import { showNotice } from '../../lib/notices';
 
 const DEFAULT_CSS = `/* Sample CSS - Edit live below */
 body {
@@ -149,18 +150,6 @@ export default function CssViewerTool() {
   const title = meta.title !== 'css-viewer' ? meta.title : t('CSS Viewer');
   const description = meta.description || t('View, live edit, inspect, and test CSS stylesheets securely in a sandboxed preview.');
 
-  const diagnosticText = (message: string) => {
-    const braceMatch = message.match(/^Mismatched braces detected: (\d+) opening '\{' vs (\d+) closing '\}'.$/);
-    if (braceMatch)
-      return t('Mismatched braces detected: {open} opening braces vs {close} closing braces.', {
-        open: braceMatch[1],
-        close: braceMatch[2],
-      });
-    if (message.startsWith('Parser diagnostic: '))
-      return t('Parser diagnostic: {message}', { message: message.slice('Parser diagnostic: '.length) });
-    return t(message);
-  };
-
   const [cssCode, setCssCode] = useState<string>(DEFAULT_CSS);
   const [sourceName, setSourceName] = useState('styles.css');
   const [selectedPreset, setSelectedPreset] = useState<string>('card');
@@ -209,7 +198,7 @@ export default function CssViewerTool() {
     const openBraces = (cssCode.match(/{/g) || []).length;
     const closeBraces = (cssCode.match(/}/g) || []).length;
     if (openBraces !== closeBraces) {
-      warnings.push(`Mismatched braces detected: ${openBraces} opening '{' vs ${closeBraces} closing '}'.`);
+      warnings.push(`Mismatched braces detected: ${openBraces} opening braces vs ${closeBraces} closing braces.`);
     }
 
     const openComments = (cssCode.match(/\/\*/g) || []).length;
@@ -295,7 +284,7 @@ ${safeHtml}
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -323,6 +312,7 @@ ${safeHtml}
               type="button"
               className={`${styles.deviceBtn} ${deviceWidth === 'desktop' ? styles.deviceBtnActive : ''}`}
               onClick={() => setDeviceWidth('desktop')}
+              aria-pressed={deviceWidth === 'desktop'}
             >
               🖥️ {t('Desktop (100%)')}
             </button>
@@ -330,6 +320,7 @@ ${safeHtml}
               type="button"
               className={`${styles.deviceBtn} ${deviceWidth === 'tablet' ? styles.deviceBtnActive : ''}`}
               onClick={() => setDeviceWidth('tablet')}
+              aria-pressed={deviceWidth === 'tablet'}
             >
               📱 {t('Tablet (768px)')}
             </button>
@@ -337,6 +328,7 @@ ${safeHtml}
               type="button"
               className={`${styles.deviceBtn} ${deviceWidth === 'mobile' ? styles.deviceBtnActive : ''}`}
               onClick={() => setDeviceWidth('mobile')}
+              aria-pressed={deviceWidth === 'mobile'}
             >
               📱 {t('Mobile (375px)')}
             </button>
@@ -362,6 +354,7 @@ ${safeHtml}
                   type="button"
                   className={`${styles.deviceBtn} ${activeTab === 'css' ? styles.deviceBtnActive : ''}`}
                   onClick={() => setActiveTab('css')}
+                  aria-pressed={activeTab === 'css'}
                 >
                   {t('CSS editor')}
                 </button>
@@ -369,6 +362,7 @@ ${safeHtml}
                   type="button"
                   className={`${styles.deviceBtn} ${activeTab === 'html' ? styles.deviceBtnActive : ''}`}
                   onClick={() => setActiveTab('html')}
+                  aria-pressed={activeTab === 'html'}
                 >
                   {t('Sample HTML')}
                 </button>
@@ -449,7 +443,7 @@ ${safeHtml}
             <ul className={styles.diagWarnings}>
               {diagnostics.warnings.map((w, idx) => (
                 <li key={idx} className={styles.diagWarningItem}>
-                  ⚠️ {diagnosticText(w)}
+                  ⚠️ {translateMessage(w)}
                 </li>
               ))}
             </ul>

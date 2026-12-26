@@ -26,18 +26,13 @@ export const messagesByLocale: Record<Locale, Record<string, string>> = {
   fr: {},
 };
 
-// Feature catalogs load first. Canonical catalog and shared shell wording win
-// when a common source phrase also appears in a feature catalog.
-const catalogPriority = (path: string) => (path.endsWith('/shell.ts') ? 2 : path.endsWith('/catalog.ts') ? 1 : 0);
-const mergeCatalogs = (catalogs: Array<[string, CatalogModule]>, locale: Locale) => {
-  const orderedCatalogs = catalogs.sort(([a], [b]) => catalogPriority(a) - catalogPriority(b) || a.localeCompare(b));
-  for (const [, catalog] of orderedCatalogs) {
-    const localeMessages = catalog.messages[locale];
-    if (localeMessages) Object.assign(messagesByLocale[locale], localeMessages);
-  }
+// Each source phrase has one owning catalog, so the merge order does not matter.
+const mergeCatalogs = (catalogs: CatalogModule[], locale: Locale) => {
+  for (const catalog of catalogs) Object.assign(messagesByLocale[locale], catalog.messages[locale]);
 };
 
 const STORAGE_KEY = 'loconvert-locale';
+const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
 const listeners = new Set<() => void>();
 
 function isLocale(value: string | null | undefined): value is Locale {
@@ -80,7 +75,7 @@ let currentLocale = resolveLocale(readSavedLocale(), browserPreferences());
 const loadedLocales = new Set<Locale>(['en']);
 const loadingLocales = new Map<Locale, Promise<void>>();
 function updateDocumentLanguage(locale: Locale) {
-  if (typeof document !== 'undefined') document.documentElement.lang = locale;
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = locale;
 }
 
 updateDocumentLanguage(currentLocale);
@@ -95,13 +90,17 @@ function publish(locale: Locale) {
   for (const listener of listeners) listener();
 }
 
+export function isLocaleLoaded(locale: Locale): boolean {
+  return loadedLocales.has(locale);
+}
+
 export function loadLocale(locale: Locale): Promise<void> {
   if (loadedLocales.has(locale)) return Promise.resolve();
   const existing = loadingLocales.get(locale);
   if (existing) return existing;
 
   const loaders = locale === 'en' ? {} : catalogLoadersByLocale[locale];
-  const promise = Promise.all(Object.entries(loaders).map(async ([path, load]) => [path, await load()] as [string, CatalogModule]))
+  const promise = Promise.all(Object.values(loaders).map((load) => load()))
     .then((catalogs) => {
       mergeCatalogs(catalogs, locale);
       loadedLocales.add(locale);
@@ -159,9 +158,53 @@ function subscribe(listener: () => void) {
 export function translate(sourceEnglish: string, params: Record<string, string | number> = {}, locale = getLocale()): string {
   const catalog = messagesByLocale[locale];
   const translated = Object.hasOwn(catalog, sourceEnglish) ? catalog[sourceEnglish] : sourceEnglish;
-  return translated.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (placeholder, key: string) =>
+  return translated.replace(PLACEHOLDER, (placeholder, key: string) =>
     Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : placeholder,
   );
+}
+
+interface MessageTemplate {
+  source: string;
+  pattern: RegExp;
+  names: string[];
+  literalLength: number;
+}
+const MIN_TEMPLATE_LITERALS = 8;
+const templatesByLocale = new Map<Locale, MessageTemplate[]>();
+
+/** Catalog sources with placeholders, as patterns. The most specific template comes first. */
+function messageTemplates(locale: Locale): MessageTemplate[] {
+  const cached = templatesByLocale.get(locale);
+  if (cached) return cached;
+  const templates: MessageTemplate[] = [];
+  for (const source of Object.keys(messagesByLocale[locale])) {
+    const names = [...source.matchAll(PLACEHOLDER)].map((match) => match[1]);
+    if (!names.length) continue;
+    const literals = source.split(/\{[A-Za-z][A-Za-z0-9_]*\}/);
+    const literalLength = literals.join('').replace(/[^\p{L}]/gu, '').length;
+    // Short templates such as "{count} files" would match unrelated text.
+    if (literalLength < MIN_TEMPLATE_LITERALS) continue;
+    const pattern = new RegExp(`^${literals.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)')}$`);
+    templates.push({ source, pattern, names, literalLength });
+  }
+  templates.sort((a, b) => b.literalLength - a.literalLength);
+  if (isLocaleLoaded(locale)) templatesByLocale.set(locale, templates);
+  return templates;
+}
+
+/**
+ * Translates finished English text, including text whose values are already filled in.
+ * Workers and parsers have no catalogs, so their messages reach the interface in this form.
+ */
+export function translateMessage(message: string, locale = getLocale()): string {
+  if (locale === 'en' || Object.hasOwn(messagesByLocale[locale], message)) return translate(message, {}, locale);
+  for (const { source, pattern, names } of messageTemplates(locale)) {
+    const match = pattern.exec(message);
+    if (!match) continue;
+    const params = Object.fromEntries(names.map((name, index) => [name, translate(match[index + 1], {}, locale)]));
+    return translate(source, params, locale);
+  }
+  return message;
 }
 
 export function useI18n() {

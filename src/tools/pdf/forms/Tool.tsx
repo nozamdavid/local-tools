@@ -5,7 +5,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { getToolMeta } from '../../registry';
@@ -104,7 +104,8 @@ export default function FormsTool() {
   };
 
   const handleSave = () => {
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.15);
       const pdf = await source.loadForEditing();
       setProgress(0.4);
@@ -198,16 +199,17 @@ export default function FormsTool() {
 
                       return (
                         <div key={field.name} className={styles.fieldItem}>
-                          <label className={styles.fieldLabel}>
+                          <div className={styles.fieldLabel}>
                             {field.name}
                             {field.isReadOnly && (
                               <span style={{ fontWeight: 'normal', color: 'var(--text-muted)' }}> ({t('read-only')})</span>
                             )}
-                          </label>
+                          </div>
 
                           {field.type === 'text' &&
                             (field.isMultiline ? (
                               <textarea
+                                aria-label={field.name}
                                 className={styles.textarea}
                                 value={typeof val === 'string' ? val : ''}
                                 onChange={(e) => handleTextChange(field.name, e.target.value)}
@@ -216,6 +218,7 @@ export default function FormsTool() {
                             ) : (
                               <input
                                 type={field.isPassword ? 'password' : 'text'}
+                                aria-label={field.name}
                                 className={styles.textInput}
                                 value={typeof val === 'string' ? val : ''}
                                 onChange={(e) => handleTextChange(field.name, e.target.value)}
@@ -227,6 +230,7 @@ export default function FormsTool() {
                             <label className={styles.checkboxRow}>
                               <input
                                 type="checkbox"
+                                aria-label={field.name}
                                 checked={Boolean(val)}
                                 onChange={(e) => handleCheckChange(field.name, e.target.checked)}
                                 disabled={field.isReadOnly}
@@ -236,7 +240,7 @@ export default function FormsTool() {
                           )}
 
                           {field.type === 'radio' && (
-                            <div className={styles.radioGroup}>
+                            <div className={styles.radioGroup} role="radiogroup" aria-label={field.name}>
                               {(field.options ?? []).map((opt) => (
                                 <label key={opt} className={styles.radioRow}>
                                   <input
@@ -255,6 +259,7 @@ export default function FormsTool() {
 
                           {field.type === 'dropdown' && (
                             <select
+                              aria-label={field.name}
                               className={styles.selectInput}
                               value={typeof val === 'string' ? val : ''}
                               onChange={(e) => handleDropdownChange(field.name, e.target.value)}
@@ -270,6 +275,7 @@ export default function FormsTool() {
 
                           {field.type === 'list' && (
                             <select
+                              aria-label={field.name}
                               multiple
                               className={styles.multiSelect}
                               value={Array.isArray(val) ? val : []}
@@ -308,7 +314,7 @@ export default function FormsTool() {
                   </div>
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Filling form fields...')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Filling form fields...')} />
                   ) : (
                     <Button variant="primary" onClick={handleSave}>
                       {t('Fill and Save PDF')}

@@ -40,7 +40,7 @@
   height: 128px;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
-  background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+  background: repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%) 50% / 16px 16px;
 }
 
 .designerControls {

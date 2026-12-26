@@ -3,6 +3,21 @@ import JSZip from 'jszip';
 import { zipFiles } from './zip';
 
 describe('zipFiles', () => {
+  it('cleans entry names and stores compressed media as it is', async () => {
+    const zipBlob = await zipFiles([
+      { name: '../../a:b.txt', blob: new Blob(['text']) },
+      { name: 'folder\\photo.jpg', blob: new Blob(['x'.repeat(500)]) },
+    ]);
+    expect(zipBlob.size).toBeGreaterThan(500);
+    const zip = await JSZip.loadAsync(await zipBlob.arrayBuffer());
+    expect(Object.values(zip.files).flatMap((file) => (file.dir ? [] : [file.name]))).toEqual(['a_b.txt', 'folder/photo.jpg']);
+  });
+
+  it('refuses archives that would not fit in memory', async () => {
+    const blob = { size: 2 ** 30 + 1 } as Blob;
+    await expect(zipFiles([{ name: 'big.bin', blob }])).rejects.toThrow('too large to combine');
+  });
+
   it('handles duplicate filenames by appending (2), (3)', async () => {
     const files = [
       { name: 'a.png', blob: new Blob(['first']) },

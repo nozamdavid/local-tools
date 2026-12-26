@@ -13,6 +13,7 @@ import {
   WAVEFORM_BIN_COUNT,
   validateTrimRange,
 } from './audioTrim';
+import { describeError } from '../../lib/errors';
 
 export class AudioTrimInputError extends Error {
   constructor(message: string) {
@@ -315,7 +316,7 @@ export async function loadAudioAnalysis(file: File, signal: AbortSignal, onProgr
       onProgress,
     });
   } catch (error) {
-    const reason = error instanceof Error ? ` ${error.message}` : '';
+    const reason = error instanceof Error ? ` ${describeError(error)}` : '';
     throw new Error(
       translate('The browser could not decode this audio for its waveform. The local FFmpeg fallback also failed.{reason}', { reason }),
       { cause: error },
@@ -351,12 +352,13 @@ export async function trimAudioRange(
   end: number,
   duration: number,
   onProgress: (ratio: number) => void,
+  signal?: AbortSignal,
 ): Promise<Blob> {
   const range = validateTrimRange(start, end, duration);
   const inputName = safeInputName(file);
   const outputName = 'trimmed.wav';
 
-  return withMediabunnyFallback(buildAudioTrimOptions(file, range.start, range.end, onProgress), (fallbackProgress) =>
+  return withMediabunnyFallback({ ...buildAudioTrimOptions(file, range.start, range.end, onProgress), signal }, (fallbackProgress) =>
     runFFmpegWithinMediaJob({
       inputs: [{ name: inputName, data: file }],
       args: [
@@ -375,6 +377,7 @@ export async function trimAudioRange(
       ],
       output: outputName,
       onProgress: fallbackProgress,
+      signal,
     }),
   );
 }

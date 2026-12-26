@@ -8,7 +8,7 @@ import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { renderDocxToImages } from './docxRenderer';
 
 export function DocxImageTool({ format }: { format: 'image/png' | 'image/jpeg' }) {
@@ -36,7 +36,8 @@ export function DocxImageTool({ format }: { format: 'image/png' | 'image/jpeg' }
   const handleConvert = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const results = await renderDocxToImages(file, file.name, {
         format,
         onProgress: (cur, tot) => {
@@ -105,6 +106,7 @@ export function DocxImageTool({ format }: { format: 'image/png' | 'image/jpeg' }
               {job.status === 'running' ? (
                 <ProgressBar
                   value={job.progress}
+                  onCancel={job.cancel}
                   label={isPng ? t('Rendering Word document to PNG...') : t('Rendering Word document to JPG...')}
                 />
               ) : (

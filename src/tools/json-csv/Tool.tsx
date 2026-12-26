@@ -7,10 +7,12 @@ import { downloadBlob } from '../../lib/download';
 import { zipFiles } from '../../lib/zip';
 import { peekPendingFiles } from '../../lib/handoff';
 import { classifyFile } from '../../lib/toolInputs';
-import { useI18n } from '../../lib/i18n';
+import { translateMessage, useI18n } from '../../lib/i18n';
 import { copyText } from '../../lib/clipboard';
 import { parseCsv, csvToRecords, jsonToCsv, detectDelimiter } from '../_tabular/csv';
 import styles from './Tool.module.css';
+import { describeError } from '../../lib/errors';
+import { showNotice } from '../../lib/notices';
 
 interface BatchResult {
   id: string;
@@ -27,32 +29,6 @@ export default function JsonCsvTool() {
   const title = meta.title !== 'json-csv' ? meta.title : t('JSON ↔ CSV Converter');
   const description =
     meta.description || t('Convert between JSON and CSV with batch processing, stable union headers, and leading zero preservation.');
-
-  const errorText = (message: string) => {
-    if (message === 'Invalid JSON format: file does not contain valid JSON') return t('The file does not contain valid JSON.');
-    const prefix = 'Invalid JSON format: ';
-    if (message.startsWith(prefix)) return t('Invalid JSON format: {message}', { message: message.slice(prefix.length) });
-
-    const emptyHeader = message.match(/^Malformed header: column (\d+) is empty\. All header columns must have names\.$/);
-    if (emptyHeader)
-      return t('Malformed header: column {number} is empty. All header columns must have names.', { number: emptyHeader[1] });
-
-    const duplicateHeader = message.match(
-      /^Duplicate header column detected: "(.*)" at column (\d+) duplicates column (\d+)\. All header column names must be unique to prevent data loss\.$/,
-    );
-    if (duplicateHeader) {
-      return t(
-        'Duplicate header column detected: "{header}" at column {number} duplicates column {prior}. All header column names must be unique to prevent data loss.',
-        {
-          header: duplicateHeader[1],
-          number: duplicateHeader[2],
-          prior: duplicateHeader[3],
-        },
-      );
-    }
-
-    return t(message);
-  };
 
   const [direction, setDirection] = useState<'json-to-csv' | 'csv-to-json'>(() => {
     const pending = peekPendingFiles('/json-csv');
@@ -141,7 +117,7 @@ export default function JsonCsvTool() {
         return { outputText: json, error: null };
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = describeError(err);
       return { outputText: '', error: msg };
     }
   }, [inputText, direction, delimiter, outputDelimiter, hasHeader, preserveLeadingZeros, parseNumbers]);
@@ -277,7 +253,7 @@ export default function JsonCsvTool() {
           preview: outText.slice(0, 300),
         });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = describeError(err);
         results.push({
           id: `batch-${i}`,
           originalName: file.name,
@@ -320,7 +296,7 @@ export default function JsonCsvTool() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      alert(t('Could not copy to clipboard.'));
+      showNotice(t('Could not copy to clipboard.'));
     }
   };
 
@@ -344,6 +320,7 @@ export default function JsonCsvTool() {
               setIsBatch(false);
               if (delimiter === '\t') setDelimiter(',');
             }}
+            aria-pressed={direction === 'json-to-csv'}
           >
             {t('JSON → CSV')}
           </button>
@@ -354,6 +331,7 @@ export default function JsonCsvTool() {
               setDirection('csv-to-json');
               setIsBatch(false);
             }}
+            aria-pressed={direction === 'csv-to-json'}
           >
             {t('CSV → JSON')}
           </button>
@@ -365,6 +343,7 @@ export default function JsonCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'paste' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('paste')}
+              aria-pressed={inputTab === 'paste'}
             >
               {t('Paste text')}
             </button>
@@ -372,6 +351,7 @@ export default function JsonCsvTool() {
               type="button"
               className={`${styles.tab} ${inputTab === 'upload' ? styles.tabActive : ''}`}
               onClick={() => setInputTab('upload')}
+              aria-pressed={inputTab === 'upload'}
             >
               {t('Upload file(s)')}
             </button>
@@ -449,7 +429,7 @@ export default function JsonCsvTool() {
         {conversion.error && (
           <div className={styles.errorBanner}>
             <span>⚠️</span>
-            <span>{errorText(conversion.error)}</span>
+            <span>{translateMessage(conversion.error)}</span>
           </div>
         )}
 
@@ -503,7 +483,7 @@ export default function JsonCsvTool() {
                     </div>
                     {item.error ? (
                       <span style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>
-                        {t('Error:')} {errorText(item.error)}
+                        {t('Error:')} {translateMessage(item.error)}
                       </span>
                     ) : (
                       <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>

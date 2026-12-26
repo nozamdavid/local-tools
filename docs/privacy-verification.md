@@ -1,5 +1,7 @@
 # Imported-Markup Privacy Boundary Verification Report
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since. The lockfile hash below no longer matches.
+
 ## 1. Overview & Verification Scope
 
 This report documents the concrete implementation and empirical browser-level verification of imported-markup privacy boundaries across client-side parsing, rendering, and conversion workflows in Loconvert.

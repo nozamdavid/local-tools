@@ -108,7 +108,7 @@ export default function OverlayTool() {
   const [overlayType, setOverlayType] = useState<OverlayType>('text');
 
   // Text Overlay state
-  const [text, setText] = useState<string>('Sample text');
+  const [text, setText] = useState<string>(() => t('Sample text'));
   const [fontFamily, setFontFamily] = useState<string>(FONT_OPTIONS[0].value);
   const [fontSize, setFontSize] = useState<number>(36);
   const [textColor, setTextColor] = useState<string>('#ffffff');
@@ -494,7 +494,7 @@ export default function OverlayTool() {
       return;
     }
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputVideoName = `input${inputExt}`;
       const overlayPngName = 'overlay.png';
@@ -537,6 +537,7 @@ export default function OverlayTool() {
         args,
         output: outputName,
         onProgress: setProgress,
+        signal,
       });
     });
   };
@@ -598,7 +599,7 @@ export default function OverlayTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Applying watermark...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying watermark...')} />
               ) : (
                 <>
                   {/* Live Video Preview with Draggable Overlay */}
@@ -647,6 +648,7 @@ export default function OverlayTool() {
                         </button>
                         <input
                           type="range"
+                          aria-label={t('Timeline')}
                           className={styles.scrubber}
                           min={0}
                           max={videoMeta.duration || 1}
@@ -719,10 +721,11 @@ export default function OverlayTool() {
                           </Field>
 
                           <div className="field">
-                            <label className="field-label">{t('Text color & style')}</label>
+                            <div className="field-label">{t('Text color & style')}</div>
                             <div className={styles.colorRow}>
                               <input
                                 type="color"
+                                aria-label={t('Text color & style')}
                                 className={styles.colorInput}
                                 value={textColor}
                                 onChange={(e) => setTextColor(e.target.value)}
@@ -766,10 +769,11 @@ export default function OverlayTool() {
                           {hasBgBox && (
                             <div style={{ paddingLeft: '1rem', borderLeft: '2px solid var(--accent)', marginTop: '0.5rem' }}>
                               <div className="field">
-                                <label className="field-label">{t('Box color')}</label>
+                                <div className="field-label">{t('Box color')}</div>
                                 <div className={styles.colorRow}>
                                   <input
                                     type="color"
+                                    aria-label={t('Box color')}
                                     className={styles.colorInput}
                                     value={bgBoxColor}
                                     onChange={(e) => setBgBoxColor(e.target.value)}
@@ -845,6 +849,7 @@ export default function OverlayTool() {
                                 title={t(qp.label)}
                                 className={`${styles.posBtn} ${activeQuickPos === qp.id ? styles.posBtnActive : ''}`}
                                 onClick={() => handleQuickPosClick(qp.id)}
+                                aria-pressed={activeQuickPos === qp.id}
                               >
                                 {qp.icon}
                               </button>

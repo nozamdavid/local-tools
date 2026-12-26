@@ -731,7 +731,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Escolha ou arraste ficheiros JSON',
     'Choisissez ou déposez des fichiers JSON',
   ],
-  'CSV Viewer': ['Visor de CSV', 'Visualizzatore CSV', 'CSV-Viewer', 'Visualizador de CSV', 'Visionneuse CSV'],
   'View, search, paginate, and inspect CSV/TSV tables safely in your browser.': [
     'Consulta, busca, pagina e analiza tablas CSV/TSV de forma segura en el navegador.',
     'Visualizza, cerca, sfoglia e analizza tabelle CSV/TSV in sicurezza nel browser.',
@@ -1053,7 +1052,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Nome base personalizado',
     'Nom de base personnalisé',
   ],
-  'Output format': ['Formato de salida', 'Formato di output', 'Ausgabeformat', 'Formato de saída', 'Format de sortie'],
   'Select a format': [
     'Selecciona un formato',
     'Seleziona un formato',
@@ -1061,8 +1059,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Selecione um formato',
     'Sélectionnez un format',
   ],
-  Download: ['Descargar', 'Scarica', 'Herunterladen', 'Transferir', 'Télécharger'],
-  'Download {file}': ['Descargar {file}', 'Scarica {file}', '{file} herunterladen', 'Transferir {file}', 'Télécharger {file}'],
   'Downloaded {file}.': [
     'Se descargó {file}.',
     '{file} scaricato.',
@@ -1079,16 +1075,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Escolher outro ficheiro',
     'Choisir un autre fichier',
   ],
-  'Choose another file': [
-    'Elegir otro archivo',
-    'Scegli un altro file',
-    'Andere Datei auswählen',
-    'Escolher outro ficheiro',
-    'Choisir un autre fichier',
-  ],
-  Cancel: ['Cancelar', 'Annulla', 'Abbrechen', 'Cancelar', 'Annuler'],
-  Clear: ['Borrar', 'Cancella', 'Leeren', 'Limpar', 'Effacer'],
-  'Clear all': ['Borrar todo', 'Cancella tutto', 'Alle löschen', 'Limpar tudo', 'Tout effacer'],
   None: ['Ninguno', 'Nessuno', 'Keine', 'Nenhum', 'Aucun'],
   Yes: ['Sí', 'Sì', 'Ja', 'Sim', 'Oui'],
   No: ['No', 'No', 'Nein', 'Não', 'Non'],
@@ -1171,7 +1157,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Collez ou écrivez ici une feuille de style CSS…',
   ],
   'Paste XML': ['Pegar XML', 'Incolla XML', 'XML einfügen', 'Colar XML', 'Coller le XML'],
-  'CSS Viewer': ['Visor de CSS', 'Visualizzatore CSS', 'CSS-Viewer', 'Visualizador de CSS', 'Visionneuse CSS'],
   'View, live edit, inspect, and test CSS stylesheets securely in a sandboxed preview.': [
     'Consulta, edita, analiza y prueba hojas CSS en una vista previa aislada y segura.',
     'Visualizza, modifica, esamina e prova fogli CSS in un’anteprima sandbox sicura.',
@@ -1506,13 +1491,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Die Reihenfolge der Präsentationsfolien konnte nicht gelesen werden.',
     'Não foi possível ler a ordem dos diapositivos da apresentação.',
     'Impossible de lire l’ordre des diapositives de la présentation.',
-  ],
-  'Could not read the spreadsheet. The file may be corrupt.': [
-    'No se pudo leer la hoja de cálculo. Es posible que el archivo esté dañado.',
-    'Impossibile leggere il foglio di calcolo. Il file potrebbe essere danneggiato.',
-    'Die Tabelle konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt.',
-    'Não foi possível ler a folha de cálculo. O ficheiro pode estar danificado.',
-    'Impossible de lire la feuille de calcul. Le fichier est peut-être endommagé.',
   ],
   'Invalid DOCX document.': [
     'Documento DOCX no válido.',
@@ -2131,7 +2109,6 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Contentor binário Compound File',
     'Conteneur binaire Compound File',
   ],
-  'Unknown Format': ['Formato desconocido', 'Formato sconosciuto', 'Unbekanntes Format', 'Formato desconhecido', 'Format inconnu'],
   'PNG Image': ['Imagen PNG', 'Immagine PNG', 'PNG-Bild', 'Imagem PNG', 'Image PNG'],
   'JPEG Image': ['Imagen JPEG', 'Immagine JPEG', 'JPEG-Bild', 'Imagem JPEG', 'Image JPEG'],
   'WebP Image': ['Imagen WebP', 'Immagine WebP', 'WebP-Bild', 'Imagem WebP', 'Image WebP'],

@@ -10,7 +10,7 @@ import { decodeImage, IMAGE_ACCEPT, type EncodableMime } from '../../../lib/imag
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
 import { CopyImageButton } from '../../../components/CopyImageButton';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { compressImage, detectAlpha, renderScaledCanvas, type CompressResult } from '../_basic';
 import { createBoundedPngPreview, encodeBoundedPreview } from '../_basic/previews';
@@ -166,7 +166,8 @@ export default function CompressTool() {
 
     loadSequenceRef.current += 1;
     setDecodedImage(null);
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.2);
       const res = await compressImage(file, {
         quality: quality / 100,
@@ -203,10 +204,7 @@ export default function CompressTool() {
               onReset={handleReset}
             >
               {resultInfo.isLarger && (
-                <div
-                  className="error-banner"
-                  style={{ marginBottom: '1.25rem', backgroundColor: 'rgba(234, 179, 8, 0.15)', borderColor: '#eab308', color: 'inherit' }}
-                >
+                <div className="alert alert-warning" style={{ marginBottom: '1.25rem' }}>
                   <p style={{ margin: 0, fontWeight: 500 }}>
                     {t(
                       'Notice: The compressed file is larger than the original input. This can occur when an image is already heavily compressed.',
@@ -249,7 +247,7 @@ export default function CompressTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Compressing image...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Compressing image...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   {decodedImage && imgMeta && (

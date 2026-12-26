@@ -15,13 +15,14 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { buildPdf, makeThumbnail, normalizeImage, type Enhance, type PageSize } from './scanImage';
 import { createPerspectiveCorrectionJob, type PerspectiveCorrectionJob } from './perspectiveClient';
 import { validatePerspectiveCorners, type PerspectiveCorners, type Point } from './perspective';
 import styles from './Tool.module.css';
+import { describeError } from '../../../lib/errors';
 
 interface ScanPage {
   id: number;
@@ -51,34 +52,6 @@ const SIZE_OPTIONS = [
   { value: 'a4', label: 'A4' },
   { value: 'letter', label: 'US Letter' },
 ];
-
-type ScanTranslator = (sourceEnglish: string, params?: Record<string, string | number>) => string;
-
-function translateScanError(message: string, t: ScanTranslator): string {
-  const dynamicErrors: Array<[RegExp, string, (match: RegExpMatchArray) => Record<string, string | number>]> = [
-    [
-      /^Image dimensions must not exceed (\d+) pixels per side\.$/,
-      'Image dimensions must not exceed {limit} pixels per side.',
-      (match) => ({ limit: match[1] }),
-    ],
-    [
-      /^Output side limit must be between 1 and (\d+)\.$/,
-      'Output side limit must be between 1 and {limit}.',
-      (match) => ({ limit: match[1] }),
-    ],
-    [
-      /^Page dimensions exceed (\d+) pixels per side\.$/,
-      'Page dimensions exceed {limit} pixels per side.',
-      (match) => ({ limit: match[1] }),
-    ],
-  ];
-
-  for (const [pattern, source, params] of dynamicErrors) {
-    const match = message.match(pattern);
-    if (match) return t(source, params(match));
-  }
-  return t(message);
-}
 
 const cameraSupported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
@@ -319,7 +292,7 @@ export default function ScanToPdfTool() {
     try {
       validatePerspectiveCorners(corners, dimensions.width, dimensions.height);
     } catch (error) {
-      setEditorError({ key: error instanceof Error ? error.message : 'Adjust the corners to outline a page.' });
+      setEditorError({ key: describeError(error, 'Adjust the corners to outline a page.') });
       return;
     }
 
@@ -333,7 +306,7 @@ export default function ScanToPdfTool() {
       correction = createPerspectiveCorrectionJob(page.original, copyCorners(corners));
     } catch (error) {
       setWarpingId(null);
-      setEditorError({ key: error instanceof Error ? error.message : 'Could not start perspective correction.' });
+      setEditorError({ key: describeError(error, 'Could not start perspective correction.') });
       return;
     }
     pageJobs.current.set(id, correction);
@@ -383,7 +356,7 @@ export default function ScanToPdfTool() {
           pagesRef.current.some((item) => item.id === id) &&
           activeEditId.current === id
         ) {
-          setEditorError({ key: error instanceof Error ? error.message : 'Could not correct this page.' });
+          setEditorError({ key: describeError(error, 'Could not correct this page.') });
         }
       })
       .finally(() => {
@@ -520,12 +493,12 @@ export default function ScanToPdfTool() {
 
   const handleBuild = () => {
     if (pages.length === 0) return;
-    job.run((setProgress) =>
+    job.run((setProgress, signal) =>
       buildPdf(
         pages.map((p) => p.blob),
         enhance,
         size,
-        setProgress,
+        stopOnCancel(setProgress, signal),
       ),
     );
   };
@@ -570,7 +543,7 @@ export default function ScanToPdfTool() {
           )}
           {job.error && (
             <div className="error-banner" role="alert">
-              {translateScanError(job.error, t)}
+              {t(job.error)}
             </div>
           )}
           <input
@@ -852,7 +825,7 @@ export default function ScanToPdfTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Building PDF…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Building PDF…')} />
               ) : (
                 <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                   <Button variant="secondary" onClick={handleReset}>

@@ -14,11 +14,12 @@ All 3D processing runs locally:
 
 ## 2. Shipped Tool Family & Routes
 
-The 3D family comprises seven dedicated routes registered under the `3d` media type in `src/tools/registry.ts`:
+The 3D family comprises eight dedicated routes registered under the `3d` media type in `src/tools/registry.ts`:
 
 | Route | Tool ID | Category | Title | Popular | Key Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`/3d/convert`** | `three-convert` | `3d-format` | 3D Format Converter | Yes | Bidirectional conversion between STL, OBJ, PLY, and 3MF; CAD (STEP, IGES, BREP) import to mesh. |
+| **`/3d/viewer`** | `three-viewer` | `3d-inspect` | 3D Viewer | No | View meshes, CAD models and GLB or glTF scenes with their materials and textures. View only, no export. |
 | **`/3d/simplify`** | `three-simplify` | `3d-edit` | 3D Mesh Simplifier & Decimator | Yes | Edge-collapse polygon reduction via `meshoptimizer` WASM; target bounded by error and border locks; vertex compaction. |
 | **`/3d/inspect`** | `three-inspect` | `3d-inspect` | 3D Mesh Inspector & Topology Analyzer | Yes | Physical bounding box, surface area, signed volume (divergence theorem), watertightness, and non-manifold/boundary edge counts. |
 | **`/3d/transform`** | `three-transform` | `3d-edit` | 3D Mesh Transform & Unit Scaler | No | Scale (uniform/axes), unit presets (in ↔ mm, cm ↔ mm, m ↔ mm), Euler XYZ rotation, auto-centering, and grounding (min Z = 0). |
@@ -44,14 +45,14 @@ The 3D family comprises seven dedicated routes registered under the `3d` media t
 
 ### 3.2 Explicit Scope Boundaries & Constraints
 
-1. **No glTF / GLB Support Implemented:**
-   - The shipped 3D toolset focuses strictly on manufacturing, 3D printing, and CAD exchange formats (STL, OBJ, PLY, 3MF, STEP, IGES, BREP).
-   - glTF/GLB import and export are not implemented in the current 3D engine.
+1. **glTF / GLB Is View Only:**
+   - The 3D Viewer opens GLB and glTF scenes from local files (`src/tools/3d/viewer/gltf.ts`), including companion buffers and textures and meshopt compression. Draco geometry and Basis Universal or KTX2 textures are rejected with a message.
+   - The other tools share the mesh engine, which reads STL, OBJ, PLY, 3MF, STEP, IGES and BREP. They cannot import or export glTF.
 2. **No STEP Output in Selected Engine:**
    - The CAD engine is `occt-import-js` (v0.0.23), a lightweight, read-only tessellation library.
    - *Note on browser CAD export:* Exporting CAD from the browser is not universally impossible in principle—heavier OpenCASCADE distributions (such as `replicad` or full `opencascade.js` builds) can technically serialize B-Rep solids in WebAssembly. However, those runtimes require 23–49 MB WASM downloads and massive memory footprints. Furthermore, converting polygonal meshes to STEP results in "Faceted B-Rep" files (where every triangle is a separate planar face), causing severe file bloat (e.g. 50k triangles → ~50 MB STEP) that crashes desktop CAD systems without providing editable parametric features. For these reasons, CAD output is omitted.
 3. **Geometry-Only Processing:**
-   - All tools process and output geometric topology only (vertex coordinates and face indices).
+   - Apart from the 3D Viewer, all tools process and output geometric topology only (vertex coordinates and face indices).
    - Materials, textures, PBR maps, UV coordinates, animations, and vertex colors are ignored during import and are omitted from exported files.
 4. **3MF Security & Extension Support:**
    - 3MF import supports core geometry and Production extension part references within the archive. Unknown required extensions are rejected with an informative error.

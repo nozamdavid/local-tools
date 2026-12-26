@@ -28,7 +28,7 @@
 .cropBox {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid #fff;
+  border: 2px solid var(--on-stage);
   outline: 1px solid rgb(0 0 0 / 72%);
   box-shadow: 0 0 0 9999px rgb(0 0 0 / 52%);
   cursor: move;
@@ -97,7 +97,7 @@
   padding: 0;
   border: 2px solid var(--accent);
   border-radius: 3px;
-  background: #fff;
+  background: var(--on-stage);
   box-shadow: 0 1px 4px rgb(0 0 0 / 42%);
   touch-action: none;
 }
