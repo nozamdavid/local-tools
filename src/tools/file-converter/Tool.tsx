@@ -10,7 +10,6 @@ import { formatBytes } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { detectFormat, translateDetectedFormatLabel, type DetectedFormat, type FormatFamily } from './detect';
 import { getTargetFormats, type TargetFormat } from './matrix';
-import { executeConversion } from './engines';
 import { OFFICE_FORMATS } from './office';
 import styles from './Tool.module.css';
 import { jxlClient } from '../../lib/jxl';
@@ -133,6 +132,7 @@ export default function FileConverterTool() {
     setError(null);
 
     try {
+      const { executeConversion } = await import('./engines');
       const result = await executeConversion({
         file,
         detected,
