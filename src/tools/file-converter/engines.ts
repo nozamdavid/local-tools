@@ -111,13 +111,8 @@ function quoteDelimitedValue(value: string | number | boolean | null, delimiter:
 }
 
 async function convertXlsxData(file: File, targetId: string, outName: string): Promise<ConvertResult> {
-  const { default: ExcelJS } = await import('exceljs');
-  const workbook = new ExcelJS.Workbook();
-  try {
-    await workbook.xlsx.load(await file.arrayBuffer());
-  } catch {
-    throw new Error('Could not read the spreadsheet. The file may be corrupt.');
-  }
+  const { loadWorkbook } = await import('../_office/loadWorkbook');
+  const workbook = await loadWorkbook(file);
 
   const budget = { rows: 0, cells: 0 };
   if (targetId === 'json') {
@@ -623,12 +618,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
   // -------------------------------------------------------------
   if (detected.id === 'docx' || detected.id === 'dotx') {
     if (target.id === 'html') {
-      const { renderAsync } = await import('docx-preview');
-      const container = document.createElement('div');
-      const buf = await file.arrayBuffer();
-      await renderAsync(buf, container);
-      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${baseName}</title></head><body>${container.innerHTML}</body></html>`;
-      return { type: 'single', name: outName, blob: new Blob([fullHtml], { type: 'text/html' }) };
+      const { docxToHtml } = await import('../_office/docxToHtml');
+      return { type: 'single', name: outName, blob: await docxToHtml(file, baseName) };
     }
 
     if (target.id === 'pdf') {

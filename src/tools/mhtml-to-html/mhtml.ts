@@ -1,4 +1,4 @@
-import { unescapeCss, sanitizeCssText } from '../../lib/inertMarkup';
+import { insertFirstInHead, sanitizeCssText, unescapeCss } from '../../lib/inertMarkup';
 import { translate } from '../../lib/i18n';
 
 export interface MhtmlPart {
@@ -313,13 +313,55 @@ export function injectStrictCsp(html: string, mode: 'standalone' | 'zip'): strin
 
   const metaTag = `<meta http-equiv="Content-Security-Policy" content="${cspContent}">\n  <meta charset="utf-8">`;
 
-  if (/<head\b[^>]*>/i.test(html)) {
-    return html.replace(/<head\b[^>]*>/i, (match) => `${match}\n  ${metaTag}`);
+  return insertFirstInHead(html, metaTag);
+}
+
+const URL_ATTRIBUTES = ['src', 'poster', 'background', 'longdesc', 'data', 'lowsrc'];
+const PRESENTATION_URL_ATTRIBUTE = /^(?:style|fill|stroke|filter|mask|clip-path|cursor|marker(?:-start|-mid|-end)?)$/;
+
+/** Rewrites every reference in a parsed archive page to its archived asset or to an inert URL. */
+function sanitizeArchivedTree(root: ParentNode, resolveUrl: (url: string) => string, stripScripts: boolean): void {
+  root
+    .querySelectorAll('base, meta[http-equiv="refresh" i], iframe, frame, frameset, object, embed, applet, form, input[type="image" i]')
+    .forEach((el) => el.remove());
+  if (stripScripts) root.querySelectorAll('script, noscript').forEach((el) => el.remove());
+
+  root.querySelectorAll('style').forEach((styleEl) => {
+    styleEl.textContent = sanitizeCssText(styleEl.textContent || '', resolveUrl);
+  });
+
+  for (const el of Array.from(root.querySelectorAll('*'))) {
+    // Declarative shadow roots stay inert here but become live content in the exported page.
+    if (el instanceof HTMLTemplateElement) sanitizeArchivedTree(el.content, resolveUrl, stripScripts);
+
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      if ((stripScripts && name.startsWith('on')) || name === 'ping') el.removeAttribute(attr.name);
+      else if (PRESENTATION_URL_ATTRIBUTE.test(name)) el.setAttribute(attr.name, sanitizeCssText(attr.value, resolveUrl));
+      else if (URL_ATTRIBUTES.includes(name) && attr.value) el.setAttribute(attr.name, resolveUrl(attr.value));
+      else if (name === 'srcset' || name === 'imagesrcset') el.setAttribute(attr.name, resolveSrcset(attr.value, resolveUrl));
+    }
+
+    const href = el.getAttribute('href') ?? el.getAttribute('xlink:href');
+    if (href === null) continue;
+    if (el.localName === 'a' || el.localName === 'area') {
+      el.removeAttribute('target');
+      if (href.startsWith('#')) continue;
+      const resolved = resolveUrl(href);
+      el.removeAttribute('xlink:href');
+      // Browsers ignore whitespace and control characters inside a URL scheme.
+      // eslint-disable-next-line no-control-regex
+      const scripted = /^javascript:/i.test(resolved.replace(/[\u0000-\u0020]/g, ''));
+      el.setAttribute('href', scripted || resolved.startsWith('about:blank') ? 'about:blank#blocked-link' : resolved);
+    } else if (!href.startsWith('#')) {
+      // link, and SVG use, image, feImage, gradients and patterns
+      const resolved = resolveUrl(href);
+      el.removeAttribute('xlink:href');
+      if (!resolved.startsWith('about:blank')) el.setAttribute('href', resolved);
+      else if (el.localName === 'link') el.remove();
+      else el.removeAttribute('href');
+    }
   }
-  if (/<html\b[^>]*>/i.test(html)) {
-    return html.replace(/<html\b[^>]*>/i, (match) => `${match}\n<head>\n  ${metaTag}\n</head>`);
-  }
-  return `<head>\n  ${metaTag}\n</head>\n${html}`;
 }
 
 /**
@@ -440,122 +482,8 @@ export function convertMhtmlToHtml(
 
   // 1. Process via inert DOMParser when available in browser
   if (typeof DOMParser !== 'undefined') {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(processedHtml, 'text/html');
-
-    // Remove active/navigating elements: base, meta-refresh, forms, frames, object, embed
-    doc
-      .querySelectorAll('base, meta[http-equiv="refresh" i], iframe, frame, frameset, object, embed, applet, form, input[type="image"]')
-      .forEach((el) => el.remove());
-
-    if (options.stripScripts) {
-      doc.querySelectorAll('script, noscript').forEach((el) => el.remove());
-    }
-
-    // Remove event handlers and clean style attributes
-    const all = doc.querySelectorAll('*');
-    for (const el of Array.from(all)) {
-      for (const attr of Array.from(el.attributes)) {
-        if (options.stripScripts && attr.name.toLowerCase().startsWith('on')) {
-          el.removeAttribute(attr.name);
-        }
-        if (attr.name.toLowerCase() === 'style') {
-          el.setAttribute('style', sanitizeCssText(attr.value, resolveUrl));
-        }
-      }
-    }
-
-    // Clean style elements
-    doc.querySelectorAll('style').forEach((styleEl) => {
-      styleEl.textContent = sanitizeCssText(styleEl.textContent || '', resolveUrl);
-    });
-
-    // Clean link tags: stylesheets and preloads
-    doc.querySelectorAll('link').forEach((link) => {
-      const href = link.getAttribute('href');
-      if (href) {
-        const resolved = resolveUrl(href);
-        if (resolved.startsWith('about:blank')) {
-          link.remove();
-        } else {
-          link.setAttribute('href', resolved);
-        }
-      }
-    });
-
-    // Clean img, video, audio, track
-    doc.querySelectorAll('img, video, audio, track').forEach((media) => {
-      const src = media.getAttribute('src');
-      if (src) {
-        media.setAttribute('src', resolveUrl(src));
-      }
-      const poster = media.getAttribute('poster');
-      if (poster) {
-        media.setAttribute('poster', resolveUrl(poster));
-      }
-      const srcset = media.getAttribute('srcset');
-      if (srcset) {
-        media.setAttribute('srcset', resolveSrcset(srcset, resolveUrl));
-      }
-    });
-
-    // Clean picture source tags
-    doc.querySelectorAll('picture source').forEach((source) => {
-      const src = source.getAttribute('src');
-      if (src) {
-        source.setAttribute('src', resolveUrl(src));
-      }
-      const srcset = source.getAttribute('srcset');
-      if (srcset) {
-        source.setAttribute('srcset', resolveSrcset(srcset, resolveUrl));
-      }
-    });
-
-    // Neutralize SVG use and feImage
-    doc.querySelectorAll('svg use').forEach((useEl) => {
-      const href = useEl.getAttribute('href') || useEl.getAttribute('xlink:href') || '';
-      if (!href.startsWith('#')) {
-        const resolved = resolveUrl(href);
-        if (resolved.startsWith('about:blank')) {
-          useEl.removeAttribute('href');
-          useEl.removeAttribute('xlink:href');
-        } else {
-          useEl.setAttribute('href', resolved);
-        }
-      }
-    });
-    doc.querySelectorAll('svg feImage, svg image').forEach((imgEl) => {
-      const href = imgEl.getAttribute('href') || imgEl.getAttribute('xlink:href') || '';
-      if (href) {
-        const resolved = resolveUrl(href);
-        if (resolved.startsWith('about:blank')) {
-          imgEl.removeAttribute('href');
-          imgEl.removeAttribute('xlink:href');
-        } else {
-          imgEl.setAttribute('href', resolved);
-        }
-      }
-    });
-
-    // Strip active navigation on <a> tags
-    doc.querySelectorAll('a').forEach((a) => {
-      const href = a.getAttribute('href') || '';
-      if (href.startsWith('#')) {
-        return;
-      }
-      if (href.toLowerCase().startsWith('javascript:')) {
-        a.setAttribute('href', 'javascript:void(0)');
-        return;
-      }
-      const resolved = resolveUrl(href);
-      if (resolved.startsWith('about:blank')) {
-        a.setAttribute('href', 'about:blank#blocked-link');
-      } else {
-        a.setAttribute('href', resolved);
-      }
-      a.removeAttribute('target');
-    });
-
+    const doc = new DOMParser().parseFromString(processedHtml, 'text/html');
+    sanitizeArchivedTree(doc, resolveUrl, options.stripScripts ?? false);
     processedHtml = doc.documentElement.outerHTML;
   } else {
     // 2. Headless / Node string processing fallback
@@ -608,6 +536,7 @@ export function convertMhtmlToHtml(
       processedHtml = processedHtml.replace(/<script\b[^>]*\/>/gi, '<!-- script removed for security -->');
       processedHtml = processedHtml.replace(/\s+on[a-zA-Z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     }
+    processedHtml = processedHtml.replace(/\s+ping\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   }
 
   // 3. Inject authoritative mode-aware CSP at first head position

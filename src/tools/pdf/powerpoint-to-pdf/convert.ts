@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
-import { addFittedPage, createStage, pageGeometry, pxToPt, rasterize, sanitizeRenderedDom, type PageSetup } from '../_render/render';
+import { addFittedPage, pageGeometry, pxToPt, type PageSetup } from '../_render/render';
+import { createStage, rasterize, sanitizeRenderedDom } from '../../_office/renderStage';
 import { prepareOfficeBuffer } from '../../_office/prepareOffice';
 import { applyChartText, prepareChartText, type ChartText } from './chartText';
 

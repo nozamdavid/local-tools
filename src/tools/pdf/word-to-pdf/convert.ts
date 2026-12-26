@@ -1,15 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
-import {
-  addFittedPage,
-  createStage,
-  pageGeometry,
-  planSlices,
-  pxToPt,
-  rasterize,
-  sanitizeRenderedDom,
-  type PageSetup,
-} from '../_render/render';
-import { DOCX_PREPARATION_ERROR, prepareDocxBuffer } from '../../_office/prepareDocx';
+import { addFittedPage, pageGeometry, planSlices, pxToPt, type PageSetup } from '../_render/render';
+import { createStage, rasterize, sanitizeRenderedDom } from '../../_office/renderStage';
+import { DOCX_PREPARATION_ERROR, DOCX_RENDER_OPTIONS, prepareDocxBuffer } from '../../_office/prepareDocx';
 
 export { prepareDocxBuffer } from '../../_office/prepareDocx';
 
@@ -91,10 +83,8 @@ export async function wordToPdf(file: File, setup: PageSetup, onProgress: (ratio
 
   try {
     await docx.renderAsync(cleanBuffer, stage, undefined, {
+      ...DOCX_RENDER_OPTIONS,
       inWrapper: false,
-      breakPages: true,
-      useBase64URL: true,
-      ignoreFonts: true,
     });
     onProgress(0.2);
 

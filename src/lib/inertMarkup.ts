@@ -120,44 +120,195 @@ function sanitizeSampleFragment(fragment: DocumentFragment): void {
   }
 }
 
+/** Functions that accept a bare string as an image or resource URL. */
+const CSS_STRING_URL_FUNCTIONS = new Set(['image-set', '-webkit-image-set', 'image', 'cross-fade', '-webkit-cross-fade']);
+
+/** Serializes a URL so its content cannot end the CSS string or the surrounding style element. */
+function quoteCssUrl(url: string): string {
+  // eslint-disable-next-line no-control-regex
+  return `url("${url.replace(/["\\<>\u0000-\u001f\u007f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `)}")`;
+}
+
+function skipCssSpace(css: string, index: number): number {
+  for (;;) {
+    while (index < css.length && /\s/.test(css[index])) index++;
+    if (!css.startsWith('/*', index)) return index;
+    const end = css.indexOf('*/', index + 2);
+    index = end < 0 ? css.length : end + 2;
+  }
+}
+
+/** Reads a quoted string. An unescaped newline or a missing end quote leaves `value` undefined. */
+function readCssString(css: string, start: number): { end: number; value?: string } {
+  const quote = css[start];
+  for (let index = start + 1; index < css.length; index++) {
+    const char = css[index];
+    if (char === '\\') index++;
+    else if (char === quote) return { end: index + 1, value: unescapeCss(css.slice(start + 1, index).replace(/\\\n/g, '')) };
+    else if (char === '\n') return { end: index };
+  }
+  return { end: css.length };
+}
+
+function readCssIdentifier(css: string, start: number): number {
+  let index = start;
+  while (index < css.length) {
+    const escape = /^\\(?:[0-9a-f]{1,6}\s?|[^\n])/i.exec(css.slice(index, index + 9));
+    if (escape) index += escape[0].length;
+    else if (/[\w-]/.test(css[index]) || css.charCodeAt(index) > 0x7f) index++;
+    else break;
+  }
+  return index;
+}
+
+/** Reads the arguments after `url(`. Anything other than one plain URL leaves `value` undefined. */
+function readCssUrl(css: string, start: number): { end: number; value?: string } {
+  let index = start;
+  while (index < css.length && /\s/.test(css[index])) index++;
+  let value: string | undefined;
+  let valid = true;
+  if (css[index] === '"' || css[index] === "'") {
+    const string = readCssString(css, index);
+    index = string.end;
+    value = string.value;
+    while (index < css.length && /\s/.test(css[index])) index++;
+  } else {
+    const from = index;
+    while (index < css.length && css[index] !== ')') index += css[index] === '\\' ? 2 : 1;
+    const raw = css.slice(from, index).trim();
+    valid = !/["'(]|\s/.test(raw.replace(/\\(?:[0-9a-f]{1,6}\s?|.)/gi, ''));
+    value = unescapeCss(raw);
+  }
+  if (css[index] !== ')') {
+    valid = false;
+    while (index < css.length && css[index] !== ')') index += css[index] === '\\' ? 2 : 1;
+  }
+  return { end: Math.min(css.length, index + 1), value: valid ? value?.trim() : undefined };
+}
+
 /**
- * Neutralizes external @import rules and external url(...) references in CSS text.
+ * Neutralizes external @import rules and external URL references in CSS text.
+ * It tokenizes the input, because URLs can hide behind escapes, quotes, comments and
+ * functions such as image-set(). Anything it cannot read as a plain URL is removed.
  */
 export function sanitizeCssText(cssText: string, resolveUrl?: (url: string) => string): string {
-  // 1. Process @import (with url(...) or quoted string, optional semicolon, media query)
-  let result = cssText.replace(
-    /@import\s+(?:url\s*\(\s*(['"]?)([^)'"]+)\1\s*\)|(['"])([^'"]+)\3)[^\S\r\n]*([^;\r\n{}]*);?/gi,
-    (_match, _q1, url1, _q2, url2, media) => {
-      const rawUrl = url1 || url2 || '';
-      const unescaped = unescapeCss(rawUrl.trim());
-      if (resolveUrl) {
-        const resolved = resolveUrl(unescaped);
-        if (resolved && !resolved.startsWith('about:blank') && resolved !== 'none') {
-          const mediaSuffix = media?.trim() ? ` ${media.trim()}` : '';
-          return `@import url("${resolved}")${mediaSuffix};`;
+  // The same preprocessing a CSS parser applies, so both see identical string boundaries.
+  const css = cssText.replace(/\r\n?|\f/g, '\n');
+  const functions: string[] = [];
+  let result = '';
+  let index = 0;
+
+  const safeUrl = (url: string | undefined): string => {
+    if (url === undefined || url.includes('\\')) return 'none';
+    if (resolveUrl) return quoteCssUrl(resolveUrl(url));
+    return isSafeDataOrBlobUrl(url) ? quoteCssUrl(url) : 'none';
+  };
+
+  while (index < css.length) {
+    const char = css[index];
+
+    if (css.startsWith('/*', index)) {
+      const end = css.indexOf('*/', index + 2);
+      if (end < 0) break;
+      result += css.slice(index, end + 2);
+      index = end + 2;
+      continue;
+    }
+
+    if (css.startsWith('<!--', index)) {
+      result += '<!--';
+      index += 4;
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
+      const string = readCssString(css, index);
+      if (CSS_STRING_URL_FUNCTIONS.has(functions.at(-1) ?? '')) result += safeUrl(string.value);
+      else result += css.slice(index, string.end);
+      index = string.end;
+      continue;
+    }
+
+    if (char === '@') {
+      const nameEnd = readCssIdentifier(css, index + 1);
+      if (unescapeCss(css.slice(index + 1, nameEnd)).toLowerCase() !== 'import') {
+        result += css.slice(index, Math.max(nameEnd, index + 1));
+        index = Math.max(nameEnd, index + 1);
+        continue;
+      }
+      index = skipCssSpace(css, nameEnd);
+      let target: { end: number; value?: string } = { end: index };
+      if (css[index] === '"' || css[index] === "'") target = readCssString(css, index);
+      else {
+        const functionEnd = readCssIdentifier(css, index);
+        if (css[functionEnd] === '(' && unescapeCss(css.slice(index, functionEnd)).toLowerCase() === 'url') {
+          target = readCssUrl(css, functionEnd + 1);
         }
       }
-      return '/* @import blocked */';
-    },
-  );
-
-  // 2. Process url(...) references
-  result = result.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (_match, _quote, urlInside) => {
-    const unescaped = unescapeCss(urlInside.trim());
-    if (resolveUrl) {
-      const resolved = resolveUrl(unescaped);
-      return `url("${resolved}")`;
+      index = target.end;
+      const mediaStart = index;
+      while (index < css.length && !/[;{}\n]/.test(css[index])) index++;
+      const media = css.slice(mediaStart, index).trim();
+      if (css[index] === ';') index++;
+      const resolved = target.value && resolveUrl ? resolveUrl(target.value) : '';
+      const allowed = resolved && resolved !== 'none' && !resolved.startsWith('about:blank') && !/["'\\]|url|\/\*/i.test(media);
+      result += allowed ? `@import ${quoteCssUrl(resolved)}${media ? ` ${media}` : ''};` : '/* @import blocked */';
+      continue;
     }
-    if (isSafeDataOrBlobUrl(unescaped)) {
-      return `url("${unescaped}")`;
-    }
-    return 'none';
-  });
 
-  // 3. Fail-closed defense: remove any leftover @import rules
-  result = result.replace(/@import\b[^;{}]*(?:;|$)/gi, '/* @import blocked */');
+    const identifierEnd = readCssIdentifier(css, index);
+    if (identifierEnd > index) {
+      const identifier = css.slice(index, identifierEnd);
+      if (css[identifierEnd] !== '(') {
+        result += identifier;
+        index = identifierEnd;
+        continue;
+      }
+      const name = unescapeCss(identifier).toLowerCase();
+      if (name === 'url' || name === 'src') {
+        const url = readCssUrl(css, identifierEnd + 1);
+        result += safeUrl(url.value);
+        index = url.end;
+        continue;
+      }
+      // Substitution would let a custom property supply the URL string after sanitizing.
+      const substituted = /^(?:var|env|attr|if|inherit|--.*)$/.test(name) && functions.some((item) => CSS_STRING_URL_FUNCTIONS.has(item));
+      result += `${substituted ? 'blocked' : identifier}(`;
+      functions.push(name);
+      index = identifierEnd + 1;
+      continue;
+    }
+
+    if (char === '(') functions.push('');
+    else if (char === ')') functions.pop();
+    result += char;
+    index++;
+  }
 
   return result;
+}
+
+const LEADING_COMMENTS = String.raw`(?:[\t\n\f\r ]|<!--(?!-?>)(?:(?!--!?>)[\s\S])*--!?>)*`;
+const TAG_ATTRIBUTES =
+  String.raw`(?:[\t\n\f\r ]+[^\s"'<>/=]+(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"[^"]*"|'[^']*'|[^\s"'=<>` + '`' + String.raw`]+))?)*[\t\n\f\r ]*`;
+const DOCTYPE_PREFIX = new RegExp(`^\\ufeff?${LEADING_COMMENTS}<!doctype[^>]*>`, 'i');
+const HEAD_PREFIX = new RegExp(
+  `^\\ufeff?${LEADING_COMMENTS}(?:<!doctype[^>]*>${LEADING_COMMENTS})?(?:<html${TAG_ATTRIBUTES}>${LEADING_COMMENTS})?<head${TAG_ATTRIBUTES}>`,
+  'i',
+);
+
+/**
+ * Inserts markup before anything else in the document head can load.
+ * It only trusts a head tag reached through comments, a doctype and an html tag. Any other
+ * document gets the markup straight after its doctype, where the HTML parser opens the head itself.
+ */
+export function insertFirstInHead(html: string, markup: string): string {
+  const prefix = HEAD_PREFIX.exec(html)?.[0] ?? DOCTYPE_PREFIX.exec(html)?.[0] ?? '';
+  return `${prefix}${prefix ? '\n  ' : ''}${markup}${html.slice(prefix.length)}`;
+}
+
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
 /**
