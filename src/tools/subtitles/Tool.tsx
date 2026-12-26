@@ -110,6 +110,7 @@ export default function SubtitlesTool() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeTranscriptionJobRef = useRef<WhisperTranscriptionJob | null>(null);
   const activeSessionRef = useRef(0);
+  const exportController = useRef<AbortController | null>(null);
   const originalUrl = useObjectUrl(file);
 
   const [vttBlobUrl, setVttBlobUrl] = useState<string | null>(null);
@@ -176,6 +177,7 @@ export default function SubtitlesTool() {
   useEffect(
     () => () => {
       activeSessionRef.current++;
+      exportController.current?.abort();
       activeTranscriptionJobRef.current?.abort();
     },
     [],
@@ -229,8 +231,15 @@ export default function SubtitlesTool() {
     }
   };
 
+  const cancelExport = () => {
+    activeSessionRef.current++;
+    exportController.current?.abort();
+    setIsExporting(false);
+  };
+
   const handleReset = () => {
     activeSessionRef.current++;
+    exportController.current?.abort();
     if (activeTranscriptionJobRef.current) {
       activeTranscriptionJobRef.current.abort();
       activeTranscriptionJobRef.current = null;
@@ -379,6 +388,7 @@ export default function SubtitlesTool() {
   const handleBurnIn = async () => {
     if (!file || !cues || !isVideoSource) return;
     const session = activeSessionRef.current;
+    const { signal } = (exportController.current = new AbortController());
     setIsExporting(true);
     setExportError(null);
     setExportLabel(t('Rendering and burning subtitles into video...'));
@@ -395,9 +405,17 @@ export default function SubtitlesTool() {
         position,
       };
 
-      const burnedBlob = await burnSubtitlesIntoVideo(file, cues, style, videoMeta?.width || 1280, videoMeta?.height || 720, (ratio) => {
-        if (session === activeSessionRef.current) setExportRatio(ratio);
-      });
+      const burnedBlob = await burnSubtitlesIntoVideo(
+        file,
+        cues,
+        style,
+        videoMeta?.width || 1280,
+        videoMeta?.height || 720,
+        (ratio) => {
+          if (session === activeSessionRef.current) setExportRatio(ratio);
+        },
+        signal,
+      );
 
       if (session === activeSessionRef.current) {
         setExportedResult({
@@ -415,6 +433,7 @@ export default function SubtitlesTool() {
   const handleEmbedSoft = async () => {
     if (!file || !cues || !isVideoSource) return;
     const session = activeSessionRef.current;
+    const { signal } = (exportController.current = new AbortController());
     setIsExporting(true);
     setExportError(null);
     setExportLabel(t('Embedding soft subtitles track into MP4...'));
@@ -423,9 +442,14 @@ export default function SubtitlesTool() {
     try {
       const { embedSoftSubtitles } = await import('./embedSubtitles');
       if (session !== activeSessionRef.current) return;
-      const softBlob = await embedSoftSubtitles(file, cues, (ratio) => {
-        if (session === activeSessionRef.current) setExportRatio(ratio);
-      });
+      const softBlob = await embedSoftSubtitles(
+        file,
+        cues,
+        (ratio) => {
+          if (session === activeSessionRef.current) setExportRatio(ratio);
+        },
+        signal,
+      );
 
       if (session === activeSessionRef.current) {
         setExportedResult({
@@ -518,7 +542,7 @@ export default function SubtitlesTool() {
             </div>
           ) : isExporting ? (
             <div style={{ marginTop: '1rem' }}>
-              <ProgressBar value={exportRatio} label={exportLabel || t('Processing video...')} />
+              <ProgressBar value={exportRatio} label={exportLabel || t('Processing video...')} onCancel={cancelExport} />
             </div>
           ) : exportedResult ? (
             <ResultPanel

@@ -102,6 +102,14 @@ export default function VideoToTextTool() {
     setProgressState({ phase: 'idle', ratio: 0, label: '' });
   };
 
+  const cancelTranscription = () => {
+    const job = activeJobRef.current;
+    activeJobRef.current = null;
+    job?.abort();
+    setIsRunning(false);
+    setProgressState({ phase: 'idle', ratio: 0, label: '' });
+  };
+
   const handleTranscribe = async () => {
     if (!file) return;
 
@@ -205,6 +213,7 @@ export default function VideoToTextTool() {
               <ProgressBar
                 value={progressState.phase === 'transcribing' ? 0.95 : progressState.ratio}
                 label={t(progressState.label || 'Processing...')}
+                onCancel={cancelTranscription}
               />
             </div>
           ) : chunks ? (

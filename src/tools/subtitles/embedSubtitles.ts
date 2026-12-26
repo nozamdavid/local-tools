@@ -2,7 +2,12 @@ import { runFFmpeg } from '../../lib/ffmpeg';
 import { withSuffix } from '../../lib/format';
 import { toSrt, type SubtitleCue } from '../_whisper';
 
-export async function embedSoftSubtitles(videoFile: File, cues: SubtitleCue[], onProgress?: (ratio: number) => void): Promise<Blob> {
+export async function embedSoftSubtitles(
+  videoFile: File,
+  cues: SubtitleCue[],
+  onProgress?: (ratio: number) => void,
+  signal?: AbortSignal,
+): Promise<Blob> {
   const srtContent = toSrt(cues);
   const srtBytes = new TextEncoder().encode(srtContent);
 
@@ -39,5 +44,6 @@ export async function embedSoftSubtitles(videoFile: File, cues: SubtitleCue[], o
     args,
     output: outputName,
     onProgress,
+    signal,
   });
 }

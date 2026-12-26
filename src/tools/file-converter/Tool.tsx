@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ToolPage } from '../../components/ToolPage';
 import { FileDrop } from '../../components/FileDrop';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -50,6 +50,9 @@ export default function FileConverterTool() {
   const [singleResult, setSingleResult] = useState<{ name: string; blob: Blob } | null>(null);
   const [batchResults, setBatchResults] = useState<BatchResultItem[] | null>(null);
 
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
   const qualityId = useId();
   const dpiId = useId();
   const svgScaleId = useId();
@@ -67,6 +70,8 @@ export default function FileConverterTool() {
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const chosen = files[0];
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setFile(chosen);
     setDetecting(true);
     setDetected(null);
@@ -79,10 +84,12 @@ export default function FileConverterTool() {
 
     try {
       const format = await detectFormat(chosen);
+      if (signal.aborted) return;
       setDetected(format);
 
       if (format.family !== 'unknown') {
         const targets = await getTargetFormats(format, chosen);
+        if (signal.aborted) return;
         setTargetFamilies(targets);
 
         // Pick first available target by default
@@ -90,13 +97,15 @@ export default function FileConverterTool() {
         setSelectedTarget(first);
       }
     } catch (err) {
-      setError(describeError(err, 'Failed to inspect file'));
+      if (!signal.aborted) setError(describeError(err, 'Failed to inspect file'));
     } finally {
-      setDetecting(false);
+      if (!signal.aborted) setDetecting(false);
     }
   };
 
   const handleReset = () => {
+    controller.current?.abort();
+    setDetecting(false);
     setFile(null);
     setDetected(null);
     setTargetFamilies(null);
@@ -108,9 +117,17 @@ export default function FileConverterTool() {
     setProgress(0);
   };
 
+  const cancelConversion = () => {
+    controller.current?.abort();
+    setConverting(false);
+    setProgress(0);
+  };
+
   const handleConvert = async () => {
     if (!file || !detected || !selectedTarget) return;
 
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setConverting(true);
     setProgress(0);
     setError(null);
@@ -126,7 +143,9 @@ export default function FileConverterTool() {
         svgScale,
         bitrate,
         onProgress: setProgress,
+        signal,
       });
+      if (signal.aborted) return;
 
       if (result.type === 'single') {
         setSingleResult({ name: result.name, blob: result.blob });
@@ -134,9 +153,9 @@ export default function FileConverterTool() {
         setBatchResults(result.items);
       }
     } catch (err) {
-      setError(describeError(err, 'Conversion failed'));
+      if (!signal.aborted) setError(describeError(err, 'Conversion failed'));
     } finally {
-      setConverting(false);
+      if (!signal.aborted) setConverting(false);
     }
   };
 
@@ -174,7 +193,11 @@ export default function FileConverterTool() {
           ) : detecting ? (
             <ProgressBar value={0.5} label={t('Detecting real file format from content signatures...')} />
           ) : converting ? (
-            <ProgressBar value={progress} label={t('Converting to {format}...', { format: selectedTarget?.label || t('target format') })} />
+            <ProgressBar
+              value={progress}
+              label={t('Converting to {format}...', { format: selectedTarget?.label || t('target format') })}
+              onCancel={cancelConversion}
+            />
           ) : detected ? (
             <div className={styles.container}>
               {/* 2. Detection Card */}

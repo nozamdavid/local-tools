@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
@@ -131,7 +131,17 @@ export default function BulkResizeTool() {
     setError(null);
   };
 
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const cancelProcessing = () => {
+    controller.current?.abort();
+    setProcessing(false);
+    setProgress(0);
+  };
+
   const handleReset = () => {
+    controller.current?.abort();
     setFiles([]);
     setResults(null);
     setError(null);
@@ -141,6 +151,8 @@ export default function BulkResizeTool() {
 
   const handleProcess = async () => {
     if (files.length === 0) return;
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
     setProcessing(true);
     setProgress(0);
     setError(null);
@@ -176,6 +188,7 @@ export default function BulkResizeTool() {
           format: outMime,
           quality: quality / 100,
         });
+        if (signal.aborted) return;
 
         outputItems.push({
           name: res.filename,
@@ -188,9 +201,9 @@ export default function BulkResizeTool() {
 
       setResults(outputItems);
     } catch (err) {
-      setError(describeError(err, 'An error occurred while resizing images.'));
+      if (!signal.aborted) setError(describeError(err, 'An error occurred while resizing images.'));
     } finally {
-      setProcessing(false);
+      if (!signal.aborted) setProcessing(false);
     }
   };
 
@@ -254,6 +267,7 @@ export default function BulkResizeTool() {
                   current: Math.round(progress * files.length),
                   total: files.length,
                 })}
+                onCancel={cancelProcessing}
               />
             </div>
           ) : (
