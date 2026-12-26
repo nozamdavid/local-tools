@@ -7,11 +7,15 @@ import { Button } from './Controls';
 
 /** The last failed action. It stays until dismissed, replaced or left behind by navigation. */
 export function Notice() {
+  const { pathname } = useLocation();
+  useEffect(() => dismissNotice, [pathname]);
+  return <NoticeRegion />;
+}
+
+/** A modal workspace covers the app notice, so it renders its own region. */
+export function NoticeRegion() {
   const { t } = useI18n();
   const notice = useNotice();
-  const { pathname } = useLocation();
-
-  useEffect(() => dismissNotice, [pathname]);
 
   return (
     <div className="notice-region" role="alert">

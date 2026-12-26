@@ -34,6 +34,7 @@ import { decodeImage, IMAGE_ACCEPT, EncodableMime } from '../../../lib/image';
 import { downloadBlob } from '../../../lib/download';
 import { withSuffix } from '../../../lib/format';
 import { clearPendingFiles } from '../../../lib/handoff';
+import { NoticeRegion } from '../../../components/Notice';
 import { rememberRecentFiles } from '../../../lib/recentFiles';
 import { getRotationCrop } from '../../../lib/rotationCrop';
 import { CanvasDocument, Layer, TextLayer, Adjustments } from '../_canvas/types';
@@ -174,6 +175,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [closeFailed, setCloseFailed] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   const [exportError, setExportError] = useState('');
   const closePending = useRef(false);
   const leaving = useRef(false);
@@ -212,6 +214,7 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
           if (leaving.current || snapshot !== latestDoc.current || savedDoc.current === snapshot) return true;
           const saved = await savePhotoDraft(file, snapshot, original);
           if (saved) savedDoc.current = snapshot;
+          if (attached.current) setUnsaved(!saved);
           return saved;
         })
         .catch(() => false);
@@ -236,9 +239,16 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
     const flushDraft = () => {
       if (!leaving.current) void queueDraftSave(latestDoc.current);
     };
+    const guard = (event: BeforeUnloadEvent) => {
+      if (leaving.current || savedDoc.current === latestDoc.current) return;
+      flushDraft();
+      event.preventDefault();
+    };
     window.addEventListener('pagehide', flushDraft);
+    window.addEventListener('beforeunload', guard);
     return () => {
       window.removeEventListener('pagehide', flushDraft);
+      window.removeEventListener('beforeunload', guard);
       flushDraft();
     };
   }, [queueDraftSave]);
@@ -716,6 +726,15 @@ function PhotoWorkspace({ file, original, initialDoc }: PhotoSource) {
           </div>
         </div>
       )}
+      {unsaved && !closeFailed && (
+        <div className={styles.notice}>
+          <p role="alert">{t('Your edits are not being saved in this browser. Download the image before leaving.')}</p>
+          <Button size="sm" variant="secondary" onClick={() => void queueDraftSave(latestDoc.current)}>
+            {t('Retry save')}
+          </Button>
+        </div>
+      )}
+      <NoticeRegion />
       {exportError && (
         <p className={styles.notice} role="alert">
           {t(exportError)}

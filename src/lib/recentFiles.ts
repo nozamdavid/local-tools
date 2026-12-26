@@ -5,9 +5,9 @@ const DB_NAME = 'loconvert-recent-files';
 const ENTRIES = 'entries';
 const DRAFTS = 'drafts';
 const VIDEO_ASSETS = 'video-assets';
-const MAX_ENTRIES = 10;
+export const MAX_ENTRIES = 10;
 const MAX_FILES_PER_ENTRY = 24;
-const MAX_FILE_BYTES = 64 * 1024 * 1024;
+export const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 128 * 1024 * 1024;
 const MAX_VIDEO_PROJECT_BYTES = 512 * 1024 * 1024;
 const MAX_VIDEO_TOTAL_BYTES = 1024 * 1024 * 1024;
@@ -226,6 +226,15 @@ async function updateEntries(
   }
 }
 
+let persistenceRequested = false;
+
+/** Asks the browser not to evict saved edits when the disk runs low. It may decline. */
+function requestPersistence() {
+  if (persistenceRequested || typeof navigator === 'undefined') return;
+  persistenceRequested = true;
+  void navigator.storage?.persist?.().catch(() => {});
+}
+
 function newestFirst(a: { openedAt: number }, b: { openedAt: number }) {
   return b.openedAt - a.openedAt;
 }
@@ -368,7 +377,26 @@ export async function rememberRecentFiles(files: File[], toolPath: string): Prom
   }
 }
 
-export async function listRecentFiles(): Promise<RecentFilesEntry[]> {
+/** Deletes entries that can no longer be reopened. They would otherwise keep using a slot and storage. */
+function pruneEntries(stale: StoredEntry[]) {
+  return updateEntries(
+    (entries, drafts, videoAssets) => {
+      for (const { id, openedAt, video } of stale) {
+        const request = entries.get(id);
+        request.onsuccess = () => {
+          const current = request.result as StoredEntry | undefined;
+          // Another tab may have saved the project again since the list was read.
+          if (current?.openedAt === openedAt && current.video?.revision === video?.revision) {
+            deleteEntry(entries, drafts, videoAssets, id, current);
+          }
+        };
+      }
+    },
+    () => false,
+  );
+}
+
+export async function listRecentFiles(isKnownTool: (toolPath: string) => boolean = () => true): Promise<RecentFilesEntry[]> {
   let entries: StoredEntry[] = [];
   try {
     await runTransaction([ENTRIES, VIDEO_ASSETS], 'readonly', (transaction) => {
@@ -385,13 +413,12 @@ export async function listRecentFiles(): Promise<RecentFilesEntry[]> {
         }
       };
     });
-    return entries
-      .filter((entry) => entry.files.length)
-      .sort(newestFirst)
-      .map((entry) => ({
-        ...entry,
-        files: entry.files.map((file) => ({ ...file, blob: restoreBlob(file.blob) })),
-      }));
+    const usable = entries.filter((entry) => entry.files.length && isKnownTool(entry.toolPath));
+    if (usable.length < entries.length) void pruneEntries(entries.filter((entry) => !usable.includes(entry))).catch(() => {});
+    return usable.sort(newestFirst).map((entry) => ({
+      ...entry,
+      files: entry.files.map((file) => ({ ...file, blob: restoreBlob(file.blob) })),
+    }));
   } catch {
     return [];
   }
@@ -571,35 +598,47 @@ export async function writeVideoDraft(file: File, project: VideoDraftProject, dr
     }
     if (!saved) return 'conflict';
     project.revision = revision;
+    requestPersistence();
     return 'saved';
   } catch {
     return 'storage';
   }
 }
 
-/** extraBytes includes the draft's assets and metadata separately from the stored source file. */
+/** Creates the entry when it is missing: storing it on open can fail, and newer files can push it out while it is being edited. extraBytes includes the draft's assets and metadata separately from the stored source file. */
 export async function writeRecentDraft(file: File, toolPath: string, draft: unknown, extraBytes: number): Promise<boolean> {
   try {
     if (!Number.isSafeInteger(extraBytes) || extraBytes < 0 || file.size + extraBytes > MAX_FILE_BYTES) return false;
     const { assets, record } = collectDraftAssets(draft, toolPath, extraBytes);
     const id = await entryId([file], toolPath);
-    const save = (value: unknown) =>
+    let created = false;
+    const save = (value: unknown, source: Blob | BufferedBlob) =>
       saveEntry(
         id,
-        (previous, _newestAt, drafts) => {
-          if (!previous) return;
+        (previous, newestAt, drafts) => {
+          created = !previous;
           drafts.put(value, id);
-          return { ...previous, draftBytes: extraBytes };
+          const entry = previous ?? {
+            id,
+            toolPath,
+            openedAt: Math.max(Date.now(), newestAt + 1),
+            size: file.size,
+            files: [{ ...fileMetadata(file), blob: source }],
+          };
+          return { ...entry, draftBytes: extraBytes };
         },
-        () => false,
+        () => created,
       );
+    let saved: boolean;
     try {
-      return await save(draft);
+      saved = await save(draft, file.slice(0, file.size, file.type));
     } catch (error) {
       if (!isBlobStorageError(error)) throw error;
       for (const { blob, asset } of assets) asset.blob = await bufferBlob(blob);
-      return await save(record);
+      saved = await save(record, await bufferBlob(file));
     }
+    if (saved) requestPersistence();
+    return saved;
   } catch {
     return false;
   }

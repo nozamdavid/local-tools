@@ -60,6 +60,13 @@ const translations: Record<string, [string, string, string, string, string]> = {
     'Não foi possível guardar as últimas alterações para as reabrir.',
     'Impossible d’enregistrer les dernières modifications pour une réouverture.',
   ],
+  'Your edits are not being saved in this browser. Download the image before leaving.': [
+    'Los cambios no se están guardando en este navegador. Descarga la imagen antes de salir.',
+    'Le modifiche non vengono salvate in questo browser. Scarica l’immagine prima di uscire.',
+    'Deine Änderungen werden in diesem Browser nicht gespeichert. Lade das Bild vor dem Verlassen herunter.',
+    'As alterações não estão a ser guardadas neste navegador. Transfere a imagem antes de sair.',
+    'Vos modifications ne sont pas enregistrées dans ce navigateur. Téléchargez l’image avant de quitter.',
+  ],
   'Keep editing': ['Seguir editando', 'Continua a modificare', 'Weiter bearbeiten', 'Continuar a editar', 'Continuer la modification'],
   'Retry save': [
     'Volver a intentar guardar',
