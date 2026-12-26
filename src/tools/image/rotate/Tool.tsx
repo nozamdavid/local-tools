@@ -7,7 +7,7 @@ import { Field, Select, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { decodeImage, canvasToBlob, IMAGE_ACCEPT } from '../../../lib/image';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { useI18n } from '../../../lib/i18n';
 import { getRotationBounds } from '../../../lib/rotationCrop';
@@ -148,7 +148,8 @@ export default function RotateTool() {
   const handleApply = () => {
     if (!file || !decodedImg) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.2);
       const canvas = drawTransformed(decodedImg, angle, flipH, flipV, bgOption, customBgColor);
       setProgress(0.6);
@@ -225,7 +226,7 @@ export default function RotateTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Applying rotation…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying rotation…')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   {/* Live preview */}

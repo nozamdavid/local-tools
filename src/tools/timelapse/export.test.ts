@@ -18,7 +18,7 @@ type Core = {
 
 let core: Core;
 
-vi.mock('@ffmpeg/util', () => ({ toBlobURL: async (url: string) => url }));
+vi.stubGlobal('fetch', async () => new Response('engine'));
 // Use the bundled core directly in Vitest, where the browser worker transport is unavailable.
 vi.mock('@ffmpeg/ffmpeg', () => ({
   FFmpeg: class {

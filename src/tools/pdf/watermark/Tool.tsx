@@ -6,7 +6,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -247,7 +247,8 @@ export default function WatermarkTool() {
 
     previewPdf.current = null;
     previewGeneration.current++;
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const pdf = await source.loadForEditing();
       const pages = pdf.getPages();
@@ -580,7 +581,7 @@ export default function WatermarkTool() {
                   </div>
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Applying watermark…')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying watermark…')} />
                   ) : (
                     <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                       <Button variant="secondary" onClick={handleReset}>

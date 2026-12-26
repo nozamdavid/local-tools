@@ -4,7 +4,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { ConvertPanel } from '../_render/ConvertPanel';
 import { PageSetupFields } from '../_render/PageSetupFields';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '../_render/render';
@@ -74,7 +74,8 @@ export default function HtmlToPdfTool() {
 
   const handleConvert = () => {
     if (!source) return;
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const out = await htmlToPdf(source.html, setup, setProgress);
       setPages(out.pages);
       return out.blob;

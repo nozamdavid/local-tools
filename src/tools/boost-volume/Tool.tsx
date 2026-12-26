@@ -98,7 +98,7 @@ export default function BoostVolumeTool() {
       return;
     }
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, '-louder', 'mp4');
@@ -142,6 +142,7 @@ export default function BoostVolumeTool() {
             args,
             output: outputName,
             onProgress: setProgress,
+            signal,
           });
         }
 
@@ -162,6 +163,7 @@ export default function BoostVolumeTool() {
             allowDiscardedTrackTypes: ['subtitle'],
             audioEncoderFallback: 'aac',
             onProgress: setProgress,
+            signal,
           },
           (onProgress) =>
             runFFmpegWithinMediaJob({
@@ -169,6 +171,7 @@ export default function BoostVolumeTool() {
               args,
               output: outputName,
               onProgress,
+              signal,
             }),
         );
       } catch (err: unknown) {
@@ -238,7 +241,7 @@ export default function BoostVolumeTool() {
               <SourcePreview file={file} note="Source preview only. Gain and loudness normalization are applied during export." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Boosting volume...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Boosting volume...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <div className="field">

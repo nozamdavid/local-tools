@@ -982,6 +982,11 @@
   animation: progress-slide 1.3s var(--ease-in-out) infinite;
 }
 
+.progress-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 @keyframes progress-slide {
   from {
     transform: translateX(-100%);

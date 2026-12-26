@@ -88,7 +88,7 @@ export default function MergeTool() {
   const handleMerge = () => {
     if (!canMerge) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       let targetW = 1920;
       let targetH = 1080;
 
@@ -177,6 +177,7 @@ export default function MergeTool() {
         args,
         output: 'merged.mp4',
         onProgress: setProgress,
+        signal,
       });
     });
   };
@@ -282,7 +283,7 @@ export default function MergeTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Merging videos...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Merging videos...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field

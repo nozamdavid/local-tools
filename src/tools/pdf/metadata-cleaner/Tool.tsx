@@ -63,8 +63,9 @@ export default function PdfMetadataCleanerTool() {
 
   const run = () => {
     if (!file) return;
-    job.run(async () => {
+    job.run(async (_setProgress, signal) => {
       const result = await clearPdfMetadata(file);
+      signal.throwIfAborted();
       setCleanup(result);
       return new Blob([result.output as BlobPart], { type: 'application/pdf' });
     });

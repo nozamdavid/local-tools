@@ -6,7 +6,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -63,7 +63,8 @@ export default function RotateTool() {
   const handleRotate = () => {
     if (targetCount === 0) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const pdf = await source.loadForEditing();
       const pdfPages = pdf.getPages();
       setProgress(0.3);
@@ -194,7 +195,7 @@ export default function RotateTool() {
                   </div>
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Rotating pages…')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Rotating pages…')} />
                   ) : (
                     <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                       <Button variant="secondary" onClick={handleReset}>

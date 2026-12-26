@@ -130,7 +130,7 @@ export default function TrimTool() {
   const handleTrim = () => {
     if (!file || (!videoMeta && !metaError) || endTime <= startTime) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, '-trimmed', 'mp4');
@@ -159,6 +159,7 @@ export default function TrimTool() {
           args,
           output: outputName,
           onProgress: setProgress,
+          signal,
         });
       }
 
@@ -203,6 +204,7 @@ export default function TrimTool() {
           allowDiscardedTrackTypes: ['subtitle'],
           audioEncoderFallback: 'aac',
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -210,6 +212,7 @@ export default function TrimTool() {
             args,
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -268,7 +271,7 @@ export default function TrimTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Trimming video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Trimming video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <div className={styles.videoContainer}>

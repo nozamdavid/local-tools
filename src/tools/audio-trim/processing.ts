@@ -351,12 +351,13 @@ export async function trimAudioRange(
   end: number,
   duration: number,
   onProgress: (ratio: number) => void,
+  signal?: AbortSignal,
 ): Promise<Blob> {
   const range = validateTrimRange(start, end, duration);
   const inputName = safeInputName(file);
   const outputName = 'trimmed.wav';
 
-  return withMediabunnyFallback(buildAudioTrimOptions(file, range.start, range.end, onProgress), (fallbackProgress) =>
+  return withMediabunnyFallback({ ...buildAudioTrimOptions(file, range.start, range.end, onProgress), signal }, (fallbackProgress) =>
     runFFmpegWithinMediaJob({
       inputs: [{ name: inputName, data: file }],
       args: [
@@ -375,6 +376,7 @@ export async function trimAudioRange(
       ],
       output: outputName,
       onProgress: fallbackProgress,
+      signal,
     }),
   );
 }

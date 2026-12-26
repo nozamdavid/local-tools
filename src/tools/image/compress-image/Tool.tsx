@@ -8,7 +8,7 @@ import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { decodeImage, IMAGE_ACCEPT } from '../../../lib/image';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { compressToTargetSize, type TargetSizeResult } from '../_basic';
 import { createBoundedPngPreview, createTargetCompressionPreview } from '../_basic/previews';
@@ -172,7 +172,8 @@ export default function CompressImageTool() {
 
     loadSequenceRef.current += 1;
     setDecodedImage(null);
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const res = await compressToTargetSize(file, targetBytes);
       setResultInfo(res);
@@ -241,7 +242,7 @@ export default function CompressImageTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Optimizing to target size...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Optimizing to target size...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   {decodedImage && imgMeta && (

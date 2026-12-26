@@ -1,6 +1,11 @@
 import { runFFmpeg, WEBM_AUDIO_ENCODER } from './ffmpeg';
 
-export async function convertTransparentWebm(file: Blob, format: string, onProgress?: (ratio: number) => void): Promise<Blob | null> {
+export async function convertTransparentWebm(
+  file: Blob,
+  format: string,
+  onProgress?: (ratio: number) => void,
+  signal?: AbortSignal,
+): Promise<Blob | null> {
   const header = await file.slice(0, 4).arrayBuffer();
   if (header.byteLength !== 4 || new DataView(header).getUint32(0) !== 0x1a45dfa3) return null;
 
@@ -37,5 +42,6 @@ export async function convertTransparentWebm(file: Blob, format: string, onProgr
     args: ['-i', inputName, ...streams, output],
     output,
     onProgress,
+    signal,
   });
 }

@@ -6,7 +6,6 @@ const state = vi.hoisted(() => ({
   failNextLoad: false,
 }));
 
-vi.mock('@ffmpeg/util', () => ({ toBlobURL: async (url: string) => url }));
 vi.mock('@ffmpeg/ffmpeg', () => ({
   FFmpeg: class {
     loaded = false;
@@ -50,6 +49,7 @@ beforeEach(() => {
   state.instances = [];
   state.executions = 0;
   state.failNextLoad = false;
+  vi.stubGlobal('fetch', async () => new Response('engine'));
 });
 
 it('can load FFmpeg again after a worker fails to start', async () => {
@@ -124,4 +124,28 @@ it('loads the FFmpeg core version that is installed', async () => {
     version: string;
   };
   expect(FFMPEG_CORE_VERSION).toBe(installed.version);
+});
+
+it('releases a waiting job on cancel and reports a stalled engine download', async () => {
+  vi.useFakeTimers();
+  try {
+    vi.stubGlobal(
+      'fetch',
+      (_url: string, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => signal!.addEventListener('abort', () => reject(signal!.reason))),
+    );
+    const { getFFmpeg, runFFmpeg } = await import('./ffmpeg');
+    const controller = new AbortController();
+    const canceled = runFFmpeg({ inputs: [], args: [], output: 'first.wav', signal: controller.signal });
+    const rejected = expect(canceled).rejects.toMatchObject({ name: 'AbortError' });
+    await vi.advanceTimersByTimeAsync(10);
+    controller.abort();
+    await rejected;
+
+    const stalled = expect(getFFmpeg()).rejects.toThrow('could not be downloaded');
+    await vi.advanceTimersByTimeAsync(30_000);
+    await stalled;
+  } finally {
+    vi.useRealTimers();
+  }
 });

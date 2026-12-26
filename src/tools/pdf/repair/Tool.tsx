@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { loadPdfDocument } from '../../image/_pdf/pdfRenderer';
@@ -51,7 +51,8 @@ export default function RepairPdfTool() {
     if (!file) return;
     const source = file;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const input = new Uint8Array(await source.arrayBuffer());
 
@@ -157,7 +158,7 @@ export default function RepairPdfTool() {
           </p>
 
           {job.status === 'running' ? (
-            <ProgressBar value={job.progress} label={t('Repairing…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Repairing…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button variant="secondary" onClick={reset}>

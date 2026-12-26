@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button, Field } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { downloadBlob } from '../../../lib/download';
 import { baseName } from '../_pages/pdfPages';
@@ -45,7 +45,8 @@ export default function ProtectPdfTool() {
     if (!allowModify) args.push('--modify=none');
     args.push('--');
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const input = new Uint8Array(await source.arrayBuffer());
       setProgress(0.3);
@@ -162,7 +163,7 @@ export default function ProtectPdfTool() {
           </Field>
 
           {busy ? (
-            <ProgressBar value={job.progress} label={t('Encrypting…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Encrypting…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button type="button" variant="secondary" onClick={reset}>

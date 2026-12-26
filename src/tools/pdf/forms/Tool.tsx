@@ -5,7 +5,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { getToolMeta } from '../../registry';
@@ -104,7 +104,8 @@ export default function FormsTool() {
   };
 
   const handleSave = () => {
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.15);
       const pdf = await source.loadForEditing();
       setProgress(0.4);
@@ -308,7 +309,7 @@ export default function FormsTool() {
                   </div>
 
                   {job.status === 'running' ? (
-                    <ProgressBar value={job.progress} label={t('Filling form fields...')} />
+                    <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Filling form fields...')} />
                   ) : (
                     <Button variant="primary" onClick={handleSave}>
                       {t('Fill and Save PDF')}

@@ -52,7 +52,7 @@ export default function LoopTool() {
   const handleLoop = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputSuffix = `-loop${loopCount}x`;
@@ -68,8 +68,10 @@ export default function LoopTool() {
           args: copyArgs,
           output: outputName,
           onProgress: setProgress,
+          signal,
         });
       } catch {
+        signal.throwIfAborted();
         // Attempt 2: fallback to re-encode
         const encodeArgs = [
           '-stream_loop',
@@ -102,6 +104,7 @@ export default function LoopTool() {
           args: encodeArgs,
           output: outputName,
           onProgress: setProgress,
+          signal,
         });
       }
     });
@@ -161,7 +164,7 @@ export default function LoopTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Looping video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Looping video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <div className={styles.videoContainer}>

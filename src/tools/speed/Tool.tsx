@@ -112,7 +112,7 @@ export default function SpeedTool() {
   const handleRun = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const dot = file.name.lastIndexOf('.');
       const inputExt = dot > 0 ? file.name.slice(dot).replace(/[^\w.]/g, '') : '.mp4';
       const inputName = `input${inputExt}`;
@@ -136,6 +136,7 @@ export default function SpeedTool() {
         args: ['-i', inputName, ...videoArgs, ...audioArgs, '-movflags', '+faststart', outputName],
         output: outputName,
         onProgress: setProgress,
+        signal,
       });
     });
   };
@@ -198,7 +199,7 @@ export default function SpeedTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Changing speed...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Changing speed...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field

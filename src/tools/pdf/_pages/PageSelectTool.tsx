@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { PageSelector } from './PageSelector';
@@ -60,7 +60,8 @@ export function PageSelectTool({ toolId, mode }: PageSelectToolProps) {
     const pages = all.filter((page) => (mode === 'extract' ? selected.has(page) : !selected.has(page)));
     if (pages.length === 0) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.1);
       const out = await copyPagesToPdf(doc, pages);
       setProgress(0.7);
@@ -143,7 +144,7 @@ export function PageSelectTool({ toolId, mode }: PageSelectToolProps) {
               )}
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Building the new PDF…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Building the new PDF…')} />
               ) : (
                 <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                   <Button variant="primary" onClick={run} disabled={Boolean(rangeError) || selected.size === 0 || emptyResult}>

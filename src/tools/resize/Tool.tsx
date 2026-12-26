@@ -127,7 +127,7 @@ export default function ResizeTool() {
   const handleResize = () => {
     if (!file || (!videoMeta && !metaError)) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, `-${targetW}x${targetH}`, 'mp4');
@@ -182,6 +182,7 @@ export default function ResizeTool() {
           requireVideo: true,
           allowDiscardedTrackTypes: ['subtitle'],
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -189,6 +190,7 @@ export default function ResizeTool() {
             args,
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -248,7 +250,7 @@ export default function ResizeTool() {
               <SourcePreview file={file} note="Source preview only. Resize output is created during export." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Resizing video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Resizing video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Resolution preset')} hint={t('Choose a standard resolution or enter custom dimensions.')}>

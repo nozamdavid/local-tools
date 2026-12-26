@@ -8,7 +8,7 @@ import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { decodeImage, canvasToBlob, IMAGE_ACCEPT } from '../../../lib/image';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { getDefaultFormat, formatOutputFile } from '../_basic';
 import { createBoundedPngPreview } from '../_basic/previews';
@@ -282,7 +282,8 @@ export default function CropTool() {
     if (!file || !decodedImg || !bounds || crop.width <= 0 || crop.height <= 0) return;
     const outputCrop = clampCrop(crop, bounds);
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.2);
       const canvas = document.createElement('canvas');
       canvas.width = outputCrop.width;
@@ -371,7 +372,7 @@ export default function CropTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Cropping image...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Cropping image...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Aspect ratio')}>

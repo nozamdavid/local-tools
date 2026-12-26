@@ -9,7 +9,7 @@ import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { loadPdfDocument, renderPdfThumbnail, renderPdfPageToBlob } from '../_pdf/pdfRenderer';
 import { PasswordDialog } from '../_pdf/PasswordDialog';
 import styles from './Tool.module.css';
@@ -152,7 +152,8 @@ export default function PdfToImageTool({ toolId = 'img-pdf-to-image' }: { toolId
     const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
     const scale = dpi / 72;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       const outputItems: BatchResultItem[] = [];
 
       for (let i = 0; i < pagesToRender.length; i++) {
@@ -282,7 +283,7 @@ export default function PdfToImageTool({ toolId = 'img-pdf-to-image' }: { toolId
               ) : null}
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Converting PDF pages to images...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Converting PDF pages to images...')} />
               ) : (
                 pdfDoc && (
                   <div style={{ marginTop: '1.5rem' }}>

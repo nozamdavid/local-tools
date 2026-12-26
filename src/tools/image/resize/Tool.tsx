@@ -7,7 +7,7 @@ import { Field, Select, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { decodeImage, IMAGE_ACCEPT, type EncodableMime } from '../../../lib/image';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useObjectUrl } from '../../../lib/useObjectUrl';
 import { useI18n } from '../../../lib/i18n';
 import { getDefaultFormat, resizeImage, type ResizeResult } from '../_basic';
@@ -160,7 +160,8 @@ export default function ResizeTool() {
 
     loadSequenceRef.current += 1;
     setDecodedImage(null);
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setProgress(0.2);
       const res = await resizeImage(file, {
         width: targetW,
@@ -226,7 +227,7 @@ export default function ResizeTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Resizing image…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Resizing image…')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Resize mode')}>

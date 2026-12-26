@@ -80,7 +80,7 @@ let currentLocale = resolveLocale(readSavedLocale(), browserPreferences());
 const loadedLocales = new Set<Locale>(['en']);
 const loadingLocales = new Map<Locale, Promise<void>>();
 function updateDocumentLanguage(locale: Locale) {
-  if (typeof document !== 'undefined') document.documentElement.lang = locale;
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = locale;
 }
 
 updateDocumentLanguage(currentLocale);

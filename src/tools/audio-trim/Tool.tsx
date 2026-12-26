@@ -270,7 +270,7 @@ export default function AudioTrimTool() {
     const selectedStart = start;
     const selectedEnd = end;
     const selectedDuration = analysis.duration;
-    job.run((setProgress) => trimAudioRange(selectedFile, selectedStart, selectedEnd, selectedDuration, setProgress));
+    job.run((setProgress, signal) => trimAudioRange(selectedFile, selectedStart, selectedEnd, selectedDuration, setProgress, signal));
   };
 
   const outputFilename = file ? withSuffix(file.name, '-trimmed', 'wav') : '';
@@ -338,7 +338,7 @@ export default function AudioTrimTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Trimming audio to WAV...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Trimming audio to WAV...')} />
               ) : analysisStatus === 'loading' ? (
                 <div>
                   <ProgressBar value={analysisProgress} label={t('Reading audio and building waveform...')} />

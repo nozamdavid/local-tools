@@ -8,7 +8,7 @@ import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { useI18n } from '../../../lib/i18n';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { loadPdfDocument, extractEmbeddedImagesOrPages } from '../_pdf/pdfRenderer';
 import { PasswordDialog } from '../_pdf/PasswordDialog';
 
@@ -96,7 +96,8 @@ export default function ExtractPdfImagesTool() {
   const handleExtract = () => {
     if (!pdfDoc || !file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setFallbackNote(null);
       const res = await extractEmbeddedImagesOrPages(pdfDoc, file.name, {
         mode,
@@ -184,7 +185,7 @@ export default function ExtractPdfImagesTool() {
                 pdfDoc && (
                   <div>
                     {job.status === 'running' ? (
-                      <ProgressBar value={job.progress} label={t('Extracting images from PDF...')} />
+                      <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Extracting images from PDF...')} />
                     ) : (
                       <div style={{ marginTop: '1.5rem' }}>
                         <Field

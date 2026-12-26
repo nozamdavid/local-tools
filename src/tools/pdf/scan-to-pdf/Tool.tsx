@@ -15,7 +15,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Select, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { buildPdf, makeThumbnail, normalizeImage, type Enhance, type PageSize } from './scanImage';
@@ -520,12 +520,12 @@ export default function ScanToPdfTool() {
 
   const handleBuild = () => {
     if (pages.length === 0) return;
-    job.run((setProgress) =>
+    job.run((setProgress, signal) =>
       buildPdf(
         pages.map((p) => p.blob),
         enhance,
         size,
-        setProgress,
+        stopOnCancel(setProgress, signal),
       ),
     );
   };
@@ -852,7 +852,7 @@ export default function ScanToPdfTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Building PDF…')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Building PDF…')} />
               ) : (
                 <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                   <Button variant="secondary" onClick={handleReset}>

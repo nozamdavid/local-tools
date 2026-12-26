@@ -78,7 +78,7 @@ export default function CompressTool() {
   const handleCompress = () => {
     if (!file) return;
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputName = `input${inputExt}`;
       const outputName = withSuffix(file.name, '-compressed', 'mp4');
@@ -130,6 +130,7 @@ export default function CompressTool() {
           requireVideo: true,
           audioEncoderFallback: 'aac',
           onProgress: setProgress,
+          signal,
         },
         (onProgress) =>
           runFFmpegWithinMediaJob({
@@ -137,6 +138,7 @@ export default function CompressTool() {
             args,
             output: outputName,
             onProgress,
+            signal,
           }),
       );
     });
@@ -192,7 +194,7 @@ export default function CompressTool() {
               <SourcePreview file={file} note="Source preview only. Compression quality and final file size depend on export settings." />
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Compressing video...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Compressing video...')} />
               ) : (
                 <div style={{ marginTop: '1.5rem' }}>
                   <Field label={t('Quality')} hint={t('Balanced is a good fit for most videos.')}>

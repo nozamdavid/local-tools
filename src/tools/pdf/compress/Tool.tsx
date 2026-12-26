@@ -6,7 +6,7 @@ import { Button, Field, Select, Slider } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
 import { downloadBlob } from '../../../lib/download';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { loadPdfDocument } from '../../image/_pdf/pdfRenderer';
 import { baseName } from '../_pages/pdfPages';
@@ -46,7 +46,8 @@ export default function CompressPdfTool() {
     if (!file) return;
     const source = file;
 
-    job.run(async (setProgress) => {
+    job.run(async (progress, signal) => {
+      const setProgress = stopOnCancel(progress, signal);
       setOutPages(undefined);
       setProgress(0.05);
 
@@ -181,7 +182,7 @@ export default function CompressPdfTool() {
           )}
 
           {job.status === 'running' ? (
-            <ProgressBar value={job.progress} label={t('Compressing…')} />
+            <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Compressing…')} />
           ) : (
             <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
               <Button variant="secondary" onClick={reset}>

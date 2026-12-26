@@ -494,7 +494,7 @@ export default function OverlayTool() {
       return;
     }
 
-    job.run(async (setProgress) => {
+    job.run(async (setProgress, signal) => {
       const inputExt = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : '.mp4';
       const inputVideoName = `input${inputExt}`;
       const overlayPngName = 'overlay.png';
@@ -537,6 +537,7 @@ export default function OverlayTool() {
         args,
         output: outputName,
         onProgress: setProgress,
+        signal,
       });
     });
   };
@@ -598,7 +599,7 @@ export default function OverlayTool() {
               </div>
 
               {job.status === 'running' ? (
-                <ProgressBar value={job.progress} label={t('Applying watermark...')} />
+                <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Applying watermark...')} />
               ) : (
                 <>
                   {/* Live Video Preview with Draggable Overlay */}

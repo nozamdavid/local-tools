@@ -71,6 +71,6 @@ export default defineConfig({
     allowedHosts: ['.ts.net'],
   },
   optimizeDeps: {
-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
+    exclude: ['@ffmpeg/ffmpeg'],
   },
 });

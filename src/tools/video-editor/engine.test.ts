@@ -20,7 +20,7 @@ type Core = {
 
 let core: Core;
 
-vi.mock('@ffmpeg/util', () => ({ toBlobURL: async (url: string) => url }));
+vi.stubGlobal('fetch', async () => new Response('engine'));
 // Substitute the transport so Vitest can use the same WASM core in Node.
 vi.mock('@ffmpeg/ffmpeg', () => ({
   FFmpeg: class {

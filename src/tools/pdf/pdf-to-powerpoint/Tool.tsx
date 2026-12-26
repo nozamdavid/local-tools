@@ -5,7 +5,7 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Button, Field, Select } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
-import { useJob } from '../../../lib/useJob';
+import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PageThumb } from '../_thumbs/PageThumb';
@@ -43,7 +43,7 @@ export default function PdfToPowerpointTool() {
   const handleConvert = () => {
     const { doc, file } = source;
     if (!doc || !file) return;
-    job.run((setProgress) => buildPptx(doc, file, { dpi, textBoxes, onProgress: setProgress }));
+    job.run((setProgress, signal) => buildPptx(doc, file, { dpi, textBoxes, onProgress: stopOnCancel(setProgress, signal) }));
   };
 
   const file = source.file;
@@ -145,7 +145,7 @@ export default function PdfToPowerpointTool() {
                 </div>
 
                 {job.status === 'running' ? (
-                  <ProgressBar value={job.progress} label={t('Building slides…')} />
+                  <ProgressBar value={job.progress} onCancel={job.cancel} label={t('Building slides…')} />
                 ) : (
                   <div className="action-buttons" style={{ marginTop: '1.5rem' }}>
                     <Button variant="primary" onClick={handleConvert}>
