@@ -1,5 +1,7 @@
 # Quality Verification: lc-robust, lc-error-boundary, lc-404, lc-codec-errors
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since.
+
 ## 1. Overview & File Scope
 
 This verification report covers the implementation and validation of Taproot tasks `lc-robust`, `lc-error-boundary`, `lc-404`, and `lc-codec-errors`.

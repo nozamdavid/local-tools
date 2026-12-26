@@ -1,5 +1,7 @@
 # Loconvert Test, Lint and Formatting Toolchain (Taproot lc-tests, lc-lint)
 
+> **Historical snapshot.** This page records the state on its date. Counts, versions and audit results have changed since. Run the [release checks](../README.md#development) for current results.
+
 Date: 2026-10-21
 
 This document records the test, lint, typecheck and formatting setup added in this pass, the state before and after, and the limits of the current checks.

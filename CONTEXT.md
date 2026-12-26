@@ -46,26 +46,38 @@ loconvert/
 │   │   ├── CategorySections.tsx# Tools of one media grouped by category
 │   │   ├── CommandPalette.tsx # ⌘K tool search
 │   │   ├── Controls.tsx    # Button, Field, Input, Textarea, Select, Slider, Checkbox, Switch, SegmentedControl, Badge, Alert, Kbd, MediaTile
+│   │   ├── ErrorBoundary.tsx # Recovery screens for a failed tool or app frame
 │   │   ├── FileDrop.tsx    # Drag-and-drop file upload zone
 │   │   ├── Layout.tsx      # Header with mega menus, search, theme toggle, mobile nav, footer
-│   │   ├── ProgressBar.tsx # Standardized progress indicator
+│   │   ├── Notice.tsx      # App-wide notice for failed actions such as copying
+│   │   ├── ProgressBar.tsx # Standardized progress indicator with optional Cancel
 │   │   ├── ResultPanel.tsx # Output preview, stats, download, and reset triggers
+│   │   ├── ResultRegion.tsx # Labelled, focused region that announces a finished result
 │   │   ├── ToolGrid.tsx    # Responsive grid of tool cards
 │   │   └── ToolPage.tsx    # Consistent wrapper for tool pages + "More tools" grid
 │   ├── lib/                # Shared utilities & hooks
+│   │   ├── animatedImage.ts # isAnimatedImage()
+│   │   ├── continueWith.ts # Next tools offered after a result
 │   │   ├── download.ts     # downloadBlob()
+│   │   ├── errors.ts       # describeError(): maps and translates every caught error
 │   │   ├── ffmpeg.ts       # getFFmpeg(), runFFmpeg(), mimeFromName()
 │   │   ├── format.ts       # formatBytes(), formatDuration(), replaceExt(), withSuffix()
 │   │   ├── handoff.ts      # Home-page file handoff to tool FileDrops, accept matching, tool suggestions
+│   │   ├── i18n.ts         # translate(), useI18n(), locale loading (catalogs in src/locales)
+│   │   ├── inertMarkup.ts  # HTML and CSS sanitizing for imported markup
+│   │   ├── notices.ts      # showNotice(), notifyError()
+│   │   ├── recentFiles.ts  # Recent files and editor drafts in IndexedDB
 │   │   ├── search.ts       # searchTools() ranking for the palette and index filters
 │   │   ├── image.ts        # Image decode/encode helpers
 │   │   ├── jxl.ts          # JPEG XL WASM client, encode/decode, preview fallback
 │   │   ├── jxl.worker.ts   # Dedicated worker for @jsquash/jxl
 │   │   ├── media.ts        # getVideoMeta()
+│   │   ├── mediabunny.ts   # WebCodecs conversion with FFmpeg fallback
+│   │   ├── mediaQueue.ts   # One media job at a time
 │   │   ├── pdf.ts          # loadPdfjs()
 │   │   ├── useJob.ts       # useJob() lifecycle & progress management hook
 │   │   ├── useObjectUrl.ts # useObjectUrl() hook managing lifecycle of Blob/File URLs
-│   │   └── zip.ts          # zipFiles()
+│   │   └── zip.ts          # zipFiles(), readZipEntry(), loadBoundedZip()
 │   ├── pages/
 │   │   ├── Home.tsx        # Hero, drop-any-file suggestions, popular tools, browse by type
 │   │   ├── MediaIndex.tsx  # /file, /video, /image, /pdf, /3d pages with filter + category chips
@@ -73,6 +85,7 @@ loconvert/
 │   └── tools/
 │       ├── registry.ts     # Tool registry definitions, categories & lookup helpers
 │       ├── file-converter/ # Universal file format converter (Tool.tsx)
+│       ├── _<group>/       # Shared by several tools: _file-utility, _office, _segment, _tabular, _whisper
 │       ├── <slug>/         # Top-level file tools (txt-to-csv, csv-viewer, etc.)
 │       ├── image/          # Image tools (img-<slug>)
 │       ├── pdf/            # PDF tools (pdf-<slug>)
@@ -86,13 +99,14 @@ loconvert/
 │       │   ├── transform/  # 3D Mesh Transform & Unit Scaler (/3d/transform)
 │       │   ├── normals/    # 3D Normals & Face Winding Reorienter (/3d/normals)
 │       │   ├── split/      # 3D Mesh Component Splitter (/3d/split)
-│       │   └── merge/      # 3D Mesh Merger (/3d/merge)
+│       │   ├── merge/      # 3D Mesh Merger (/3d/merge)
+│       │   └── viewer/     # 3D Viewer, including GLB and glTF scenes (/3d/viewer)
 │       └── <id>/           # Video tools (compress, trim, etc.)
 ```
 
 ## Tool Registry Contract (`src/tools/registry.ts`)
 
-Every tool has one entry in `TOOL_METAS` (built with `fileTool(...)`, `video(...)`, `image(...)`, `pdf(...)`, or `three(...)` helpers). `tools: ToolDef[]` adds the lazy component, resolved via `import.meta.glob`. Tool components are exported as `default`.
+Every tool has one entry in `TOOL_METAS` (built with `fileTool(...)`, `video(...)`, `image(...)`, `pdf(...)`, or `three(...)` helpers). `toolRoutes: ToolDef[]` adds the lazy component, resolved via `import.meta.glob`. Tool components are exported as `default`.
 
 ```ts
 export type Media = 'video' | 'image' | 'pdf' | 'file' | '3d';
@@ -114,18 +128,18 @@ interface ToolDef extends ToolMeta {
 }
 ```
 
-Exports: `categories`, `TOOL_METAS`, `tools`, `getToolMeta(id)`, `toolsByMedia(media)`, `toolsByCategory(categoryId)`, `toolsByTag(tag)`, `allTags()`.
+Exports: `categories`, `TOOL_METAS`, `toolRoutes`, `findToolByPath(path)`, `localizeToolMeta(meta, locale?)`, `localizeCategory(category, locale?)`, `getToolMeta(id)`, `toolsByMedia(media)`, `toolsByCategory(categoryId)`, `toolsByTag(tag)`, `allTags()`. `toolRoutes` has one more entry than `TOOL_METAS`, because Timelapse opens at both `/video/timelapse` and `/image/timelapse`.
 
 ### Routes
 
 - `/`: Home (includes promoted universal converter and category sections).
 - `/file`, `/video`, `/image`, `/pdf`, `/3d`: Category-grouped indexes.
 - `/design`: Design system reference.
-- `/<slug>`: File tools (e.g. `/file-converter`, `/csv-viewer`, `/mhtml-to-html`, `/gpx-kml`, `/batch-rename`, `/file-inspector`, `/video-health`, `/css-viewer`, `/txt-to-csv`, `/json-csv`).
+- `/<slug>`: File tools (e.g. `/file-converter`, `/csv-viewer`, `/mhtml-to-html`, `/gpx-kml`, `/batch-rename`, `/file-inspector`, `/video-health`, `/css-viewer`, `/txt-to-csv`, `/json-csv`, `/zip-extract`).
 - `/video/<id>`: Video tools.
 - `/image/<slug>`: Image tools.
 - `/pdf/<slug>`: PDF tools.
-- `/3d/<slug>`: 3D mesh & CAD tools (`/3d/convert`, `/3d/simplify`, `/3d/inspect`, `/3d/transform`, `/3d/normals`, `/3d/split`, `/3d/merge`).
+- `/3d/<slug>`: 3D mesh & CAD tools (`/3d/convert`, `/3d/simplify`, `/3d/inspect`, `/3d/transform`, `/3d/normals`, `/3d/split`, `/3d/merge`, `/3d/viewer`).
 - Legacy `/<id>`: Redirects to `/video/<id>`.
 
 ### Categories
@@ -171,13 +185,13 @@ Exports: `categories`, `TOOL_METAS`, `tools`, `getToolMeta(id)`, `toolsByMedia(m
 - `decodeJxl(buffer): Promise<ImageData>`: Offloads decoding to `jxl.worker.ts`.
 - `decodeJxlToCanvas(buffer): Promise<HTMLCanvasElement>`: Decodes onto canvas.
 - `decodeJxlToBlob(buffer): Promise<Blob>`: Decodes to displayable PNG blob.
-- `encodeJxl(imageData, options?): Promise<Blob>`: Encodes raw ImageData to JXL blob.
+- `encodeJxl(imageData, options?): Promise<Blob>`: Encodes raw ImageData to JXL blob. The pixels are transferred to the worker, so the caller cannot reuse them.
 - `encodeJxlCanvas(canvas, options?): Promise<Blob>`: Encodes canvas to JXL blob with quality and lossless options.
 
 ### `src/lib/ffmpeg.ts`
 
-- `getFFmpeg(): Promise<FFmpeg>`: Lazy singleton returning the loaded FFmpeg instance using local core and wasm URLs.
-- `runFFmpeg(opts): Promise<Blob>`: Queued job executor with MEMFS isolation.
+- `getFFmpeg(): Promise<FFmpeg>`: Lazy singleton returning the loaded FFmpeg instance using the pinned core from jsDelivr (ADR-012).
+- `runFFmpeg(opts): Promise<Blob>`: Queued job executor with MEMFS isolation. Pass `signal` so the job can be cancelled.
 - `mimeFromName(filename: string): string`: Returns standard MIME types.
 
 ### `src/lib/image.ts`
@@ -211,6 +225,12 @@ Exports: `categories`, `TOOL_METAS`, `tools`, `getToolMeta(id)`, `toolsByMedia(m
 
 - `importCadModel(file: File, quality?: CadQuality): Promise<MeshModel>`: Tessellates STEP, IGES, or BREP files into a normalized millimeter `MeshModel` using `occt-import-js` (OpenCASCADE WASM) in a dedicated Web Worker (`cad.worker.ts`).
 - `cancelCadJobs(): void`: Cancels pending CAD conversion jobs and terminates worker.
+
+### Errors and text
+
+- Show caught errors with `describeError(error, fallback?)`, which translates them. Use `notifyError` for an action that has no error area of its own, never `alert()`.
+- Every label and error message needs an entry for each locale in one catalog under `src/locales`. Unit tests fail on missing and duplicate entries.
+- Exported files keep English text, so a report reads the same wherever it is opened.
 
 ## Project Tracking (Taproot)
 
