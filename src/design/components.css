@@ -115,7 +115,7 @@
 }
 
 @media (pointer: coarse) {
-  .btn-sm {
+  .btn:not(.btn-lg) {
     --btn-h: 44px;
   }
 
