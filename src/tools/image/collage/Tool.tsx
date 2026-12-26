@@ -574,6 +574,7 @@ export default function CollageTool() {
                 </span>
                 <div style={{ flex: 1 }}>
                   <Slider
+                    aria-label={t('Cell {number} zoom:', { number: activeCellIndex + 1 })}
                     value={cellStates[activeCellIndex]?.zoom || 1.0}
                     min={0.5}
                     max={3.0}

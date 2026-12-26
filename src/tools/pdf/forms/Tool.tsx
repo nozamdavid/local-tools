@@ -199,16 +199,17 @@ export default function FormsTool() {
 
                       return (
                         <div key={field.name} className={styles.fieldItem}>
-                          <label className={styles.fieldLabel}>
+                          <div className={styles.fieldLabel}>
                             {field.name}
                             {field.isReadOnly && (
                               <span style={{ fontWeight: 'normal', color: 'var(--text-muted)' }}> ({t('read-only')})</span>
                             )}
-                          </label>
+                          </div>
 
                           {field.type === 'text' &&
                             (field.isMultiline ? (
                               <textarea
+                                aria-label={field.name}
                                 className={styles.textarea}
                                 value={typeof val === 'string' ? val : ''}
                                 onChange={(e) => handleTextChange(field.name, e.target.value)}
@@ -217,6 +218,7 @@ export default function FormsTool() {
                             ) : (
                               <input
                                 type={field.isPassword ? 'password' : 'text'}
+                                aria-label={field.name}
                                 className={styles.textInput}
                                 value={typeof val === 'string' ? val : ''}
                                 onChange={(e) => handleTextChange(field.name, e.target.value)}
@@ -228,6 +230,7 @@ export default function FormsTool() {
                             <label className={styles.checkboxRow}>
                               <input
                                 type="checkbox"
+                                aria-label={field.name}
                                 checked={Boolean(val)}
                                 onChange={(e) => handleCheckChange(field.name, e.target.checked)}
                                 disabled={field.isReadOnly}
@@ -237,7 +240,7 @@ export default function FormsTool() {
                           )}
 
                           {field.type === 'radio' && (
-                            <div className={styles.radioGroup}>
+                            <div className={styles.radioGroup} role="radiogroup" aria-label={field.name}>
                               {(field.options ?? []).map((opt) => (
                                 <label key={opt} className={styles.radioRow}>
                                   <input
@@ -256,6 +259,7 @@ export default function FormsTool() {
 
                           {field.type === 'dropdown' && (
                             <select
+                              aria-label={field.name}
                               className={styles.selectInput}
                               value={typeof val === 'string' ? val : ''}
                               onChange={(e) => handleDropdownChange(field.name, e.target.value)}
@@ -271,6 +275,7 @@ export default function FormsTool() {
 
                           {field.type === 'list' && (
                             <select
+                              aria-label={field.name}
                               multiple
                               className={styles.multiSelect}
                               value={Array.isArray(val) ? val : []}

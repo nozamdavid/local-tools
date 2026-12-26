@@ -250,6 +250,7 @@ export default function SplitTool() {
                     </h3>
                     <div className="field">
                       <Select
+                        aria-label={t('Export Format')}
                         value={exportFormat}
                         options={ALL_MESH_FORMATS}
                         onChange={(e) => setExportFormat(e.target.value as MeshFormat)}

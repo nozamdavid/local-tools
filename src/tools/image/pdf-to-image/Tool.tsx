@@ -265,6 +265,7 @@ export default function PdfToImageTool({ toolId = 'img-pdf-to-image' }: { toolId
                       >
                         <input
                           type="checkbox"
+                          aria-label={t('Page {number}', { number: pageNum })}
                           className={styles.pageCheckbox}
                           checked={isSelected}
                           onChange={() => {}} // handled by card onClick

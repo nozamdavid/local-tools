@@ -648,6 +648,7 @@ export default function OverlayTool() {
                         </button>
                         <input
                           type="range"
+                          aria-label={t('Timeline')}
                           className={styles.scrubber}
                           min={0}
                           max={videoMeta.duration || 1}
@@ -720,10 +721,11 @@ export default function OverlayTool() {
                           </Field>
 
                           <div className="field">
-                            <label className="field-label">{t('Text color & style')}</label>
+                            <div className="field-label">{t('Text color & style')}</div>
                             <div className={styles.colorRow}>
                               <input
                                 type="color"
+                                aria-label={t('Text color & style')}
                                 className={styles.colorInput}
                                 value={textColor}
                                 onChange={(e) => setTextColor(e.target.value)}
@@ -767,10 +769,11 @@ export default function OverlayTool() {
                           {hasBgBox && (
                             <div style={{ paddingLeft: '1rem', borderLeft: '2px solid var(--accent)', marginTop: '0.5rem' }}>
                               <div className="field">
-                                <label className="field-label">{t('Box color')}</label>
+                                <div className="field-label">{t('Box color')}</div>
                                 <div className={styles.colorRow}>
                                   <input
                                     type="color"
+                                    aria-label={t('Box color')}
                                     className={styles.colorInput}
                                     value={bgBoxColor}
                                     onChange={(e) => setBgBoxColor(e.target.value)}

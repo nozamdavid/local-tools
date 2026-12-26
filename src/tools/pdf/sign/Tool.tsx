@@ -417,6 +417,7 @@ export default function SignTool() {
                           <span style={{ fontSize: '0.85rem' }}>{t('Width:')}</span>
                           <input
                             type="range"
+                            aria-label={t('Pen width')}
                             min={1}
                             max={6}
                             value={penWidth}

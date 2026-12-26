@@ -53,7 +53,15 @@ export default function SharpenTool() {
                   </button>
                 )}
               </div>
-              <Slider value={options.amount} min={0.1} max={3.0} step={0.1} unit="x" onChange={(v) => update('amount', v)} />
+              <Slider
+                aria-label={t('Amount ({amount}%)', { amount: Math.round(options.amount * 100) })}
+                value={options.amount}
+                min={0.1}
+                max={3.0}
+                step={0.1}
+                unit="x"
+                onChange={(v) => update('amount', v)}
+              />
             </div>
 
             <div className={styles.sliderWithReset}>
@@ -67,7 +75,15 @@ export default function SharpenTool() {
                   </button>
                 )}
               </div>
-              <Slider value={options.radius} min={0.5} max={10.0} step={0.5} unit="px" onChange={(v) => update('radius', v)} />
+              <Slider
+                aria-label={t('Radius ({radius}px)', { radius: options.radius })}
+                value={options.radius}
+                min={0.5}
+                max={10.0}
+                step={0.5}
+                unit="px"
+                onChange={(v) => update('radius', v)}
+              />
             </div>
 
             <div className={styles.sliderWithReset}>
@@ -81,7 +97,15 @@ export default function SharpenTool() {
                   </button>
                 )}
               </div>
-              <Slider value={options.threshold} min={0} max={50} step={1} unit="" onChange={(v) => update('threshold', v)} />
+              <Slider
+                aria-label={t('Threshold ({threshold})', { threshold: options.threshold })}
+                value={options.threshold}
+                min={0}
+                max={50}
+                step={1}
+                unit=""
+                onChange={(v) => update('threshold', v)}
+              />
             </div>
           </div>
         );

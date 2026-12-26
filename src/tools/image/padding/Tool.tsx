@@ -199,6 +199,7 @@ export default function PaddingTool() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{ fontSize: '0.9rem' }}>{t('Unit')}:</span>
                     <Select
+                      aria-label={t('Unit')}
                       value={options.unit}
                       onChange={(e) => updateCustom({ unit: e.target.value as PaddingUnit })}
                       options={[

@@ -136,7 +136,7 @@ export default function ColorPaletteTool() {
             <div className={styles.controlsRow}>
               <div className={styles.sliderWrapper}>
                 <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{t('Colours')}:</span>
-                <Slider min={5} max={12} step={1} value={colorCount} onChange={handleCountChange} />
+                <Slider aria-label={t('Colours')} min={5} max={12} step={1} value={colorCount} onChange={handleCountChange} />
               </div>
 
               <Button variant="secondary" onClick={handleReset}>

@@ -354,6 +354,7 @@ export default function FileConverterTool() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                             <input
                               type="color"
+                              aria-label={t('Background colour')}
                               value={bgColor}
                               onChange={(e) => setBgColor(e.target.value)}
                               style={{ width: '40px', height: '36px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}

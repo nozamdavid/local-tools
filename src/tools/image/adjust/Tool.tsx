@@ -88,7 +88,7 @@ export default function AdjustTool() {
                 </button>
               )}
             </div>
-            <Slider value={options[key]} min={min} max={max} step={1} unit={unit} onChange={(v) => update(key, v)} />
+            <Slider aria-label={label} value={options[key]} min={min} max={max} step={1} unit={unit} onChange={(v) => update(key, v)} />
           </div>
         );
 
