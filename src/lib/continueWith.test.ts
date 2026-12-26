@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createResultFiles, getContinueWithTools } from './continueWith';
+import { CONTEXTUAL_NEXT_TOOLS, createResultFiles, getContinueWithTools } from './continueWith';
 import { clearPendingFiles, setPendingFiles, takePendingFiles } from './handoff';
 import { IMAGE_ACCEPT } from './image';
+import { TOOL_METAS } from '../tools/registry';
 
 function createFile(name: string, type: string): File {
   const blob = new Blob(['sample data'], { type });
@@ -28,6 +29,14 @@ describe('Continue with result workflows', () => {
     expect(pending?.accepted[0].name).toBe('edited & final.png');
     expect(await pending?.accepted[0].text()).toBe('exact output bytes');
     expect(takePendingFiles('/image/compress', 'image/*')).toBeNull();
+  });
+
+  it('only links registered tools and never links a tool to itself', () => {
+    const ids = new Set(TOOL_METAS.map(({ id }) => id));
+    for (const [source, targets] of Object.entries(CONTEXTUAL_NEXT_TOOLS)) {
+      expect([source, ...targets].filter((id) => !ids.has(id))).toEqual([]);
+      expect(targets).not.toContain(source);
+    }
   });
 
   it('expires pending files after five minutes', () => {
