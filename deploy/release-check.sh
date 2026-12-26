@@ -19,6 +19,7 @@ fi
 npm run lint -- --max-warnings=0
 npm run format:check
 npm test
+bash deploy/publish.test.sh
 rm -rf dist
 npm run build
 require_clean_tree

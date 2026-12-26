@@ -19,7 +19,7 @@ install -m 0644 "$repo/deploy/docker-compose.yml" "$repo/deploy/httpd.conf" "$pr
 
 ## Stage and publish
 
-On the build machine, commit your work and run `npm run release:check`. It needs a clean working tree. It runs every check, builds `dist/` and writes the commit to `dist/release.txt`. Then copy `dist/` to the Arcane host.
+On the build machine, commit your work and run `npm run release:check`. It needs a clean working tree, and the same Bash, GNU coreutils and `flock` as the publish script, because it runs `deploy/publish.test.sh`. It runs every check, builds `dist/` and writes the commit to `dist/release.txt`. Then copy `dist/` to the Arcane host.
 
 Run from the project directory, or set `LOCONVERT_PROJECT_DIR` to it. Set `artifact` to the transferred `dist/` directory and `release` to the full Git commit SHA of that artifact.
 
@@ -30,7 +30,7 @@ release=FULL_GIT_COMMIT_SHA
 bash "$repo/deploy/publish.sh" stage "$release" "$artifact"
 ```
 
-Staging refuses an artifact that was not built for that SHA, then copies it to `./site/releases/<git sha>`. Staging the same SHA again checks that the artifact matches the recorded release. Vite outputs with eight-character content hashes are retained in `./site/shared/assets` so tabs opened before a deploy can still load their chunks. An existing hash filename must match byte for byte. Keep release directories for rollback and retain shared hashes for as long as tabs might still request them.
+Staging refuses an artifact that was not built for that SHA, then copies it to `./site/releases/<git sha>`. Staging the same SHA again checks that the artifact matches the recorded release. Vite outputs with eight-character content hashes are retained in `./site/shared/assets` so tabs opened before a deploy can still load their chunks. An existing hash filename must match byte for byte. Apache runs as user 65534, so every publish command makes the shared assets readable by all users, including any left unreadable by an earlier run. Keep release directories for rollback and retain shared hashes for as long as tabs might still request them.
 
 Record the current target before switching an existing site. Switch only after staging succeeds.
 
