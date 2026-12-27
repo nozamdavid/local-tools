@@ -5,12 +5,14 @@ import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { formatBytes } from '../../../lib/format';
+import { notifyError } from '../../../lib/notices';
 import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { useI18n } from '../../../lib/i18n';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
 import { usePdfSource } from '../_thumbs/usePdfSource';
 import { drawSignature } from '../_stamp/annotations';
+import { signatureToPng } from './signatureImage';
 import styles from './Tool.module.css';
 
 type SignInputMode = 'draw' | 'type' | 'upload';
@@ -50,6 +52,7 @@ export default function SignTool() {
 
   // Upload state
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadRequest = useRef(0);
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
 
   // Active signature image URL & aspect ratio
@@ -164,19 +167,17 @@ export default function SignTool() {
     setSignatureUrl(null);
   };
 
-  const handleUploadFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      setUploadedUrl(result);
-      setSignatureUrl(result);
-      const img = new Image();
-      img.onload = () => {
-        setSigAspect(img.naturalHeight / img.naturalWidth);
-      };
-      img.src = result;
-    };
-    reader.readAsDataURL(file);
+  const handleUploadFile = async (upload: File) => {
+    const request = ++uploadRequest.current;
+    try {
+      const { url, aspect } = await signatureToPng(upload);
+      if (request !== uploadRequest.current) return;
+      setUploadedUrl(url);
+      setSignatureUrl(url);
+      setSigAspect(aspect);
+    } catch (err) {
+      if (request === uploadRequest.current) notifyError(err, 'Failed to decode image.');
+    }
   };
 
   const handleFiles = async (files: File[]) => {
@@ -279,7 +280,7 @@ export default function SignTool() {
       setProgress(0.1);
       const pdf = await source.loadForEditing();
 
-      // Convert data URL to PNG bytes
+      // Every input mode stores its signature as a PNG data URL
       const response = await fetch(signatureUrl);
       const pngBlob = await response.blob();
       const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
@@ -489,7 +490,7 @@ export default function SignTool() {
                         style={{ display: 'none' }}
                         onChange={(e) => {
                           const f = e.target.files?.[0];
-                          if (f) handleUploadFile(f);
+                          if (f) void handleUploadFile(f);
                         }}
                       />
                       {uploadedUrl ? (

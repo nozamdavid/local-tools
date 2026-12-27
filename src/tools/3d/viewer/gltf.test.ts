@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadLocalScene } from './gltf';
+import { imageDimensions, loadLocalScene } from './gltf';
 
 const positions = new Float32Array([0, 0, 0, 2, 0, 0, 0, 3, 0]);
 
@@ -54,6 +54,16 @@ function glb(doc: object = document(), bin = positions) {
   bytes.set(new Uint8Array(bin.buffer, bin.byteOffset, bin.byteLength), 28 + jsonSize);
   return new File([bytes], 'model.glb');
 }
+
+it('reads the canvas size of an extended WebP texture', () => {
+  // Header of a 1024×512 image with alpha, written by libwebp.
+  const header = '52494646720400005745425056503858' + '0a00000010000000ff0300ff0100414c';
+  const bytes = Uint8Array.from(header.match(/../g)!, (byte) => parseInt(byte, 16));
+  expect(imageDimensions(bytes.buffer)).toEqual([1024, 512, 'image/webp']);
+
+  bytes[20] |= 2;
+  expect(imageDimensions(bytes.buffer), 'animated').toBeUndefined();
+});
 
 describe('loadLocalScene', () => {
   it('loads GLB geometry with its source-space hierarchy and transforms', async () => {

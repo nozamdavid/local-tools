@@ -3,6 +3,7 @@ import { FilterEditorShell } from '../_filters/FilterEditorShell';
 import { drawWithImageFilters } from '../_filters/canvasFilters';
 import { getFilterExportScale } from '../_filters/common';
 import { Field, Select, Slider, Button } from '../../../components/Controls';
+import { pointInElement } from './regionPoint';
 
 export interface BlurRegion {
   id: string;
@@ -108,24 +109,19 @@ export default function BlurTool() {
       defaultOptions={DEFAULT_OPTIONS}
       suffix="-blurred"
       render={renderBlur}
-      renderOverlay={(options, setOptions, { previewWidth, previewHeight }) => {
+      renderOverlay={(options, setOptions) => {
         if (options.mode !== 'regions') return null;
 
         const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / previewWidth));
-          const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / previewHeight));
-          setDragStart({ x, y });
-          setDragCurrent({ x, y });
+          const point = pointInElement(e, e.currentTarget.getBoundingClientRect());
+          setDragStart(point);
+          setDragCurrent(point);
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         };
 
         const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
           if (!dragStart) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / previewWidth));
-          const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / previewHeight));
-          setDragCurrent({ x, y });
+          setDragCurrent(pointInElement(e, e.currentTarget.getBoundingClientRect()));
         };
 
         const handlePointerUp = () => {
@@ -157,6 +153,11 @@ export default function BlurTool() {
             }));
           }
 
+          setDragStart(null);
+          setDragCurrent(null);
+        };
+
+        const handlePointerCancel = () => {
           setDragStart(null);
           setDragCurrent(null);
         };
@@ -197,6 +198,7 @@ export default function BlurTool() {
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
           >
             {draggingBox}
             {options.regions.map((reg, idx) => (

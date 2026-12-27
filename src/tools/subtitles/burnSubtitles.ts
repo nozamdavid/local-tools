@@ -2,6 +2,7 @@ import { runFFmpeg, type RunFFmpegInput } from '../../lib/ffmpeg';
 import { withSuffix } from '../../lib/format';
 import { translate } from '../../lib/i18n';
 import type { SubtitleCue } from '../_whisper';
+import { buildConcatList, buildCueSegments } from './cueTrack';
 
 export interface SubtitleStyleOptions {
   fontSize: number; // base size (e.g. 28)
@@ -10,7 +11,7 @@ export interface SubtitleStyleOptions {
   position: 'bottom' | 'top';
 }
 
-function wrapText(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+function wrapText(ctx: Context2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
 
@@ -32,96 +33,102 @@ function wrapText(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContex
   return lines;
 }
 
-async function renderCueToPng(cue: SubtitleCue, width: number, height: number, style: SubtitleStyleOptions): Promise<Uint8Array> {
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(width, height) : (document.createElement('canvas') as HTMLCanvasElement);
+type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-  if ('width' in canvas) {
-    canvas.width = width;
-    canvas.height = height;
-  }
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
-  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+function createCanvas(width: number, height: number): { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Context2D } {
+  const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(width, height) : document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d') as Context2D | null;
+  if (!ctx) throw new Error(translate('Canvas 2D context not available'));
+  return { canvas, ctx };
+}
 
-  if (!ctx) {
-    throw new Error(translate('Canvas 2D context not available'));
-  }
-
-  ctx.clearRect(0, 0, width, height);
-
-  const text = cue.text.trim();
-  if (!text) {
-    // Return transparent 1x1 image or empty canvas
-    return canvasToUint8Array(canvas);
-  }
-
+/** Lays out and draws cues in frame coordinates. */
+function createCuePainter(width: number, height: number, style: SubtitleStyleOptions) {
   // Scale font size proportionally to video height (normalized to 720p)
   const scale = Math.max(0.4, Math.min(3.0, height / 720));
   const fontSizePx = Math.round(style.fontSize * scale);
   const lineHeight = Math.round(fontSizePx * 1.35);
-
-  ctx.font = `600 ${fontSizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const maxTextWidth = Math.round(width * 0.85);
-  const lines = wrapText(ctx, text, maxTextWidth);
-  const totalTextHeight = lines.length * lineHeight;
-
   const centerX = Math.round(width / 2);
-  let startY: number;
-
-  if (style.position === 'top') {
-    startY = Math.round(height * 0.08 + lineHeight / 2);
-  } else {
-    startY = Math.round(height * 0.88 - totalTextHeight + lineHeight / 2);
-  }
-
   const padX = Math.round(fontSizePx * 0.45);
   const padY = Math.round(fontSizePx * 0.2);
   const radius = Math.round(fontSizePx * 0.25);
+  const outline = Math.max(2, Math.round(fontSizePx * 0.12));
 
-  lines.forEach((line, lineIdx) => {
-    const y = startY + lineIdx * lineHeight;
-    const metrics = ctx.measureText(line);
-    const lineWidth = metrics.width;
+  const setFont = (ctx: Context2D) => {
+    ctx.font = `600 ${fontSizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+  };
 
-    if (style.backgroundBox) {
-      const boxX = centerX - lineWidth / 2 - padX;
-      const boxY = y - lineHeight / 2 + padY / 2;
-      const boxW = lineWidth + padX * 2;
-      const boxH = lineHeight - padY;
+  const layout = (ctx: Context2D, cue: SubtitleCue) => {
+    const lines = wrapText(ctx, cue.text.trim(), Math.round(width * 0.85));
+    const startY = Math.round(
+      style.position === 'top' ? height * 0.08 + lineHeight / 2 : height * 0.88 - lines.length * lineHeight + lineHeight / 2,
+    );
+    return lines.map((line, index) => ({ line, width: ctx.measureText(line).width, y: startY + index * lineHeight }));
+  };
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-      if (typeof ctx.roundRect === 'function') {
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, radius);
-        ctx.fill();
-      } else {
-        ctx.fillRect(boxX, boxY, boxW, boxH);
+  return {
+    /** The part of the frame that the cue covers, including its background and outline. */
+    measure(ctx: Context2D, cue: SubtitleCue): Box {
+      setFont(ctx);
+      const lines = layout(ctx, cue);
+      const halfWidth = Math.max(...lines.map((line) => line.width)) / 2 + padX + outline;
+      return {
+        left: Math.max(0, Math.floor(centerX - halfWidth)),
+        top: Math.max(0, lines[0].y - lineHeight),
+        right: Math.min(width, Math.ceil(centerX + halfWidth)),
+        bottom: Math.min(height, lines[lines.length - 1].y + lineHeight),
+      };
+    },
+    draw(ctx: Context2D, cue: SubtitleCue): void {
+      setFont(ctx);
+      for (const { line, width: lineWidth, y } of layout(ctx, cue)) {
+        if (style.backgroundBox) {
+          const boxX = centerX - lineWidth / 2 - padX;
+          const boxY = y - lineHeight / 2 + padY / 2;
+          const boxW = lineWidth + padX * 2;
+          const boxH = lineHeight - padY;
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          if (typeof ctx.roundRect === 'function') {
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, radius);
+            ctx.fill();
+          } else {
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+          }
+        }
+
+        // Text outline for contrast
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = outline;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(line, centerX, y);
+
+        // Text fill
+        ctx.fillStyle = style.color;
+        ctx.fillText(line, centerX, y);
       }
-    }
-
-    // Text outline for contrast
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(2, Math.round(fontSizePx * 0.12));
-    ctx.lineJoin = 'round';
-    ctx.strokeText(line, centerX, y);
-
-    // Text fill
-    ctx.fillStyle = style.color;
-    ctx.fillText(line, centerX, y);
-  });
-
-  return canvasToUint8Array(canvas);
+    },
+  };
 }
 
 async function canvasToUint8Array(canvas: HTMLCanvasElement | OffscreenCanvas): Promise<Uint8Array> {
   let blob: Blob | null;
-  if (canvas instanceof OffscreenCanvas) {
+  if (typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) {
     blob = await canvas.convertToBlob({ type: 'image/png' });
   } else {
-    blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    blob = await new Promise<Blob | null>((resolve) => (canvas as HTMLCanvasElement).toBlob(resolve, 'image/png'));
   }
 
   if (!blob) {
@@ -162,37 +169,62 @@ export async function burnSubtitlesIntoVideo(
     });
   }
 
-  // Phase 1: Rasterize each cue to PNG
+  // Phase 1: Draw each change of the visible cues on an image that covers only the subtitle area.
+  // FFmpeg reads the images as one timed track, so it holds a single image in memory at a time.
   onProgress?.(0.05);
-  const inputs: RunFFmpegInput[] = [{ name: inputVideoName, data: videoFile }];
-
-  for (let i = 0; i < validCues.length; i++) {
-    signal?.throwIfAborted();
-    const cue = validCues[i];
-    const pngData = await renderCueToPng(cue, safeWidth, safeHeight, style);
-    const pngName = `cue_${i}.png`;
-    inputs.push({ name: pngName, data: pngData });
+  const painter = createCuePainter(safeWidth, safeHeight, style);
+  const { ctx: measuring } = createCanvas(1, 1);
+  const area: Box = { left: safeWidth, top: safeHeight, right: 0, bottom: 0 };
+  for (const cue of validCues) {
+    const box = painter.measure(measuring, cue);
+    area.left = Math.min(area.left, box.left);
+    area.top = Math.min(area.top, box.top);
+    area.right = Math.max(area.right, box.right);
+    area.bottom = Math.max(area.bottom, box.bottom);
   }
+  // Overlay positions on subsampled video are even.
+  area.left -= area.left % 2;
+  area.top -= area.top % 2;
+
+  const { canvas, ctx } = createCanvas(Math.max(2, area.right - area.left), Math.max(2, area.bottom - area.top));
+  const blankName = 'cue_blank.png';
+  const inputs: RunFFmpegInput[] = [
+    { name: inputVideoName, data: videoFile },
+    { name: blankName, data: await canvasToUint8Array(canvas) },
+  ];
+  const track: { name: string; durationMs: number }[] = [];
+
+  for (const { cues: visible, durationMs } of buildCueSegments(validCues)) {
+    signal?.throwIfAborted();
+    if (visible.length === 0) {
+      track.push({ name: blankName, durationMs });
+      continue;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(-area.left, -area.top);
+    for (const cue of visible) painter.draw(ctx, cue);
+    const name = `cue_${track.length}.png`;
+    inputs.push({ name, data: await canvasToUint8Array(canvas) });
+    track.push({ name, durationMs });
+  }
+  const trackName = 'cues.ffconcat';
+  inputs.push({ name: trackName, data: new TextEncoder().encode(buildConcatList(track, blankName)) });
 
   onProgress?.(0.15);
 
-  // Phase 2: Build chained overlay filter graph
-  let filter = '';
-  let prevStream = '0:v';
-
-  validCues.forEach((cue, index) => {
-    const nextStream = index === validCues.length - 1 ? 'out_v' : `v${index + 1}`;
-    filter += `[${prevStream}][${index + 1}:v]overlay=0:0:enable='between(t,${cue.start.toFixed(3)},${cue.end.toFixed(3)})'[${nextStream}];`;
-    prevStream = nextStream;
-  });
-  filter = filter.slice(0, -1);
-
+  // Phase 2: Place the subtitle track over the video
   const args = [
     '-i',
     inputVideoName,
-    ...validCues.flatMap((_, idx) => ['-i', `cue_${idx}.png`]),
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    trackName,
     '-filter_complex',
-    filter,
+    `[0:v][1:v]overlay=${area.left}:${area.top}:eof_action=pass[out_v]`,
     '-map',
     '[out_v]',
     '-map',

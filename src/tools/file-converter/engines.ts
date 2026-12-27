@@ -717,59 +717,8 @@ export async function executeConversion(options: ConvertOptions): Promise<Conver
     }
 
     if (detected.id === 'txt' && target.id === 'pdf') {
-      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
-      const pdfDoc = await PDFDocument.create();
-      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-      const fontSize = 11;
-      const margin = 50;
-      const pageWidth = 595.28;
-      const pageHeight = 841.89;
-      const textWidth = pageWidth - margin * 2;
-      const lineHeight = fontSize * 1.4;
-
-      const lines = rawText.replace(/\t/g, '    ').split(/\r\n|\r|\n/);
-      let page = pdfDoc.addPage([pageWidth, pageHeight]);
-      let y = pageHeight - margin;
-
-      const drawLine = (line: string) => {
-        if (y < margin + lineHeight) {
-          page = pdfDoc.addPage([pageWidth, pageHeight]);
-          y = pageHeight - margin;
-        }
-        page.drawText(line, {
-          x: margin,
-          y,
-          size: fontSize,
-          font,
-          color: rgb(0.1, 0.1, 0.1),
-        });
-        y -= lineHeight;
-      };
-
-      const glyphWidths = new Map<string, number>();
-      for (const line of lines) {
-        let segment = '';
-        let segmentWidth = 0;
-        for (const glyph of line) {
-          let width = glyphWidths.get(glyph);
-          if (width === undefined) {
-            width = font.widthOfTextAtSize(glyph, fontSize);
-            glyphWidths.set(glyph, width);
-          }
-          if (segmentWidth + width > textWidth) {
-            drawLine(segment);
-            segment = '';
-            segmentWidth = 0;
-          }
-          segment += glyph;
-          segmentWidth += width;
-        }
-        drawLine(segment);
-      }
-
-      const pdfBytes = await pdfDoc.save();
-      const buf = pdfBytes.buffer.slice(pdfBytes.byteOffset, pdfBytes.byteOffset + pdfBytes.byteLength) as ArrayBuffer;
-      return { type: 'single', name: outName, blob: new Blob([buf], { type: 'application/pdf' }) };
+      const { textToPdf } = await import('./textPdf');
+      return { type: 'single', name: outName, blob: await textToPdf(rawText, onProgress) };
     }
   }
 

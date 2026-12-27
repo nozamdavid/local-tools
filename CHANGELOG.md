@@ -10,6 +10,13 @@
 - Hear results announced by a screen reader, and use the PDF password dialog with the keyboard alone.
 - Word documents are cleaned before preview and export, so they cannot load remote content. Oversized Office archives are rejected before they are unpacked.
 - Labels with a barcode, QR code or image that cannot be drawn no longer export with it missing.
+- Speed changes keep every source frame, and burning in subtitles with many cues uses far less memory.
+- Excel to PDF shows percentages, currencies and dates as formatted in the workbook, and opens sheets with stray distant cells. Word to PDF can be cancelled between pages of a long section.
+- Text to PDF keeps text in any alphabet. PDF forms keep names in other alphabets, and report values that cannot be flattened.
+- The file converter opens ODS spreadsheets with empty padding and EPUB 2 books.
+- PDF Sign accepts JPG, WebP and SVG signatures. Scan to PDF keeps blank and nearly blank pages white.
+- The 3D Viewer loads models with extended WebP textures.
+- Original and logo previews show the image again, and blur regions land where you draw them. Tiled watermarks stay responsive on large photos, with spacing set as a percentage of the image width.
 
 ## 0.1.0 - 2026-12-09
 
