@@ -29,21 +29,26 @@ interface RenderedPage {
   canvas: HTMLCanvasElement;
   width: number;
   height: number;
+  /** How much of the section is drawn once this page is added, from 0 to 1. */
+  done: number;
 }
 
 /**
  * docx-preview only breaks pages at explicit page breaks, so a long section can be much
  * taller than the page. Those are cut into page-sized pieces at block boundaries and
- * drawn inside the section's own margins.
+ * drawn inside the section's own margins. Pages come one at a time, because the canvases of a
+ * long section do not fit in memory together.
  */
-async function renderSectionPages(section: HTMLElement): Promise<RenderedPage[]> {
+async function* renderSectionPages(section: HTMLElement): AsyncGenerator<RenderedPage> {
   const style = getComputedStyle(section);
   const width = Math.ceil(section.offsetWidth);
   const total = Math.ceil(section.scrollHeight);
   const pageHeight = Math.ceil(parseFloat(style.minHeight) || section.offsetHeight);
 
   if (total <= pageHeight * 1.02) {
-    return [{ canvas: await rasterize(section, width, Math.max(total, pageHeight)), width, height: Math.max(total, pageHeight) }];
+    const height = Math.max(total, pageHeight);
+    yield { canvas: await rasterize(section, width, height), width, height, done: 1 };
+    return;
   }
 
   const padTop = parseFloat(style.paddingTop) || 0;
@@ -51,8 +56,7 @@ async function renderSectionPages(section: HTMLElement): Promise<RenderedPage[]>
   const sliceHeight = Math.max(100, pageHeight - padTop - padBottom);
   const slices = planSlices(section, total - padBottom, sliceHeight, padTop);
 
-  const pages: RenderedPage[] = [];
-  for (const { y, h } of slices) {
+  for (const [index, { y, h }] of slices.entries()) {
     const slice = await rasterize(section, width, Math.ceil(h), y);
     const ratio = slice.width / width;
 
@@ -67,10 +71,8 @@ async function renderSectionPages(section: HTMLElement): Promise<RenderedPage[]>
     slice.width = 0;
     slice.height = 0;
 
-    pages.push({ canvas, width, height: pageHeight });
+    yield { canvas, width, height: pageHeight, done: (index + 1) / slices.length };
   }
-
-  return pages;
 }
 
 export async function wordToPdf(file: File, setup: PageSetup, onProgress: (ratio: number) => void): Promise<{ blob: Blob; pages: number }> {
@@ -100,7 +102,7 @@ export async function wordToPdf(file: File, setup: PageSetup, onProgress: (ratio
     let pages = 0;
 
     for (let i = 0; i < sections.length; i++) {
-      for (const page of await renderSectionPages(sections[i])) {
+      for await (const page of renderSectionPages(sections[i])) {
         if (setup.size === 'match') {
           await addFittedPage(pdf, page.canvas, page.width, page.height, pxToPt(page.width), pxToPt(page.height), 0, setup.format);
         } else {
@@ -109,9 +111,8 @@ export async function wordToPdf(file: File, setup: PageSetup, onProgress: (ratio
           await addFittedPage(pdf, page.canvas, page.width, page.height, geo.widthPt, geo.heightPt, 0, setup.format);
         }
         pages++;
+        onProgress(0.2 + (0.75 * (i + page.done)) / sections.length);
       }
-
-      onProgress(0.2 + (0.75 * (i + 1)) / sections.length);
     }
 
     const bytes = await pdf.save();
