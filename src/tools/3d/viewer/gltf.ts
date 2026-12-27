@@ -408,7 +408,7 @@ function validateGeometry(doc: Document, binLength: number) {
   }
 }
 
-function imageDimensions(data: ArrayBuffer): [number, number, string] | undefined {
+export function imageDimensions(data: ArrayBuffer): [number, number, string] | undefined {
   const view = new DataView(data);
   const bytes = new Uint8Array(data);
   if (data.byteLength < 24) return;
@@ -445,9 +445,12 @@ function imageDimensions(data: ArrayBuffer): [number, number, string] | undefine
         const size = view.getUint32(21, true);
         return [(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1, 'image/webp'];
       }
-      case 0x56503858: // VP8X
+      case 0x56503858: {
+        // VP8X stores the canvas size minus one as two 24-bit values after four flag bytes.
         if (bytes[20] & 2) return; // Animated textures are outside the decode budget.
-        return [(view.getUint32(23, true) & 0xffffff) + 1, (view.getUint32(26, true) & 0xffffff) + 1, 'image/webp'];
+        const uint24 = (offset: number) => view.getUint16(offset, true) | (bytes[offset + 2] << 16);
+        return [uint24(24) + 1, uint24(27) + 1, 'image/webp'];
+      }
     }
   }
 }
