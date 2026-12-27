@@ -39,8 +39,6 @@ export interface FilterEditorShellProps<T> {
     meta: {
       imageWidth: number;
       imageHeight: number;
-      previewWidth: number;
-      previewHeight: number;
       t: Translator;
     },
   ) => React.ReactNode;
@@ -267,8 +265,6 @@ export function FilterEditorShell<T>({
                   {renderOverlay(options, setOptions, {
                     imageWidth: fullSourceCanvas?.width || 0,
                     imageHeight: fullSourceCanvas?.height || 0,
-                    previewWidth: previewSourceCanvas.width,
-                    previewHeight: previewSourceCanvas.height,
                     t,
                   })}
                 </div>
