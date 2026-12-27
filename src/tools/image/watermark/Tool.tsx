@@ -2,6 +2,7 @@ import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { getToolMeta } from '../../registry';
 import { FileDrop } from '../../../components/FileDrop';
+import { DecodedImage } from '../../../components/DecodedImage';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { Button, Field, Slider, Select } from '../../../components/Controls';
 import { decodeImage, IMAGE_ACCEPT, EncodableMime } from '../../../lib/image';
@@ -13,6 +14,7 @@ import { CanvasStage } from '../_canvas/CanvasStage';
 import { exportDocument } from '../_canvas/render';
 import { BatchResults, BatchResultItem } from '../../../components/BatchResults';
 import { useI18n } from '../../../lib/i18n';
+import { tilePositions } from './tiles';
 import styles from './Tool.module.css';
 import { notifyError } from '../../../lib/notices';
 
@@ -49,7 +51,7 @@ export default function Tool() {
   const [activeGridPos, setActiveGridPos] = useState<GridPos>('mc');
   const [marginPercent, setMarginPercent] = useState<number>(5);
   const [isTiled, setIsTiled] = useState<boolean>(false);
-  const [tileSpacing, setTileSpacing] = useState<number>(120);
+  const [tileSpacing, setTileSpacing] = useState<number>(10); // gap in % of image width
 
   // Logo image file
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
@@ -141,49 +143,21 @@ export default function Tool() {
     const layout = computeWatermarkLayout(imgW, imgH);
 
     if (isTiled) {
-      const layers: Layer[] = [];
-      const step = Math.max(60, tileSpacing);
-      const startX = -imgW;
-      const startY = -imgH;
-      const endX = imgW * 2;
-      const endY = imgH * 2;
+      const fontSize = Math.max(16, Math.round((layout.width / (wmText.length || 1)) * 1.5));
+      const base = { width: layout.width, height: layout.height, rotation: wmRotation, opacity: wmOpacity / 100 };
+      // Short text is taller than its layer box.
+      const footprint = wmType === 'text' ? { width: base.width, height: Math.max(base.height, fontSize * 1.2) } : base;
+      const positions = tilePositions({ width: imgW, height: imgH }, footprint, wmRotation, (imgW * tileSpacing) / 100);
 
-      let idx = 0;
-      for (let y = startY; y < endY; y += step) {
-        for (let x = startX; x < endX; x += step) {
-          if (wmType === 'text') {
-            layers.push({
-              id: `wm-tile-${idx++}`,
-              type: 'text',
-              text: wmText,
-              x,
-              y,
-              width: layout.width,
-              height: layout.height,
-              fontSize: Math.max(16, Math.round((layout.width / (wmText.length || 1)) * 1.5)),
-              fontFamily: 'sans',
-              fill: wmColor,
-              stroke: '#000000',
-              strokeWidth: 1,
-              rotation: wmRotation,
-              opacity: wmOpacity / 100,
-            } as TextLayer);
-          } else if (logoImg) {
-            layers.push({
-              id: `wm-tile-${idx++}`,
-              type: 'image',
-              image: logoImg,
-              x,
-              y,
-              width: layout.width,
-              height: layout.height,
-              rotation: wmRotation,
-              opacity: wmOpacity / 100,
-            } as ImageLayer);
-          }
+      return positions.flatMap(({ x, y }, index): Layer[] => {
+        const id = `wm-tile-${index}`;
+        if (wmType === 'text') {
+          const top = y + (footprint.height - base.height) / 2;
+          const fill = { text: wmText, fontSize, fontFamily: 'sans', fill: wmColor, stroke: '#000000', strokeWidth: 1 };
+          return [{ ...base, ...fill, id, type: 'text', x, y: top }];
         }
-      }
-      return layers;
+        return logoImg ? [{ ...base, id, type: 'image', image: logoImg, x, y }] : [];
+      });
     }
 
     if (wmType === 'text') {
@@ -441,8 +415,8 @@ export default function Tool() {
                     />
                   ) : (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                      <img
-                        src={logoImg.src}
+                      <DecodedImage
+                        image={logoImg}
                         alt={t('Logo preview')}
                         style={{ maxHeight: '48px', maxWidth: '100px', objectFit: 'contain' }}
                       />
@@ -507,7 +481,7 @@ export default function Tool() {
               {isTiled && (
                 <div className={styles.grid}>
                   <Field label={t('Tile spacing')}>
-                    <Slider value={tileSpacing} min={60} max={300} unit="px" onChange={setTileSpacing} />
+                    <Slider value={tileSpacing} min={0} max={50} unit="%" onChange={setTileSpacing} />
                   </Field>
                 </div>
               )}

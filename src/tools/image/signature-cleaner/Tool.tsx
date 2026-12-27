@@ -5,6 +5,7 @@ import { Field, Select, Slider, Button } from '../../../components/Controls';
 import { getToolMeta } from '../../registry';
 import { canvasToBlob, decodeImage, IMAGE_ACCEPT } from '../../../lib/image';
 import { downloadBlob } from '../../../lib/download';
+import { DecodedImage } from '../../../components/DecodedImage';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { formatBytes } from '../../../lib/format';
 import { cleanSignaturePixels, cropImageData, type CleanerOptions } from '../_utility/cleaner';
@@ -303,7 +304,11 @@ export default function SignatureCleanerTool() {
                   }}
                 >
                   {sourceImg && (
-                    <img src={sourceImg.src} alt={t('Original')} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                    <DecodedImage
+                      image={sourceImg}
+                      alt={t('Original')}
+                      style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                    />
                   )}
                 </div>
               </div>

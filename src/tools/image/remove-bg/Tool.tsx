@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useEffectEvent, useCallback, useId } from 'react';
 import { ToolPage } from '../../../components/ToolPage';
 import { FileDrop } from '../../../components/FileDrop';
+import { DecodedImage } from '../../../components/DecodedImage';
 import { CopyImageButton } from '../../../components/CopyImageButton';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Field, Slider, Select, Button } from '../../../components/Controls';
@@ -494,7 +495,7 @@ export default function RemoveBgTool() {
                   />
                 )}
 
-                {viewMode === 'original' && sourceImg && <img src={sourceImg.src} alt={t('Original')} className={styles.canvas} />}
+                {viewMode === 'original' && sourceImg && <DecodedImage image={sourceImg} alt={t('Original')} className={styles.canvas} />}
 
                 {viewMode === 'compare' && sourceImg && (
                   <div
@@ -526,8 +527,8 @@ export default function RemoveBgTool() {
                         overflow: 'hidden',
                       }}
                     >
-                      <img
-                        src={sourceImg.src}
+                      <DecodedImage
+                        image={sourceImg}
                         alt={t('Original')}
                         style={{
                           width: `${(100 / compareSplit) * 100}%`,
