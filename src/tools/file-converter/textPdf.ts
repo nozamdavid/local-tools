@@ -13,7 +13,7 @@ const PIXELS_PER_POINT = 2.5;
 const BROWSER_FONT = '"Liberation Sans", Arial, Helvetica, sans-serif';
 
 /** Control and invisible formatting characters that no font draws. */
-const INVISIBLE = /[\0-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b\u2060\ufeff]/g;
+const INVISIBLE = /(?![\t\n\r])[\p{Cc}\u200b\u2060\ufeff]/gu;
 
 interface Line {
   text: string;
