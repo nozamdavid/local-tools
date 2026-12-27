@@ -1,5 +1,6 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { ArchiveLimitError, readZipEntry } from '../../lib/zip';
+import { decodeXhtmlEntities } from './xhtmlEntities';
 
 export interface OfficeFormat {
   label: string;
@@ -471,11 +472,12 @@ function textOf(element: XmlElement): string {
   return element.children.map((child) => (typeof child === 'string' ? child : textOf(child))).join('');
 }
 
-function repeatCount(element: XmlElement, local: string): number {
+/** Producers pad sheets to their full size with one repeated empty row or cell, so only filled ones have a limit. */
+function repeatCount(element: XmlElement, local: string, empty: boolean): number {
   const raw = attribute(element, local, NS.table);
   if (!raw) return 1;
   const count = Number(raw);
-  if (!Number.isSafeInteger(count) || count < 1 || count > MAX_REPEAT) {
+  if (!Number.isSafeInteger(count) || count < 1 || (!empty && count > MAX_REPEAT)) {
     throw new Error(`Spreadsheet repeat count must be between 1 and ${MAX_REPEAT}.`);
   }
   return count;
@@ -536,7 +538,9 @@ function odfMathText(content: XmlElement, budget: TextBudget): string[] {
   return [text];
 }
 
-function odfCellValue(cell: XmlElement): string | number | boolean | null {
+type CellValue = string | number | boolean | null;
+
+function odfCellValue(cell: XmlElement): CellValue {
   const valueType = attribute(cell, 'value-type', NS.office);
   const numeric = attribute(cell, 'value', NS.office);
   if (valueType === 'float' || valueType === 'currency' || valueType === 'percentage') {
@@ -560,7 +564,31 @@ function odfCellValue(cell: XmlElement): string | number | boolean | null {
 
 interface SpreadsheetSheet {
   name: string;
-  rows: Array<Array<string | number | boolean | null>>;
+  rows: CellValue[][];
+}
+
+interface CellRun {
+  value: CellValue;
+  count: number;
+}
+
+const isEmptyValue = (value: CellValue) => value === null || value === '';
+
+function spreadsheetRow(rowXml: XmlElement): { cells: CellRun[]; width: number; count: number } {
+  const cells: CellRun[] = [];
+  for (const cell of rowXml.children) {
+    if (typeof cell === 'string' || cell.namespace !== NS.table) continue;
+    if (cell.local !== 'table-cell' && cell.local !== 'covered-table-cell') continue;
+    const value = cell.local === 'covered-table-cell' ? null : odfCellValue(cell);
+    const count = repeatCount(cell, 'number-columns-repeated', isEmptyValue(value));
+    cells.push({ value, count });
+  }
+  while (cells.length > 0 && isEmptyValue(cells[cells.length - 1].value)) cells.pop();
+  return {
+    cells,
+    width: cells.reduce((sum, { count }) => sum + count, 0),
+    count: repeatCount(rowXml, 'number-rows-repeated', cells.length === 0),
+  };
 }
 
 function spreadsheetSheets(content: XmlElement, budget: TextBudget): SpreadsheetSheet[] {
@@ -579,41 +607,27 @@ function spreadsheetSheets(content: XmlElement, budget: TextBudget): Spreadsheet
     }
     collectRows(table);
 
-    const rows: Array<Array<string | number | boolean | null>> = [];
-    let cellCount = 0;
-    let width = 0;
-    for (const rowXml of rowsXml) {
-      const rowRepeat = repeatCount(rowXml, 'number-rows-repeated');
-      const cellsXml = rowXml.children.filter(
-        (child): child is XmlElement =>
-          typeof child !== 'string' &&
-          child.namespace === NS.table &&
-          (child.local === 'table-cell' || child.local === 'covered-table-cell'),
-      );
-      const values: Array<string | number | boolean | null> = [];
-      for (const cell of cellsXml) {
-        const columnRepeat = repeatCount(cell, 'number-columns-repeated');
-        const value = cell.local === 'covered-table-cell' ? null : odfCellValue(cell);
+    const parsedRows = rowsXml.map(spreadsheetRow);
+    while (parsedRows.length > 0 && parsedRows[parsedRows.length - 1].cells.length === 0) parsedRows.pop();
+
+    const width = parsedRows.reduce((widest, row) => Math.max(widest, row.width), 0);
+    const rows: CellValue[][] = [];
+    for (const { cells, count } of parsedRows) {
+      workbookRows += count;
+      workbookCells += count * width;
+      if (workbookRows > MAX_ROWS) throw new Error('Spreadsheet exceeds the 10,000 row extraction limit.');
+      if (workbookCells > MAX_CELLS) throw new Error('Spreadsheet exceeds the 100,000 cell extraction limit.');
+      const values: CellValue[] = [];
+      for (const { value, count: columns } of cells) {
         if (typeof value === 'string') {
           if (value.length > MAX_CELL_TEXT) throw new Error('Spreadsheet cell text exceeds the 64 KB cell limit.');
-          budget.consume(value, rowRepeat * columnRepeat);
+          budget.consume(value, count * columns);
         }
-        const expandedCells = values.length + columnRepeat;
-        if (expandedCells > MAX_CELLS || workbookCells + cellCount + expandedCells * rowRepeat > MAX_CELLS) {
-          throw new Error('Spreadsheet exceeds the 100,000 cell extraction limit.');
-        }
-        for (let i = 0; i < columnRepeat; i++) values.push(value);
+        for (let i = 0; i < columns; i++) values.push(value);
       }
-      if (workbookRows + rowRepeat > MAX_ROWS) throw new Error('Spreadsheet exceeds the 10,000 row extraction limit.');
-      workbookRows += rowRepeat;
-      cellCount += values.length * rowRepeat;
-      width = Math.max(width, values.length);
-      for (let i = 0; i < rowRepeat; i++) rows.push([...values]);
+      while (values.length < width) values.push(null);
+      for (let i = 0; i < count; i++) rows.push([...values]);
     }
-    const padding = rows.reduce((sum, row) => sum + width - row.length, 0);
-    if (workbookCells + cellCount + padding > MAX_CELLS) throw new Error('Spreadsheet exceeds the 100,000 cell extraction limit.');
-    workbookCells += cellCount + padding;
-    for (const row of rows) while (row.length < width) row.push(null);
     sheets.push({ name: attribute(table, 'name', NS.table) || `Sheet ${sheets.length + 1}`, rows });
   }
   return sheets;
@@ -644,7 +658,7 @@ function spreadsheetJson(sheets: SpreadsheetSheet[]): string {
   return JSON.stringify({ sheets }, null, 2);
 }
 
-function delimitedRows(rows: Array<Array<string | number | boolean | null>>, delimiter: ',' | '\t'): string {
+function delimitedRows(rows: CellValue[][], delimiter: ',' | '\t'): string {
   return rows.map((row) => row.map((cell) => `"${(cell === null ? '' : String(cell)).replace(/"/g, '""')}"`).join(delimiter)).join('\r\n');
 }
 
@@ -972,6 +986,12 @@ function epubText(root: XmlElement, budget: TextBudget): string {
   return xmlElementText(body, budget, skipped, blocks);
 }
 
+/** XHTML 1.x chapters name an external DTD, which is never loaded. A declaration with its own entities stays, and the parser rejects it. */
+function parseXhtml(source: string, label: string): XmlElement {
+  const xml = source.replace(/<!DOCTYPE(?:[^[\]<>"']|"[^"]*"|'[^']*')*>/i, '');
+  return parseXml(decodeXhtmlEntities(xml), label);
+}
+
 async function epubChapters(archive: OfficeArchive, budget: TextBudget): Promise<string[]> {
   const container = parseXml(await archive.readText('META-INF/container.xml'), 'EPUB container.xml');
   const rootfile = descendants(container, (item) => item.local === 'rootfile' && item.namespace === NS.container)[0];
@@ -996,7 +1016,7 @@ async function epubChapters(archive: OfficeArchive, budget: TextBudget): Promise
     const item = idref ? itemById.get(idref) : undefined;
     if (!item || !['application/xhtml+xml', 'text/html', 'application/x-dtbook+xml'].includes(item.mediaType)) continue;
     const path = normalizeArchivePath(item.href, base);
-    const root = parseXml(await archive.readText(path), `EPUB spine resource ${path}`);
+    const root = parseXhtml(await archive.readText(path), `EPUB spine resource ${path}`);
     const text = epubText(root, budget);
     if (text) chapters.push(text);
   }

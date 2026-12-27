@@ -79,15 +79,86 @@ describe('office document conversion', () => {
   });
 
   it('enforces spreadsheet row and cell limits across sheets', async () => {
-    const rowLimitContent = `<office:document-content xmlns:office="${OFFICE_NS}" xmlns:table="${TABLE_NS}"><office:body><office:spreadsheet><table:table table:name="One"><table:table-row table:number-rows-repeated="6000"/></table:table><table:table table:name="Two"><table:table-row table:number-rows-repeated="5000"/></table:table></office:spreadsheet></office:body></office:document-content>`;
+    const rowLimitContent = `<office:document-content xmlns:office="${OFFICE_NS}" xmlns:table="${TABLE_NS}"><office:body><office:spreadsheet><table:table table:name="One"><table:table-row table:number-rows-repeated="6000"><table:table-cell office:value-type="float" office:value="1"/></table:table-row></table:table><table:table table:name="Two"><table:table-row table:number-rows-repeated="5000"><table:table-cell office:value-type="float" office:value="1"/></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>`;
     await expect(convertOfficeDocument(await spreadsheetPackage(rowLimitContent), 'ods', 'json')).rejects.toThrow(
       /10,000 row extraction limit/,
     );
 
-    const cellLimitContent = `<office:document-content xmlns:office="${OFFICE_NS}" xmlns:table="${TABLE_NS}"><office:body><office:spreadsheet><table:table table:name="One"><table:table-row table:number-rows-repeated="51"><table:table-cell table:number-columns-repeated="1000"/></table:table-row></table:table><table:table table:name="Two"><table:table-row table:number-rows-repeated="51"><table:table-cell table:number-columns-repeated="1000"/></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>`;
+    const cellLimitContent = `<office:document-content xmlns:office="${OFFICE_NS}" xmlns:table="${TABLE_NS}"><office:body><office:spreadsheet><table:table table:name="One"><table:table-row table:number-rows-repeated="51"><table:table-cell table:number-columns-repeated="1000" office:value-type="float" office:value="1"/></table:table-row></table:table><table:table table:name="Two"><table:table-row table:number-rows-repeated="51"><table:table-cell table:number-columns-repeated="1000" office:value-type="float" office:value="1"/></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>`;
     await expect(convertOfficeDocument(await spreadsheetPackage(cellLimitContent), 'ods', 'json')).rejects.toThrow(
       /100,000 cell extraction limit/,
     );
+  });
+
+  const sheet = (rows: string) =>
+    spreadsheetPackage(
+      `<office:document-content xmlns:office="${OFFICE_NS}" xmlns:text="${TEXT_NS}" xmlns:table="${TABLE_NS}"><office:body><office:spreadsheet><table:table table:name="Data">${rows}</table:table></office:spreadsheet></office:body></office:document-content>`,
+    );
+  const textCell = (value: string) => `<table:table-cell office:value-type="string"><text:p>${value}</text:p></table:table-cell>`;
+
+  it('ignores the empty rows and cells that pad a sheet to its full size', async () => {
+    const padding = '<table:table-cell table:number-columns-repeated="16384"/>';
+    const file = await sheet(
+      `<table:table-row>${textCell('Name')}${textCell('City')}${padding}</table:table-row>` +
+        `<table:table-row>${textCell('Alice')}${padding}</table:table-row>` +
+        `<table:table-row table:number-rows-repeated="1048576">${padding}</table:table-row>`,
+    );
+    expect(await (await convertOfficeDocument(file, 'ods', 'csv')).text()).toBe('"Name","City"\r\n"Alice",""');
+  });
+
+  it('keeps empty rows and cells between filled ones', async () => {
+    const file = await sheet(
+      `<table:table-row>${textCell('a')}<table:table-cell table:number-columns-repeated="2"/>${textCell('d')}</table:table-row>` +
+        `<table:table-row table:number-rows-repeated="2"><table:table-cell table:number-columns-repeated="1024"/></table:table-row>` +
+        `<table:table-row>${textCell('last')}</table:table-row>`,
+    );
+    const { sheets } = JSON.parse(await (await convertOfficeDocument(file, 'ods', 'json')).text());
+    expect(sheets[0].rows).toEqual([
+      ['a', null, null, 'd'],
+      [null, null, null, null],
+      [null, null, null, null],
+      ['last', null, null, null],
+    ]);
+  });
+
+  it('still limits how often a filled cell repeats', async () => {
+    const file = await sheet(
+      '<table:table-row><table:table-cell table:number-columns-repeated="10001" office:value-type="float" office:value="1"/></table:table-row>',
+    );
+    await expect(convertOfficeDocument(file, 'ods', 'csv')).rejects.toThrow(/repeat count must be between 1 and 10000/);
+  });
+
+  async function epub(chapter: string): Promise<File> {
+    const zip = new JSZip();
+    zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+    zip.file(
+      'META-INF/container.xml',
+      '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/book.opf"/></rootfiles></container>',
+    );
+    zip.file(
+      'OEBPS/book.opf',
+      '<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="c1" href="ch1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>',
+    );
+    zip.file('OEBPS/ch1.xhtml', chapter);
+    return asFile(await zip.generateAsync({ type: 'uint8array' }), 'book.epub');
+  }
+  const XHTML_DOCTYPE = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"\n  "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">';
+  const chapter = (body: string) => `<html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>${body}</body></html>`;
+
+  it('reads EPUB 2 chapters with the XHTML 1.1 DOCTYPE and its named characters', async () => {
+    const body =
+      '<p>Hello&nbsp;world&mdash;it&rsquo;s caf&eacute;&hellip; &#8220;ok&#x201D;</p><p>1 &lt; 2 &amp;nbsp; &#60;b&#62; &unknown;</p>';
+    const file = await epub(`<?xml version="1.0" encoding="utf-8"?>\n${XHTML_DOCTYPE}\n${chapter(body)}`);
+    expect(await (await convertOfficeDocument(file, 'epub', 'txt')).text()).toBe(
+      'Hello\u00a0world—it’s café… “ok”\n\n1 < 2 &nbsp; <b> &unknown;',
+    );
+  });
+
+  it('rejects EPUB chapters that declare their own entities', async () => {
+    const internal = `<!DOCTYPE html [<!ENTITY a "expanded">]>${chapter('<p>&a;</p>')}`;
+    await expect(convertOfficeDocument(await epub(internal), 'epub', 'txt')).rejects.toThrow(/uses a DTD or entity declaration/);
+    const mixed = `<!DOCTYPE html PUBLIC "a" "b" [<!ENTITY a "expanded">]>${chapter('<p>&a;</p>')}`;
+    await expect(convertOfficeDocument(await epub(mixed), 'epub', 'txt')).rejects.toThrow(/uses a DTD or entity declaration/);
   });
 
   it('rejects malformed XML, encrypted packages, and declared expansion beyond the package cap', async () => {
