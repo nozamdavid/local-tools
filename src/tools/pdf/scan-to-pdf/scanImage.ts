@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { contrastRange } from './contrast';
 import { MAX_PERSPECTIVE_SIDE } from './perspective';
 
 export type Enhance = 'none' | 'gray' | 'bw';
@@ -73,16 +74,9 @@ function enhanceCanvas(canvas: HTMLCanvasElement, mode: Enhance): void {
 
   if (mode === 'gray') {
     // Stretch contrast between the 1st and 99th percentile so paper turns white.
-    const hist = new Uint32Array(256);
-    for (const v of gray) hist[v]++;
-    const cut = gray.length * 0.01;
-    let low = 0;
-    let high = 255;
-    for (let acc = 0; low < 255 && acc + hist[low] < cut; low++) acc += hist[low];
-    for (let acc = 0; high > 0 && acc + hist[high] < cut; high--) acc += hist[high];
-    const span = Math.max(1, high - low);
+    const { low, high } = contrastRange(gray);
     for (let i = 0; i < gray.length; i++) {
-      const v = Math.max(0, Math.min(255, ((gray[i] - low) * 255) / span));
+      const v = Math.max(0, Math.min(255, ((gray[i] - low) * 255) / (high - low)));
       px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v;
     }
   } else {
