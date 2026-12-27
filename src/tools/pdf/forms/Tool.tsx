@@ -5,6 +5,7 @@ import { FileDrop } from '../../../components/FileDrop';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { ToolPage } from '../../../components/ToolPage';
 import { formatBytes } from '../../../lib/format';
+import { showNotice } from '../../../lib/notices';
 import { stopOnCancel, useJob } from '../../../lib/useJob';
 import { PasswordDialog } from '../../image/_pdf/PasswordDialog';
 import { PdfPreview } from '../../image/_pdf/PdfPreview';
@@ -110,10 +111,18 @@ export default function FormsTool() {
       const pdf = await source.loadForEditing();
       setProgress(0.4);
 
-      await applyFormValues(pdf, formValues, flatten);
+      const undrawn = await applyFormValues(pdf, formValues, flatten);
       setProgress(0.8);
 
-      const bytes = await pdf.save();
+      const bytes = await pdf.save({ updateFieldAppearances: false });
+      if (undrawn.length > 0) {
+        showNotice(
+          t('Your PDF reader has to draw the text of these fields, because this tool has no font for it: {fields}.', {
+            fields: undrawn.join(', '),
+          }),
+          'warning',
+        );
+      }
       setProgress(1);
       return new Blob([bytes as BlobPart], { type: 'application/pdf' });
     });
